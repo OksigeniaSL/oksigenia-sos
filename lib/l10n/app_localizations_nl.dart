@@ -327,6 +327,27 @@ class AppLocalizationsNl extends AppLocalizations {
       'Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen. Gaat nooit af en verandert het alarm niet. Kost iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’. Bij Paragliden noteert hij de vlucht: start, landing en of hij het gevraagd zou hebben (zet de Inactiviteitsmonitor aan).';
 
   @override
+  String get homeAlertDndSilent =>
+      '‘Niet storen’ zet alles stil: het alarm gaat niet af. Tik om dit op te lossen.';
+
+  @override
+  String get dndDialogTitle => 'Het alarm kan niet afgaan';
+
+  @override
+  String get dndDialogBody =>
+      '‘Niet storen’ staat op totale stilte (of op een modus die geen alarmen doorlaat). Android legt dan elk alarm, de trilling en het scherm stil. De SOS-sms gaat na het aftellen toch weg, en de zaklamp knippert tijdens het alarm. Laat alarmen door in de instellingen van ‘Niet storen’.';
+
+  @override
+  String get dndOpenSettings => 'Instellingen van ‘Niet storen’';
+
+  @override
+  String get dndAllowAccess => 'Het alarm doorlaten';
+
+  @override
+  String get dndAccessExplain =>
+      'Op deze Android-versie kan de app ‘Niet storen’ omzeilen zolang het alarm klinkt, als je de app toegang tot ‘Niet storen’ geeft.';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

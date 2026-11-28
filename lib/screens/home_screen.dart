@@ -940,6 +940,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       isPaused = true;
       text = l10n.homeAlertPaused(_pauseEndClock(context));
       icon = Icons.pause_circle_filled;
+    } else if (monitoring && _sosLogic.dndBlocksAlarm) {
+      // Do Not Disturb would keep the next alarm mute and dark, now: above the
+      // permission warnings, which are about what could happen some day.
+      level = _AlertLevel.warning;
+      text = l10n.homeAlertDndSilent;
+      icon = Icons.do_not_disturb_on_outlined;
+      onTap = () => _showDndDialog(context, l10n);
     } else if (!_sosLogic.batteryOptimizationOk) {
       level = _AlertLevel.warning;
       text = l10n.batteryDialogTitle;
@@ -1739,6 +1746,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
         content: SingleChildScrollView(child: Text(body)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("OK")),
+        ]
+      ));
+  }
+
+  void _showDndDialog(BuildContext context, AppLocalizations l10n) {
+    showDialog(context: context, builder: (ctx) => AlertDialog(
+        title: Row(children: [const Icon(Icons.do_not_disturb_on_outlined, color: Colors.orange), const SizedBox(width: 10), Expanded(child: Text(l10n.dndDialogTitle))]),
+        content: SingleChildScrollView(child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.dndDialogBody),
+            if (_sosLogic.dndAccessHelps) ...[
+              const SizedBox(height: 12),
+              Text(l10n.dndAccessExplain),
+            ],
+          ],
+        )),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("OK")),
+          if (_sosLogic.dndAccessHelps)
+            TextButton(onPressed: () { Navigator.pop(ctx); _sosLogic.openDndAccessSettings(); }, child: Text(l10n.dndAllowAccess)),
+          ElevatedButton(onPressed: () { Navigator.pop(ctx); _sosLogic.openDndSettings(); }, child: Text(l10n.dndOpenSettings)),
         ]
       ));
   }

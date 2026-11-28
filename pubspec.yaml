@@ -23,6 +23,10 @@ dependencies:
   # Own FOSS SMS engine (one concatenated SMS without READ_PHONE_STATE), from pub.dev:
   # 0.2.1 fixes the GSM 03.38 table (À È Ì Ò Ù) and counts extension characters as two.
   oksigenia_sms: ^0.2.1
+  # Own Android bridge for the background service (Do Not Disturb, torch), in
+  # this repo: no published plugin does what Sylvia needs here.
+  oksigenia_device:
+    path: packages/oksigenia_device
   
   # Sensors & Audio
   sensors_plus: ^7.0.0       

@@ -16,6 +16,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart'; 
 import 'package:another_telephony/telephony.dart';
 import 'package:oksigenia_sms/oksigenia_sms.dart';
+import 'package:oksigenia_device/oksigenia_device.dart';
 import 'activity_profile.dart';
 import 'alert_cause.dart';
 import 'alert_cause_texts.dart';
@@ -125,6 +126,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   bool get smsRateLimitOk => _smsBudget?.ok ?? true;
   double get gpsAccuracy => _gpsAccuracy;
   bool get sensorsPermissionOk => _sensorsPermissionOk;
+
+  // Do Not Disturb would keep the alarm mute and dark, and the alarm cannot
+  // lift it itself (Android 15+, or no access granted): Home warns.
+  bool _dndBlocksAlarm = false;
+  bool get dndBlocksAlarm => _dndBlocksAlarm;
+  // Android 14 and earlier without the access: granting it would fix it.
+  bool _dndAccessHelps = false;
+  bool get dndAccessHelps => _dndAccessHelps;
+  Future<void> openDndSettings() => OksigeniaDevice.openDndSettings();
+  Future<void> openDndAccessSettings() => OksigeniaDevice.openDndAccessSettings();
   bool get batteryOptimizationOk => _batteryOptimizationOk;
   bool get fullScreenIntentOk => _fullScreenIntentOk;
   bool get bgLocationOk => _bgLocationOk;
@@ -409,6 +420,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       _batteryOptimizationOk = await Permission.ignoreBatteryOptimizations.isGranted;
+      final DndState? dnd = await OksigeniaDevice.dndState();
+      _dndBlocksAlarm = dnd != null && dnd.blocksAlarm && !dnd.canLift;
+      _dndAccessHelps = dnd != null && dnd.accessHelps && !dnd.access;
       // "Permitir siempre": sin él, en Android stock 11+ el servicio puede
       // quedarse sin GPS fresco justo cuando el SOS sale desde el bolsillo.
       // Cubre a usuarios existentes que no vuelven a pasar por el onboarding.

@@ -704,6 +704,42 @@ abstract class AppLocalizations {
   /// **'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).'**
   String get shadowModeBody;
 
+  /// No description provided for @homeAlertDndSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb is silencing everything: the alarm will not sound. Tap to fix.'**
+  String get homeAlertDndSilent;
+
+  /// No description provided for @dndDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm cannot sound'**
+  String get dndDialogTitle;
+
+  /// No description provided for @dndDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb is in total silence (or in a mode that does not let alarms through). Android then mutes every alarm, the vibration and the screen. The SOS SMS still goes out when the countdown ends, and the torch flashes during the alarm. Let alarms through in the Do Not Disturb settings.'**
+  String get dndDialogBody;
+
+  /// No description provided for @dndOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb settings'**
+  String get dndOpenSettings;
+
+  /// No description provided for @dndAllowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the alarm through'**
+  String get dndAllowAccess;
+
+  /// No description provided for @dndAccessExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.'**
+  String get dndAccessExplain;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

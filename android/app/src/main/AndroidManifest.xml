@@ -21,6 +21,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Do Not Disturb access, only if the person grants it (Settings): on Android 14 and
+         earlier the alarm lets itself through total silence while it sounds, and puts
+         back what was there. Android 15+ does not let any app do it. A normal permission. -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
 
     <queries>
         <intent>

@@ -24,6 +24,7 @@ import '../utils/beacon_fix.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
 import 'package:oksigenia_sms/oksigenia_sms.dart';
+import 'package:oksigenia_device/oksigenia_device.dart';
 import '../utils/geo_links.dart';
 import '../utils/inactivity_backstop.dart';
 import '../utils/sms_budget.dart';
@@ -359,6 +360,62 @@ void onStart(ServiceInstance service) async {
   // ---------------------------------------------------------------------------
   // 1. GESTIÓN DE AUDIO ROBUSTA (Crear y Destruir)
   // ---------------------------------------------------------------------------
+
+  // Do Not Disturb in total silence (or a mode that does not let alarms
+  // through) leaves the siren mute, the phone still and the screen dark
+  // (Enrique's decision of 28-11-2026: the alarm has to make itself noticed).
+  // On Android 14 and earlier, with the access granted, Do Not Disturb lets
+  // alarms through while the alarm lasts and goes back to what it was; from
+  // Android 15 no app can change it, so the torch flashes instead. The SOS SMS
+  // leaves either way.
+  Timer? _strobeTimer;
+  bool _torchOn = false;
+  int? _dndLiftedFrom;
+
+  Future<void> _alarmBreaksSilence() async {
+    final DndState? dnd = await OksigeniaDevice.dndState();
+    if (dnd == null || !dnd.blocksAlarm) return;
+    _logSentinel("SYLVIA ALARM: Do Not Disturb blocks the siren (filter ${dnd.filter}, Android SDK ${dnd.sdk})");
+    if (dnd.canLift) {
+      _dndLiftedFrom = await OksigeniaDevice.liftDnd();
+      if (_dndLiftedFrom != null) {
+        // Also in prefs: a respawn in the middle of the alarm must still put
+        // Do Not Disturb back when it ends.
+        try {
+          (await SharedPreferences.getInstance()).setInt('dnd_lifted_from', _dndLiftedFrom!);
+        } catch (_) {}
+        _logSentinel("SYLVIA ALARM: Do Not Disturb set to alarms only while the alarm lasts");
+        return;
+      }
+    }
+    _strobeTimer?.cancel();
+    _strobeTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      _torchOn = !_torchOn;
+      OksigeniaDevice.torch(_torchOn);
+    });
+    _logSentinel("SYLVIA ALARM: torch flashing instead of the siren");
+  }
+
+  Future<void> _alarmSilenceEnds() async {
+    final bool wasStrobing = _strobeTimer != null;
+    _strobeTimer?.cancel();
+    _strobeTimer = null;
+    if (wasStrobing || _torchOn) {
+      _torchOn = false;
+      await OksigeniaDevice.torch(false);
+    }
+    int? previous = _dndLiftedFrom;
+    _dndLiftedFrom = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      previous ??= prefs.getInt('dnd_lifted_from');
+      if (previous != null) await prefs.remove('dnd_lifted_from');
+    } catch (_) {}
+    if (previous != null) {
+      await OksigeniaDevice.restoreDnd(previous);
+      _logSentinel("SYLVIA ALARM: Do Not Disturb back as it was");
+    }
+  }
   
   Future<void> _reproducirSonidoAlarma() async {
     try {
@@ -395,6 +452,8 @@ void onStart(ServiceInstance service) async {
   }
 
   Future<void> _detenerSonido() async {
+    // Every end of an alarm passes here: the torch off, Do Not Disturb back.
+    try { await _alarmSilenceEnds(); } catch (_) {}
     final player = _audioPlayer;
     _audioPlayer = null;
     try { await player?.stop(); } catch (_) {}
@@ -1396,6 +1455,13 @@ void onStart(ServiceInstance service) async {
     if (_isLiveTrackingActive) {
       print("SYLVIA: 📍 Live Tracking paused during SOS");
     }
+
+    // Do Not Disturb first, before the notification: if it can be lifted, the
+    // full-screen alarm then gets through and lights the screen. Bounded, so a
+    // stuck platform call never holds the countdown back.
+    try {
+      await _alarmBreaksSilence().timeout(const Duration(milliseconds: 800));
+    } catch (_) {}
 
     // Cada paso va en su propio try: un fallo en prefs, notificación, audio o
     // vibración no puede impedir que el zombie timer (el que acaba enviando el

@@ -326,6 +326,27 @@ class AppLocalizationsEs extends AppLocalizations {
       'Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas. No suena nunca ni cambia la alarma. Gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro». En Parapente anota el vuelo: despegue, aterrizaje y si habría preguntado (activa el Monitor de Inactividad).';
 
   @override
+  String get homeAlertDndSilent =>
+      '«No molestar» lo silencia todo: la alarma no sonará. Toca para cambiarlo.';
+
+  @override
+  String get dndDialogTitle => 'La alarma no puede sonar';
+
+  @override
+  String get dndDialogBody =>
+      '«No molestar» está en silencio total (o en un modo que no deja pasar las alarmas). Así Android calla cualquier alarma, la vibración y la pantalla. El SMS de SOS sale igual al acabar la cuenta atrás, y la linterna parpadea durante la alarma. Deja pasar las alarmas en los ajustes de «No molestar».';
+
+  @override
+  String get dndOpenSettings => 'Ajustes de «No molestar»';
+
+  @override
+  String get dndAllowAccess => 'Dejar que la alarma lo salte';
+
+  @override
+  String get dndAccessExplain =>
+      'En esta versión de Android la app puede saltarse «No molestar» mientras suena su alarma, si le das acceso a «No molestar».';
+
+  @override
   String get aboutVersion => 'Versión';
 
   @override

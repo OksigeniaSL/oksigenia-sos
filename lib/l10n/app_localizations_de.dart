@@ -321,6 +321,27 @@ class AppLocalizationsDe extends AppLocalizations {
       'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten).';
 
   @override
+  String get homeAlertDndSilent =>
+      '„Bitte nicht stören“ schaltet alles stumm: Der Alarm wird nicht klingeln. Zum Ändern tippen.';
+
+  @override
+  String get dndDialogTitle => 'Der Alarm kann nicht klingeln';
+
+  @override
+  String get dndDialogBody =>
+      '„Bitte nicht stören“ ist auf völliger Ruhe (oder in einem Modus, der keine Alarme durchlässt). Android schaltet dann jeden Alarm, die Vibration und den Bildschirm stumm. Die SOS-SMS wird nach dem Countdown trotzdem gesendet, und die Taschenlampe blinkt während des Alarms. Lassen Sie Alarme in den Einstellungen von „Bitte nicht stören“ durch.';
+
+  @override
+  String get dndOpenSettings => 'Einstellungen für „Bitte nicht stören“';
+
+  @override
+  String get dndAllowAccess => 'Alarm durchlassen';
+
+  @override
+  String get dndAccessExplain =>
+      'Auf dieser Android-Version kann die App „Bitte nicht stören“ umgehen, solange ihr Alarm klingelt, wenn Sie ihr Zugriff auf „Bitte nicht stören“ geben.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

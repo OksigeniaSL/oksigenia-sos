@@ -323,6 +323,27 @@ class AppLocalizationsFr extends AppLocalizations {
       'Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute. Ne sonne jamais et ne change pas l\'alarme. Consomme un peu plus de batterie et jusqu\'à 25 Mo. S\'envoie avec « Partager le journal ». En Parapente, il note le vol : décollage, atterrissage et s\'il aurait posé la question (activez le Moniteur d\'Inactivité).';
 
   @override
+  String get homeAlertDndSilent =>
+      '« Ne pas déranger » coupe tout : l\'alarme ne sonnera pas. Touchez pour corriger.';
+
+  @override
+  String get dndDialogTitle => 'L\'alarme ne peut pas sonner';
+
+  @override
+  String get dndDialogBody =>
+      '« Ne pas déranger » est en silence total (ou dans un mode qui ne laisse pas passer les alarmes). Android coupe alors toute alarme, la vibration et l\'écran. Le SMS de SOS part quand même à la fin du compte à rebours, et la lampe torche clignote pendant l\'alarme. Laissez passer les alarmes dans les réglages de « Ne pas déranger ».';
+
+  @override
+  String get dndOpenSettings => 'Réglages « Ne pas déranger »';
+
+  @override
+  String get dndAllowAccess => 'Laisser passer l\'alarme';
+
+  @override
+  String get dndAccessExplain =>
+      'Sur cette version d\'Android, l\'application peut passer outre « Ne pas déranger » pendant que son alarme sonne, si vous lui donnez l\'accès à « Ne pas déranger ».';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

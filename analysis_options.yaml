@@ -16,6 +16,8 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+    # The app's own plugins have their own pubspec: analysed on their own.
+    - packages/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

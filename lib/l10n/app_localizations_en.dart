@@ -325,6 +325,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).';
 
   @override
+  String get homeAlertDndSilent =>
+      'Do Not Disturb is silencing everything: the alarm will not sound. Tap to fix.';
+
+  @override
+  String get dndDialogTitle => 'The alarm cannot sound';
+
+  @override
+  String get dndDialogBody =>
+      'Do Not Disturb is in total silence (or in a mode that does not let alarms through). Android then mutes every alarm, the vibration and the screen. The SOS SMS still goes out when the countdown ends, and the torch flashes during the alarm. Let alarms through in the Do Not Disturb settings.';
+
+  @override
+  String get dndOpenSettings => 'Do Not Disturb settings';
+
+  @override
+  String get dndAllowAccess => 'Let the alarm through';
+
+  @override
+  String get dndAccessExplain =>
+      'On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

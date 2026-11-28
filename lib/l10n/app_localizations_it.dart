@@ -330,6 +330,27 @@ class AppLocalizationsIt extends AppLocalizations {
       'Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l\'allarme. Consuma un po\' più di batteria e fino a 25 MB. Si invia con «Condividi il registro». Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività).';
 
   @override
+  String get homeAlertDndSilent =>
+      '«Non disturbare» silenzia tutto: l\'allarme non suonerà. Tocca per sistemare.';
+
+  @override
+  String get dndDialogTitle => 'L\'allarme non può suonare';
+
+  @override
+  String get dndDialogBody =>
+      '«Non disturbare» è in silenzio totale (o in una modalità che non lascia passare le sveglie). Così Android zittisce qualsiasi allarme, la vibrazione e lo schermo. L\'SMS di SOS parte comunque alla fine del conto alla rovescia, e la torcia lampeggia durante l\'allarme. Lascia passare le sveglie nelle impostazioni di «Non disturbare».';
+
+  @override
+  String get dndOpenSettings => 'Impostazioni di «Non disturbare»';
+
+  @override
+  String get dndAllowAccess => 'Lascia passare l\'allarme';
+
+  @override
+  String get dndAccessExplain =>
+      'Su questa versione di Android l\'app può ignorare «Non disturbare» mentre suona il suo allarme, se le dai l\'accesso a «Non disturbare».';
+
+  @override
   String get aboutVersion => 'Versione';
 
   @override

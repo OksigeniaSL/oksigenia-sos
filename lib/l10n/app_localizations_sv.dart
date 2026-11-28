@@ -326,6 +326,27 @@ class AppLocalizationsSv extends AppLocalizations {
       'Antecknar stötar över 4 G och hur de slutar, med sensordata, för att finjustera falldetekteringen. Låter aldrig och ändrar inte larmet. Drar lite mer batteri och upp till 25 MB. Skickas med ”Dela loggen”. Vid Skärmflygning antecknar den flygningen: start, landning och om den skulle ha frågat (slå på Inaktivitetsmonitor).';
 
   @override
+  String get homeAlertDndSilent =>
+      'Stör ej tystar allt: larmet kommer inte att låta. Tryck för att ändra.';
+
+  @override
+  String get dndDialogTitle => 'Larmet kan inte låta';
+
+  @override
+  String get dndDialogBody =>
+      'Stör ej är inställt på total tystnad (eller ett läge som inte släpper igenom alarm). Då tystar Android alla larm, vibrationen och skärmen. SOS-sms:et skickas ändå när nedräkningen är slut, och ficklampan blinkar under larmet. Släpp igenom alarm i inställningarna för Stör ej.';
+
+  @override
+  String get dndOpenSettings => 'Inställningar för Stör ej';
+
+  @override
+  String get dndAllowAccess => 'Släpp igenom larmet';
+
+  @override
+  String get dndAccessExplain =>
+      'På den här Android-versionen kan appen gå förbi Stör ej medan larmet låter, om du ger den åtkomst till Stör ej.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

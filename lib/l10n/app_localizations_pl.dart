@@ -324,6 +324,27 @@ class AppLocalizationsPl extends AppLocalizations {
       'Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków. Nigdy nie dzwoni i nie zmienia alarmu. Zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu).';
 
   @override
+  String get homeAlertDndSilent =>
+      '„Nie przeszkadzać” wycisza wszystko: alarm nie zadzwoni. Dotknij, aby to zmienić.';
+
+  @override
+  String get dndDialogTitle => 'Alarm nie może zadzwonić';
+
+  @override
+  String get dndDialogBody =>
+      '„Nie przeszkadzać” jest w trybie całkowitej ciszy (albo w trybie, który nie przepuszcza alarmów). Android wycisza wtedy każdy alarm, wibracje i ekran. SMS SOS i tak zostanie wysłany po odliczaniu, a latarka miga podczas alarmu. Przepuść alarmy w ustawieniach „Nie przeszkadzać”.';
+
+  @override
+  String get dndOpenSettings => 'Ustawienia „Nie przeszkadzać”';
+
+  @override
+  String get dndAllowAccess => 'Przepuść alarm';
+
+  @override
+  String get dndAccessExplain =>
+      'W tej wersji Androida aplikacja może pominąć „Nie przeszkadzać”, gdy dzwoni jej alarm, jeśli dasz jej dostęp do „Nie przeszkadzać”.';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override

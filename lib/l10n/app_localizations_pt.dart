@@ -321,6 +321,27 @@ class AppLocalizationsPt extends AppLocalizations {
       'Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas. Nunca toca e não muda o alarme. Gasta um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”. No Parapente, anota o voo: decolagem, pouso e se teria perguntado (ative o Monitor de Inatividade).';
 
   @override
+  String get homeAlertDndSilent =>
+      '“Não perturbe” está silenciando tudo: o alarme não vai tocar. Toque para corrigir.';
+
+  @override
+  String get dndDialogTitle => 'O alarme não pode tocar';
+
+  @override
+  String get dndDialogBody =>
+      '“Não perturbe” está em silêncio total (ou num modo que não deixa passar alarmes). Assim o Android silencia qualquer alarme, a vibração e a tela. O SMS de SOS sai mesmo assim ao fim da contagem, e a lanterna pisca durante o alarme. Deixe passar os alarmes nas configurações de “Não perturbe”.';
+
+  @override
+  String get dndOpenSettings => 'Configurações de “Não perturbe”';
+
+  @override
+  String get dndAllowAccess => 'Deixar o alarme passar';
+
+  @override
+  String get dndAccessExplain =>
+      'Nesta versão do Android, o app pode passar por cima do “Não perturbe” enquanto o alarme toca, se você der a ele acesso ao “Não perturbe”.';
+
+  @override
   String get aboutVersion => 'Versão';
 
   @override

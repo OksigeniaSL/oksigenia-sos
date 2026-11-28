@@ -325,6 +325,27 @@ class AppLocalizationsNb extends AppLocalizations {
       'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen». Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor).';
 
   @override
+  String get homeAlertDndSilent =>
+      '«Ikke forstyrr» demper alt: alarmen vil ikke lyde. Trykk for å endre.';
+
+  @override
+  String get dndDialogTitle => 'Alarmen kan ikke lyde';
+
+  @override
+  String get dndDialogBody =>
+      '«Ikke forstyrr» står på total stillhet (eller en modus som ikke slipper gjennom alarmer). Da demper Android alle alarmer, vibrasjonen og skjermen. SOS-SMS-en sendes likevel når nedtellingen er ferdig, og lommelykten blinker under alarmen. Slipp gjennom alarmer i innstillingene for «Ikke forstyrr».';
+
+  @override
+  String get dndOpenSettings => 'Innstillinger for «Ikke forstyrr»';
+
+  @override
+  String get dndAllowAccess => 'Slipp gjennom alarmen';
+
+  @override
+  String get dndAccessExplain =>
+      'På denne Android-versjonen kan appen gå forbi «Ikke forstyrr» mens alarmen lyder, hvis du gir den tilgang til «Ikke forstyrr».';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override
