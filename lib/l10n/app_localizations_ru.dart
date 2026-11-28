@@ -21,7 +21,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusConnecting => 'Подключение к спутникам...';
 
   @override
-  String get statusLocationFixed => 'ПОЗИЦИЯ ЗАФИКСИРОВАНА';
+  String get statusLocationFixed => 'Позиция зафиксирована';
 
   @override
   String get statusSent => 'Тревога отправлена успешно.';
@@ -30,13 +30,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get alarmSendingNow => 'Отправка сигнала…';
 
   @override
-  String get alarmSendFailed => 'SOS НЕ ОТПРАВЛЕН';
+  String get alarmSendFailed => 'SOS не отправлен';
 
   @override
   String get btnRetry => 'Повторить';
 
   @override
-  String get statusSendFailed => '⚠️ SOS НЕ ОТПРАВЛЕН';
+  String get statusSendFailed => '⚠️ SOS не отправлен';
 
   @override
   String get statusSendFailedBody =>
@@ -71,11 +71,11 @@ class AppLocalizationsRu extends AppLocalizations {
       'Кнопка ниже останавливает отправку местоположения и ожидающие повторные попытки. Нажимайте её, только когда будете в безопасности.';
 
   @override
-  String get btnSafeStop => 'Я В БЕЗОПАСНОСТИ — ОСТАНОВИТЬ';
+  String get btnSafeStop => 'Я в безопасности: остановить сообщения';
 
   @override
   String statusError(Object error) {
-    return 'ОШИБКА: $error';
+    return 'Ошибка: $error';
   }
 
   @override
@@ -120,7 +120,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsHint => 'Напр.: +7 900 123 4567';
 
   @override
-  String get settingsSave => 'СОХРАНИТЬ';
+  String get settingsSave => 'Сохранить';
 
   @override
   String get settingsSavedMsg => 'Контакт сохранён';
@@ -141,39 +141,39 @@ class AppLocalizationsRu extends AppLocalizations {
   String get inactivityModeDescription => 'Тревога при отсутствии движения.';
 
   @override
-  String get alertFallDetected => 'ОБНАРУЖЕН УДАР!';
+  String get alertFallDetected => 'Обнаружен удар!';
 
   @override
   String get alertFallBody => 'Обнаружено серьёзное падение. Всё в порядке?';
 
   @override
-  String get alertInactivityDetected => 'ОБНАРУЖЕНО БЕЗДЕЙСТВИЕ!';
+  String get alertInactivityDetected => 'Обнаружено бездействие!';
 
   @override
   String get alertInactivityBody => 'Движение не обнаружено. Всё в порядке?';
 
   @override
-  String get btnImOkay => 'Я В ПОРЯДКЕ';
+  String get btnImOkay => 'Я в порядке';
 
   @override
-  String get disclaimerTitle => '⚠️ ЮРИДИЧЕСКОЕ УВЕДОМЛЕНИЕ';
+  String get disclaimerTitle => '⚠️ Юридическое уведомление';
 
   @override
   String get disclaimerText =>
       'Oksigenia SOS — это вспомогательный инструмент, а не замена профессиональным аварийным службам. Работа зависит от внешних факторов: батареи, GPS-сигнала и покрытия мобильной сети.\n\nАктивируя приложение, вы принимаете, что ПО предоставляется «как есть», и освобождаете разработчиков от юридической ответственности за технические сбои. Вы сами отвечаете за свою безопасность.\n\nСтоимость SMS: все расходы на сообщения несёт пользователь по тарифам своего оператора. Oksigenia не покрывает и не взимает плату за эти сообщения.';
 
   @override
-  String get btnAccept => 'ПРИНИМАЮ РИСК';
+  String get btnAccept => 'Принимаю риск';
 
   @override
-  String get btnDecline => 'ВЫЙТИ';
+  String get btnDecline => 'Выйти';
 
   @override
   String get privacyTitle => 'Условия и конфиденциальность';
 
   @override
   String get privacyPolicyContent =>
-      'ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ\n\n1. БЕЗ СБОРА ДАННЫХ\nOksigenia SOS работает локально. Мы не загружаем данные в облако и не продаём вашу информацию.\n\n2. РАЗРЕШЕНИЯ\n- Местоположение: для координат при тревоге.\n- SMS: исключительно для отправки сообщения о бедствии.\n\n3. ОГРАНИЧЕНИЕ ОТВЕТСТВЕННОСТИ\nПриложение предоставляется «как есть». Не несём ответственности за сбои покрытия или оборудования.';
+      'Политика конфиденциальности\n\n1. Без сбора данных\nOksigenia SOS работает локально. Мы не загружаем данные в облако и не продаём вашу информацию.\n\n2. Разрешения\n- Местоположение: для координат при тревоге.\n- SMS: исключительно для отправки сообщения о бедствии.\n\n3. Ограничение ответственности\nПриложение предоставляется «как есть». Не несём ответственности за сбои покрытия или оборудования.';
 
   @override
   String get advSettingsTitle => 'Расширенные функции';
@@ -185,7 +185,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dialogCommunityTitle => '💎 Сообщество Oksigenia';
 
   @override
-  String get dialogCommunityBody => 'Это версия COMMUNITY (бесплатная).';
+  String get dialogCommunityBody => 'Это версия Community (бесплатная).';
 
   @override
   String get dialogStoreTitle => '🔒 Oksigenia Pro';
@@ -204,11 +204,11 @@ class AppLocalizationsRu extends AppLocalizations {
   String get btnClose => 'Закрыть';
 
   @override
-  String get permSmsTitle => 'ОПАСНО! Разрешение на SMS заблокировано';
+  String get permSmsTitle => 'Опасно! Разрешение на SMS заблокировано';
 
   @override
   String get permSmsBody =>
-      'Приложение НЕ СМОЖЕТ отправлять тревоги даже с сохранёнными контактами.';
+      'Приложение не сможет отправлять тревоги даже с сохранёнными контактами.';
 
   @override
   String get permSmsButton => 'Включить SMS в настройках';
@@ -236,7 +236,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messageTitle => 'Своё сообщение';
 
   @override
-  String get messageSubtitle => 'Отправляется ПЕРЕД координатами.';
+  String get messageSubtitle => 'Отправляется перед координатами.';
 
   @override
   String get messageHint => 'Напр.: Диабет. Северный маршрут...';
@@ -277,7 +277,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ina2h => '⏱️ 2 часа (Долгий перерыв)';
 
   @override
-  String get testModeWarning => 'ТЕСТ-РЕЖИМ: тревога сработает через 30 с.';
+  String get testModeWarning => 'Тестовый режим: тревога сработает через 30 с.';
 
   @override
   String get toastHoldToSOS => 'Удерживайте кнопку SOS';
@@ -293,13 +293,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get donateBtn => 'Поддержать через PayPal';
 
   @override
-  String get donateClose => 'ЗАКРЫТЬ';
+  String get donateClose => 'Закрыть';
 
   @override
   String get alertSendingIn => 'Тревога через...';
 
   @override
-  String get alertCancel => 'ОТМЕНА';
+  String get alertCancel => 'Отмена';
 
   @override
   String get warningKeepAlive =>
@@ -502,6 +502,107 @@ class AppLocalizationsRu extends AppLocalizations {
       'Oksigenia SOS: вы добавлены как экстренный контакт. Если я упаду и не буду двигаться или нажму SOS, придёт SMS, начинающееся с SOS OKSIGENIA, с моей позицией. Тогда позвоните мне; если не отвечу, звоните в экстренные службы и назовите координаты. Отвечать не нужно.';
 
   @override
+  String get bandProtected => 'Под защитой';
+
+  @override
+  String get bandPaused => 'На паузе';
+
+  @override
+  String get bandUnprotected => 'Без защиты';
+
+  @override
+  String bandResumesAt(String time) {
+    return 'Возобновится само в $time';
+  }
+
+  @override
+  String get bandTurnOn => 'Включите «Падения» или «Неподвижность»';
+
+  @override
+  String get modeFalls => 'Падения';
+
+  @override
+  String modeInactivity(String time) {
+    return 'Неподвижность $time';
+  }
+
+  @override
+  String toggleFallsSub(String profile, String g) {
+    return '$profile · удар $g G';
+  }
+
+  @override
+  String toggleInactivitySub(String time) {
+    return 'Без движения $time';
+  }
+
+  @override
+  String get warnNoContactTitle => 'SOS никто не получит';
+
+  @override
+  String get warnNoContactWhy => 'Нет ни одного контакта';
+
+  @override
+  String get warnDndTitle => 'Тревога не прозвучит';
+
+  @override
+  String get warnDndWhy => '«Не беспокоить» глушит всё';
+
+  @override
+  String warnBatteryTitle(String pct) {
+    return 'Батарея $pct%';
+  }
+
+  @override
+  String get warnBatteryWhy => 'При 8% контакты получат сообщение';
+
+  @override
+  String get verbAdd => 'Добавить';
+
+  @override
+  String get verbFix => 'Исправить';
+
+  @override
+  String get verbStop => 'Остановить';
+
+  @override
+  String get sosHoldHint => 'Удерживайте 3 с, чтобы позвать на помощь';
+
+  @override
+  String get holdHint => 'Удерживайте';
+
+  @override
+  String get sentTitle => 'SOS отправлен';
+
+  @override
+  String sentReachedOf(String sent, String total) {
+    return '$sent из $total контактов.';
+  }
+
+  @override
+  String get sentRetryingRest => 'Остальным продолжаю отправлять.';
+
+  @override
+  String get sentStatusSent => 'Отправлено';
+
+  @override
+  String sentStatusRetrying(String time) {
+    return 'Нет сети · $time';
+  }
+
+  @override
+  String get sentStatusNotSent => 'Не отправлено';
+
+  @override
+  String get sentCopy => 'Копировать';
+
+  @override
+  String get sentAltitude => 'высота';
+
+  @override
+  String get tileBattery => 'Батарея';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override
@@ -530,7 +631,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneLabel => 'Телефон (напр. +7...)';
 
   @override
-  String get btnAdd => 'ДОБАВИТЬ';
+  String get btnAdd => 'Добавить';
 
   @override
   String get noContacts => 'Контакты не настроены.';
@@ -551,7 +652,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dialogPermissionTitle => 'Как включить разрешения';
 
   @override
-  String get dialogPermissionStep1 => '1. Нажмите «ПЕРЕЙТИ В НАСТРОЙКИ» ниже.';
+  String get dialogPermissionStep1 => '1. Нажмите «Перейти в настройки» ниже.';
 
   @override
   String get dialogPermissionStep2 =>
@@ -565,7 +666,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dialogPermissionStep4 => '4. Вернитесь в это приложение.';
 
   @override
-  String get btnGoToSettings => 'ПЕРЕЙТИ В НАСТРОЙКИ';
+  String get btnGoToSettings => 'Перейти в настройки';
 
   @override
   String get timerLabel => 'Таймер';
@@ -620,7 +721,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get statusScreenSleep => 'Экран скоро погаснет.';
 
   @override
-  String get btnRestartSystem => 'ПЕРЕЗАПУСТИТЬ';
+  String get btnRestartSystem => 'Перезапустить';
 
   @override
   String get smsDyingGasp => 'БАТАРЕЯ <5%. Система выключается. Лок:';
@@ -636,7 +737,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get batteryDialogTitle => 'Ограничение батареи';
 
   @override
-  String get btnDisableBatterySaver => 'ОТКЛЮЧИТЬ ЭКОНОМИЮ';
+  String get btnDisableBatterySaver => 'Отключить экономию';
 
   @override
   String get batteryDialogBody =>
@@ -660,7 +761,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get permLocMissing => 'Нет разрешения геолокации';
 
   @override
-  String get slideStopSystem => 'УДЕРЖИВАЙТЕ: ВЫКЛЮЧИТЬ ВСЁ';
+  String get slideStopSystem => 'Удерживайте, чтобы остановить всё';
 
   @override
   String get onboardingTitle => 'Настройте систему безопасности';
@@ -670,16 +771,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Эти разрешения нужны, чтобы Oksigenia SOS защищала вас в поле.';
 
   @override
-  String get onboardingGrant => 'РАЗРЕШИТЬ';
+  String get onboardingGrant => 'Разрешить';
 
   @override
-  String get onboardingGranted => 'РАЗРЕШЕНО ✓';
+  String get onboardingGranted => 'Разрешено ✓';
 
   @override
-  String get onboardingNext => 'ДАЛЕЕ';
+  String get onboardingNext => 'Далее';
 
   @override
-  String get onboardingFinish => 'ГОТОВО — ОТКРЫТЬ ПРИЛОЖЕНИЕ';
+  String get onboardingFinish => 'Готово — открыть приложение';
 
   @override
   String get onboardingMandatory => 'Требуется для активации мониторинга';
@@ -695,7 +796,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Позволяет тревоге появляться поверх экрана блокировки. Без этого тревога звучит, но экран не загорается. На Android 14+: Настройки → Приложения → Oksigenia SOS → Полноэкранные уведомления.';
 
   @override
-  String get btnEnableFullScreenIntent => 'ВКЛЮЧИТЬ';
+  String get btnEnableFullScreenIntent => 'Включить';
 
   @override
   String get pauseMonitoringSheet =>
@@ -757,10 +858,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Live Tracking отправляет одну SMS за интервал главному контакту. Применяются тарифы оператора. Все расходы на SMS несёте вы.';
 
   @override
-  String get liveTrackingActivate => 'АКТИВИРОВАТЬ ТРЕКИНГ';
+  String get liveTrackingActivate => 'Активировать трекинг';
 
   @override
-  String get liveTrackingDeactivate => 'ВЫКЛЮЧИТЬ';
+  String get liveTrackingDeactivate => 'Выключить';
 
   @override
   String liveTrackingNextUpdate(Object time) {
@@ -774,14 +875,14 @@ class AppLocalizationsRu extends AppLocalizations {
   String get liveTrackingPausedSOS => 'Пауза — SOS активен';
 
   @override
-  String get liveTrackingTest1m => '🧪 1 мин (ТЕСТ)';
+  String get liveTrackingTest1m => '🧪 1 мин (тест)';
 
   @override
-  String get liveTrackingTest2m => '🧪 2 мин (ТЕСТ)';
+  String get liveTrackingTest2m => '🧪 2 мин (тест)';
 
   @override
   String liveTrackingTestWarning(Object time) {
-    return 'ТЕСТ-РЕЖИМ: Live Tracking будет отправлять каждые $time.';
+    return 'Тестовый режим: Live Tracking будет отправлять каждые $time.';
   }
 
   @override
@@ -828,7 +929,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sentinelOrange => 'Тревога скоро!';
 
   @override
-  String get sentinelRed => 'ТРЕВОГА АКТИВНА';
+  String get sentinelRed => 'Тревога активна';
 
   @override
   String get activityProfileTitle => 'Профиль активности';
@@ -870,21 +971,21 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get profileParaglidingDesc =>
-      'Автоматический детектор падений ОТКЛЮЧЁН — акселерометр не может надёжно отличить манёвры полёта от падения. Ручной SOS и монитор бездействия остаются активны.';
+      'Автоматический детектор падений отключён — акселерометр не может надёжно отличить манёвры полёта от падения. Ручной SOS и монитор бездействия остаются активны.';
 
   @override
   String get profileKayak => 'Каяк / Водные виды';
 
   @override
   String get profileKayakDesc =>
-      'Автоматический детектор падений ОТКЛЮЧЁН — вода поглощает удары, а движение на плаву неинформативно. Используйте монитор бездействия и ручной SOS.';
+      'Автоматический детектор падений отключён — вода поглощает удары, а движение на плаву неинформативно. Используйте монитор бездействия и ручной SOS.';
 
   @override
   String get profileEquitation => 'Конный спорт';
 
   @override
   String get profileEquitationDesc =>
-      'Автоматический детектор падений ОТКЛЮЧЁН — каденция лошади (рысь, галоп) мешает детектору человеческой ходьбы. Монитор бездействия и ручной SOS защищают во время поездки.';
+      'Автоматический детектор падений отключён — каденция лошади (рысь, галоп) мешает детектору человеческой ходьбы. Монитор бездействия и ручной SOS защищают во время поездки.';
 
   @override
   String get profileProfessional => 'Профессиональный / Спасение';
@@ -920,15 +1021,15 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'ВКЛ · ${threshold}G';
+    return 'Вкл · ${threshold}G';
   }
 
   @override
-  String get homeConfirmValueOff => 'ВЫКЛ';
+  String get homeConfirmValueOff => 'Выкл';
 
   @override
   String get homeProfileNoFallWarning =>
-      'Этот профиль НЕ обнаруживает падения. Включите Монитор бездействия; кнопка SOS работает всегда.';
+      'Этот профиль не обнаруживает падения. Включите Монитор бездействия; кнопка SOS работает всегда.';
 
   @override
   String get homeActionApply => 'Применить';
@@ -962,14 +1063,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeAlertProfileNoImpact =>
-      'НЕТ ЗАЩИТЫ — этот профиль не определяет падения. Включите Монитор бездействия.';
+      'Нет защиты — этот профиль не определяет падения. Включите Монитор бездействия.';
 
   @override
   String get homeFallUnavailable => 'Недоступно в этом профиле';
 
   @override
   String homeAlertPaused(String time) {
-    return 'ПАУЗА до $time';
+    return 'Пауза до $time';
   }
 
   @override

@@ -2,10 +2,11 @@
 <resources>
     <string name="widget_status_description">Oksigenia monitorstatus</string>
     <string name="widget_status_off">Niet beschermd</string>
+    <string name="widget_status_paused">Gepauzeerd</string>
     <string name="widget_status_active">Beschermd</string>
-    <string name="widget_status_yellow">Sentinel — observatie</string>
+    <string name="widget_status_yellow">Bewaking na een klap</string>
     <string name="widget_status_orange">Alarm ophanden</string>
-    <string name="widget_status_alarm">ALARM ACTIEF</string>
+    <string name="widget_status_alarm">Alarm gaat af</string>
     <string name="widget_mode_fall">Vallen</string>
     <string name="widget_mode_inactivity_fmt">Inactiviteit %1$s</string>
     <string name="widget_mode_tracking">Tracking</string>

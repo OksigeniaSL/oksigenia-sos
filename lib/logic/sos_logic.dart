@@ -23,11 +23,9 @@ import 'alert_cause_texts.dart';
 import '../services/preferences_service.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
-import '../utils/geo_links.dart';
 import '../utils/sms_budget.dart';
 import '../utils/sos_message.dart';
 import '../utils/sms_splitter.dart';
-import '../utils/sms_text.dart';
 import '../utils/sos_sms.dart';
 import '../screens/settings_screen.dart';
 import '../screens/alarm_screen.dart';
@@ -210,10 +208,19 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   /// What is watching, as the notification and Home's status band say it:
   /// "Fall Detection + Inactivity Monitor".
+  // "Falls · Inactivity 1 h": what watches, as the band, the notification and
+  // the widget say it.
   String activeModesText(AppLocalizations t) => [
-        if (fallDetectionEffective) t.autoModeLabel,
-        if (_isInactivityMonitorActive) t.inactivityModeLabel,
-      ].join(" + ");
+        if (fallDetectionEffective) t.modeFalls,
+        if (_isInactivityMonitorActive) t.modeInactivity(_durationShort(_currentInactivityLimit)),
+      ].join(" · ");
+
+  static String _durationShort(int seconds) {
+    if (seconds < 60) return "$seconds s";
+    if (seconds < 3600) return "${seconds ~/ 60} min";
+    final int h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60;
+    return m == 0 ? "$h h" : "$h h $m min";
+  }
 
   // Location permission, so the GPS indicator can tell "searching" from "no
   // permission" (it showed «--» for both).
@@ -233,6 +240,10 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'backstopTitle': l10n.backstopTitle,
         'backstopBody': l10n.backstopBody,
         'holdToCancel': l10n.holdToCancel,
+        'bandProtected': l10n.bandProtected,
+        'bandPaused': l10n.bandPaused,
+        'modeFalls': l10n.modeFalls,
+        'modeInactivity': l10n.modeInactivity('{time}'),
         'alertSendingIn': l10n.alertSendingIn,
         'statusSent': l10n.statusSent,
         'statusSendFailed': l10n.statusSendFailed,
@@ -823,6 +834,10 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   // The position the last SOS carried, for the sent screen; null without one.
   SmsFix? _sosFix;
   SmsFix? get sosFix => _sosFix;
+  List<String> _retryNumbers = const [];
+  List<String> get retryNumbers => _retryNumbers;
+  DateTime? _retryNextAt;
+  DateTime? get retryNextAt => _retryNextAt;
 
   Future<void> callEmergency() async {
     // ACTION_DIAL: the dialer opens with 112 typed, nothing is called without
@@ -849,8 +864,15 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           ? null
           : SmsFix(lat: lat, lon: lon,
               accuracyM: p.getDouble(PreferencesService.keySosFixAcc) ?? 0,
+              altitudeM: p.getDouble(PreferencesService.keySosFixAlt),
               at: DateTime.fromMillisecondsSinceEpoch(fixMs));
       _sosFix = fix;
+      // Who is still waiting, and when the next try is, for the sent screen.
+      _retryNumbers = queued
+          ? List<String>.from(p.getStringList(PreferencesService.keySosRetryNumbers) ?? const [])
+          : const [];
+      final int nextMs = queued ? (p.getInt(PreferencesService.keySosRetryNext) ?? 0) : 0;
+      _retryNextAt = nextMs > 0 ? DateTime.fromMillisecondsSinceEpoch(nextMs) : null;
       if (total != _sentTotal || sent != _sentCount ||
           pending != _retryPendingCount || beacon != _beaconActive) {
         _sentTotal = total;
@@ -1594,7 +1616,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       if (sosPos != null) {
         await PreferencesService.saveSosFix(sharedPrefs,
             lat: sosPos.latitude, lon: sosPos.longitude, accuracyM: sosPos.accuracy,
-            fixMs: sosPos.timestamp.millisecondsSinceEpoch);
+            fixMs: sosPos.timestamp.millisecondsSinceEpoch, altitudeM: sosPos.altitude);
       }
       if (sosPos != null && !isTest) {
         final now = DateTime.now().millisecondsSinceEpoch;
@@ -1763,24 +1785,29 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           statusIcon = "alarm";
           title = "🚨 SOS";
           content = alertTitle(t, _lastTrigger) ?? t.holdToCancel;
-        } else if (isActive && isMonitoringPaused) {
-          statusIcon = "paused";
-          final mins = pauseRemainingSeconds ~/ 60;
-          final secs = (pauseRemainingSeconds % 60).toString().padLeft(2, '0');
-          title = "⏸ ${t.pauseTitle}";
-          content = t.pauseNotifResumesIn("${mins}m ${secs}s");
         } else if (!isActive) {
-          statusIcon = "paused";
-          title = t.statusMonitorStopped;
-          content = "---";
+          // The same three states as the band, in its words (DESIGN.md §4).
+          statusIcon = "off";
+          title = t.bandUnprotected;
+          content = t.bandTurnOn;
         } else if (!protectionEffective) {
           // Fall detection on in a profile without it, inactivity off: the
-          // notification must not say "ready" while nothing is watching.
+          // notification must not say "protected" while nothing is watching.
+          statusIcon = "off";
+          title = t.bandUnprotected;
+          content = t.homeAlertProfileNoImpact;
+        } else if (emergencyContact == null) {
+          statusIcon = "off";
+          title = t.bandUnprotected;
+          content = t.warnNoContactTitle;
+        } else if (isMonitoringPaused) {
           statusIcon = "paused";
-          title = t.homeAlertProfileNoImpact;
-          content = "---";
+          final end = DateTime.now().add(Duration(seconds: pauseRemainingSeconds));
+          title = t.bandPaused;
+          content = t.bandResumesAt(
+              "${end.hour.toString().padLeft(2, '0')}:${end.minute.toString().padLeft(2, '0')}");
         } else {
-          title = t.statusReady;
+          title = t.bandProtected;
           content = activeModesText(t);
         }
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget is the status band in small (DESIGN.md §4): one colour per state. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#FF7CC6FF" />
+    <corners android:radius="16dp" />
+</shape>

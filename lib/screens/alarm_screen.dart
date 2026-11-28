@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:oksigenia_sos/theme/sos_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
@@ -202,20 +203,17 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                                 value: _countdownController.value,
                                 strokeWidth: 12,
                                 backgroundColor: Colors.white12,
-                                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                                valueColor: const AlwaysStoppedAnimation<Color>(SosPalette.amber),
                               );
                             },
                           ),
                          ),
                         ),
                         // TEXTO DIRECTO DE LA LÓGICA
+                        // The countdown in the figures' mono, amber (DESIGN.md §3).
                         Text(
                           '${logic.currentCountdownSeconds}',
-                          style: TextStyle(
-                            fontSize: compact ? 48 : 70,
-                            fontWeight: FontWeight.bold,
-                            color: textColor,
-                          ),
+                          style: sosMono(compact ? 56 : 72, color: SosPalette.amber, height: 1.0),
                         ),
                       ],
                     ),
@@ -226,7 +224,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                     ElevatedButton.icon(
                       onPressed: () => logic.sendSOS(),
                       icon: const Icon(Icons.refresh),
-                      label: Text(l10n.btnRetry.toUpperCase()),
+                      label: Text(l10n.btnRetry),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
                         foregroundColor: const Color(0xFFB71C1C),
@@ -325,7 +323,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                           ),
                           const SizedBox(height: 15),
                           Text(
-                            l10n.alertCancel.toUpperCase(), 
+                            l10n.alertCancel,
                             style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
                           ),
                           Text(

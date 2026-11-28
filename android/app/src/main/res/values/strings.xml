@@ -2,10 +2,11 @@
 <resources>
     <string name="widget_status_description">Oksigenia monitor status</string>
     <string name="widget_status_off">Not protected</string>
+    <string name="widget_status_paused">Paused</string>
     <string name="widget_status_active">Protected</string>
-    <string name="widget_status_yellow">Sentinel — observation</string>
+    <string name="widget_status_yellow">Watching after an impact</string>
     <string name="widget_status_orange">Imminent alert</string>
-    <string name="widget_status_alarm">ALARM ACTIVE</string>
+    <string name="widget_status_alarm">Alarm on</string>
     <string name="widget_mode_fall">Falls</string>
     <string name="widget_mode_inactivity_fmt">Inactivity %1$s</string>
     <string name="widget_mode_tracking">Live tracking</string>

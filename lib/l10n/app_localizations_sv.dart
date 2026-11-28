@@ -21,7 +21,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statusConnecting => 'Ansluter satelliter...';
 
   @override
-  String get statusLocationFixed => 'PLATS FASTSTÄLLD';
+  String get statusLocationFixed => 'Plats fastställd';
 
   @override
   String get statusSent => 'Varning skickad.';
@@ -30,13 +30,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get alarmSendingNow => 'Skickar larm…';
 
   @override
-  String get alarmSendFailed => 'SOS EJ SKICKAT';
+  String get alarmSendFailed => 'SOS ej skickat';
 
   @override
   String get btnRetry => 'Försök igen';
 
   @override
-  String get statusSendFailed => '⚠️ SOS EJ SKICKAT';
+  String get statusSendFailed => '⚠️ SOS ej skickat';
 
   @override
   String get statusSendFailedBody =>
@@ -71,11 +71,11 @@ class AppLocalizationsSv extends AppLocalizations {
       'Knappen nedan stoppar platsuppdateringarna och de väntande nya försöken. Tryck först när du är i säkerhet.';
 
   @override
-  String get btnSafeStop => 'JAG ÄR I SÄKERHET — STOPPA';
+  String get btnSafeStop => 'Jag är i säkerhet: stoppa meddelandena';
 
   @override
   String statusError(Object error) {
-    return 'FEL: $error';
+    return 'Fel: $error';
   }
 
   @override
@@ -120,7 +120,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsHint => 'Ex: +46 70 123 4567';
 
   @override
-  String get settingsSave => 'SPARA';
+  String get settingsSave => 'Spara';
 
   @override
   String get settingsSavedMsg => 'Kontakt sparad';
@@ -141,39 +141,39 @@ class AppLocalizationsSv extends AppLocalizations {
   String get inactivityModeDescription => 'Varnar om ingen rörelse upptäcks.';
 
   @override
-  String get alertFallDetected => 'STÖT UPPTÄCKT!';
+  String get alertFallDetected => 'Stöt upptäckt!';
 
   @override
   String get alertFallBody => 'Svårt fall upptäckt. Är du okej?';
 
   @override
-  String get alertInactivityDetected => 'INAKTIVITET UPPTÄCKT!';
+  String get alertInactivityDetected => 'Inaktivitet upptäckt!';
 
   @override
   String get alertInactivityBody => 'Ingen rörelse upptäckt. Är du okej?';
 
   @override
-  String get btnImOkay => 'JAG ÄR OKEJ';
+  String get btnImOkay => 'Jag är okej';
 
   @override
-  String get disclaimerTitle => '⚠️ JURIDISKT MEDDELANDE & SEKRETESS';
+  String get disclaimerTitle => '⚠️ Juridiskt meddelande & sekretess';
 
   @override
   String get disclaimerText =>
       'Oksigenia SOS är ett stödverktyg, inte en ersättning för professionella nödtjänster. Dess funktion beror på externa faktorer: batteri, GPS-signal och mobiltäckning.\n\nGenom att aktivera denna app accepterar du att programvaran tillhandahålls \'i befintligt skick\' och friskriver utvecklarna från juridiskt ansvar för tekniska fel. Du ansvarar för din egen säkerhet.\n\nSMS-kostnader: Alla meddelandekostnader är användarens ansvar enligt mobiloperatörens taxor. Oksigenia täcker inte eller tar betalt för dessa meddelanden.';
 
   @override
-  String get btnAccept => 'JAG ACCEPTERAR RISKEN';
+  String get btnAccept => 'Jag accepterar risken';
 
   @override
-  String get btnDecline => 'AVSLUTA';
+  String get btnDecline => 'Avsluta';
 
   @override
   String get privacyTitle => 'Villkor & Sekretess';
 
   @override
   String get privacyPolicyContent =>
-      'SEKRETESSPOLICY & VILLKOR\n\n1. INGEN DATAINSAMLING\nOksigenia SOS fungerar lokalt. Vi laddar inte upp data till molnet eller säljer din information.\n\n2. BEHÖRIGHETER\n- Plats: För koordinater vid larm.\n- SMS: Endast för att skicka nödmeddelandet.\n\n3. ANSVARSBEGRÄNSNING\nAppen tillhandahålls \'i befintligt skick\'. Vi ansvarar inte för täckning eller hårdvarufel.';
+      'Sekretesspolicy & villkor\n\n1. Ingen datainsamling\nOksigenia SOS fungerar lokalt. Vi laddar inte upp data till molnet eller säljer din information.\n\n2. Behörigheter\n- Plats: För koordinater vid larm.\n- SMS: Endast för att skicka nödmeddelandet.\n\n3. Ansvarsbegränsning\nAppen tillhandahålls \'i befintligt skick\'. Vi ansvarar inte för täckning eller hårdvarufel.';
 
   @override
   String get advSettingsTitle => 'Avancerade Funktioner';
@@ -185,7 +185,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dialogCommunityTitle => '💎 Oksigenia Gemenskap';
 
   @override
-  String get dialogCommunityBody => 'Detta är COMMUNITY-versionen (Gratis).';
+  String get dialogCommunityBody => 'Detta är Community-versionen (Gratis).';
 
   @override
   String get dialogStoreTitle => '🔒 Oksigenia Pro';
@@ -204,11 +204,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get btnClose => 'Stäng';
 
   @override
-  String get permSmsTitle => 'FARA! SMS-behörighet Blockerad';
+  String get permSmsTitle => 'Fara! SMS-behörighet blockerad';
 
   @override
   String get permSmsBody =>
-      'Appen KAN INTE skicka larm även med sparade kontakter.';
+      'Appen kan inte skicka larm även med sparade kontakter.';
 
   @override
   String get permSmsButton => 'Aktivera SMS i Inställningar';
@@ -237,7 +237,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get messageTitle => 'Anpassat Meddelande';
 
   @override
-  String get messageSubtitle => 'Skickas FÖRE koordinaterna.';
+  String get messageSubtitle => 'Skickas före koordinaterna.';
 
   @override
   String get messageHint => 'Ex: Diabetiker. Norra rutten...';
@@ -268,7 +268,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get inactivityTimeSubtitle => 'Hur länge utan rörelse innan larm?';
 
   @override
-  String get ina30s => '🧪 30 sek (TEST-läge)';
+  String get ina30s => '🧪 30 sek (testläge)';
 
   @override
   String get ina1h => '⏱️ 1 timme (Rekommenderas)';
@@ -277,7 +277,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get ina2h => '⏱️ 2 timmar (Lång paus)';
 
   @override
-  String get testModeWarning => 'TESTLÄGE PÅ: Larm utlöses om 30s.';
+  String get testModeWarning => 'Testläge på: Larm utlöses om 30s.';
 
   @override
   String get toastHoldToSOS => 'Håll knappen för SOS';
@@ -293,13 +293,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get donateBtn => 'Donera via PayPal';
 
   @override
-  String get donateClose => 'STÄNG';
+  String get donateClose => 'Stäng';
 
   @override
   String get alertSendingIn => 'Skickar larm om...';
 
   @override
-  String get alertCancel => 'AVBRYT';
+  String get alertCancel => 'Avbryt';
 
   @override
   String get warningKeepAlive =>
@@ -502,6 +502,107 @@ class AppLocalizationsSv extends AppLocalizations {
       'Oksigenia SOS: jag har lagt till dig som nödkontakt. Om jag faller och inte rör mig, eller trycker på SOS, får du ett sms som börjar med SOS OKSIGENIA med min position. Ring mig då; svarar jag inte, ring larmnumret och uppge koordinaterna. Du behöver inte svara.';
 
   @override
+  String get bandProtected => 'Skyddad';
+
+  @override
+  String get bandPaused => 'Pausad';
+
+  @override
+  String get bandUnprotected => 'Inte skyddad';
+
+  @override
+  String bandResumesAt(String time) {
+    return 'Startar igen av sig själv kl. $time';
+  }
+
+  @override
+  String get bandTurnOn => 'Slå på Fall eller Inaktivitet';
+
+  @override
+  String get modeFalls => 'Fall';
+
+  @override
+  String modeInactivity(String time) {
+    return 'Inaktivitet $time';
+  }
+
+  @override
+  String toggleFallsSub(String profile, String g) {
+    return '$profile · stöt på $g G';
+  }
+
+  @override
+  String toggleInactivitySub(String time) {
+    return 'Stilla i $time';
+  }
+
+  @override
+  String get warnNoContactTitle => 'Ingen får SOS:et';
+
+  @override
+  String get warnNoContactWhy => 'Det finns ingen kontakt';
+
+  @override
+  String get warnDndTitle => 'Larmet hörs inte';
+
+  @override
+  String get warnDndWhy => 'Stör ej tystar allt';
+
+  @override
+  String warnBatteryTitle(String pct) {
+    return 'Batteri $pct %';
+  }
+
+  @override
+  String get warnBatteryWhy => 'Vid 8 % får dina kontakter ett meddelande';
+
+  @override
+  String get verbAdd => 'Lägg till';
+
+  @override
+  String get verbFix => 'Åtgärda';
+
+  @override
+  String get verbStop => 'Stoppa';
+
+  @override
+  String get sosHoldHint => 'Håll inne 3 s för att be om hjälp';
+
+  @override
+  String get holdHint => 'Håll inne';
+
+  @override
+  String get sentTitle => 'SOS skickat';
+
+  @override
+  String sentReachedOf(String sent, String total) {
+    return 'Till $sent av $total kontakter.';
+  }
+
+  @override
+  String get sentRetryingRest => 'Resten fortsätter jag att försöka nå.';
+
+  @override
+  String get sentStatusSent => 'Skickat';
+
+  @override
+  String sentStatusRetrying(String time) {
+    return 'Ingen täckning · $time';
+  }
+
+  @override
+  String get sentStatusNotSent => 'Inte skickat';
+
+  @override
+  String get sentCopy => 'Kopiera';
+
+  @override
+  String get sentAltitude => 'höjd';
+
+  @override
+  String get tileBattery => 'Batteri';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
@@ -530,7 +631,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get phoneLabel => 'Telefon (t.ex. +46...)';
 
   @override
-  String get btnAdd => 'LÄGG TILL';
+  String get btnAdd => 'Lägg till';
 
   @override
   String get noContacts => 'Inga kontakter konfigurerade.';
@@ -552,7 +653,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dialogPermissionStep1 =>
-      '1. Tryck på \'GÅ TILL INSTÄLLNINGAR\' nedan.';
+      '1. Tryck på \'Gå till inställningar\' nedan.';
 
   @override
   String get dialogPermissionStep2 =>
@@ -566,7 +667,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dialogPermissionStep4 => '4. Återgå till denna app.';
 
   @override
-  String get btnGoToSettings => 'GÅ TILL INSTÄLLNINGAR';
+  String get btnGoToSettings => 'Gå till inställningar';
 
   @override
   String get timerLabel => 'Timer';
@@ -621,7 +722,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get statusScreenSleep => 'Skärmen släcks snart...';
 
   @override
-  String get btnRestartSystem => 'STARTA OM SYSTEMET';
+  String get btnRestartSystem => 'Starta om systemet';
 
   @override
   String get smsDyingGasp => 'BATTERI <5%. Systemet stängs av. Plats:';
@@ -637,7 +738,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get batteryDialogTitle => 'Batteribegränsning';
 
   @override
-  String get btnDisableBatterySaver => 'INAKTIVERA SPARLÄGE';
+  String get btnDisableBatterySaver => 'Inaktivera sparläge';
 
   @override
   String get batteryDialogBody =>
@@ -661,7 +762,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get permLocMissing => 'Platsbehörighet saknas';
 
   @override
-  String get slideStopSystem => 'HÅLL FÖR ATT STOPPA ALLT';
+  String get slideStopSystem => 'Håll inne för att stoppa allt';
 
   @override
   String get onboardingTitle => 'Konfigurera ditt säkerhetssystem';
@@ -671,16 +772,16 @@ class AppLocalizationsSv extends AppLocalizations {
       'Dessa behörigheter är nödvändiga för att Oksigenia SOS ska kunna skydda dig i fält.';
 
   @override
-  String get onboardingGrant => 'BEVILJA';
+  String get onboardingGrant => 'Bevilja';
 
   @override
-  String get onboardingGranted => 'BEVILJAD ✓';
+  String get onboardingGranted => 'Beviljad ✓';
 
   @override
-  String get onboardingNext => 'FORTSÄTT';
+  String get onboardingNext => 'Fortsätt';
 
   @override
-  String get onboardingFinish => 'KLART — ÖPPNA APPEN';
+  String get onboardingFinish => 'Klart — öppna appen';
 
   @override
   String get onboardingMandatory => 'Krävs för att aktivera övervakning';
@@ -696,7 +797,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Tillåter larmet att visas ovanpå låsskärmen. Utan detta låter larmet men skärmen vaknar inte. På Android 14+: Inställningar → Appar → Oksigenia SOS → Helskärmsaviseringar.';
 
   @override
-  String get btnEnableFullScreenIntent => 'AKTIVERA';
+  String get btnEnableFullScreenIntent => 'Aktivera';
 
   @override
   String get pauseMonitoringSheet =>
@@ -758,10 +859,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Livespårning skickar ett SMS per intervall till din primära kontakt. Din operatörs taxor gäller. Du är ensam ansvarig för alla meddelandekostnader.';
 
   @override
-  String get liveTrackingActivate => 'AKTIVERA SPÅRNING';
+  String get liveTrackingActivate => 'Aktivera spårning';
 
   @override
-  String get liveTrackingDeactivate => 'INAKTIVERA';
+  String get liveTrackingDeactivate => 'Inaktivera';
 
   @override
   String liveTrackingNextUpdate(Object time) {
@@ -775,14 +876,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get liveTrackingPausedSOS => 'Pausad — SOS aktiv';
 
   @override
-  String get liveTrackingTest1m => '🧪 1 min (TEST)';
+  String get liveTrackingTest1m => '🧪 1 min (test)';
 
   @override
-  String get liveTrackingTest2m => '🧪 2 min (TEST)';
+  String get liveTrackingTest2m => '🧪 2 min (test)';
 
   @override
   String liveTrackingTestWarning(Object time) {
-    return 'TESTLÄGE: Livespårning skickar var $time.';
+    return 'Testläge: Livespårning skickar var $time.';
   }
 
   @override
@@ -829,7 +930,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sentinelOrange => 'Larm omedelbart förestående!';
 
   @override
-  String get sentinelRed => 'LARM AKTIVT';
+  String get sentinelRed => 'Larm aktivt';
 
   @override
   String get activityProfileTitle => 'Aktivitetsprofil';
@@ -871,21 +972,21 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get profileParaglidingDesc =>
-      'Automatisk falldetektering är AVSTÄNGD — accelerometern kan inte tillförlitligt skilja flygmanövrer från ett verkligt fall. Manuellt SOS och inaktivitetsmonitor förblir aktiva.';
+      'Automatisk falldetektering är avstängd — accelerometern kan inte tillförlitligt skilja flygmanövrer från ett verkligt fall. Manuellt SOS och inaktivitetsmonitor förblir aktiva.';
 
   @override
   String get profileKayak => 'Kajak / Vattensport';
 
   @override
   String get profileKayakDesc =>
-      'Automatisk falldetektering är AVSTÄNGD — vatten dämpar stötar och flytrörelser är inte informativa. Använd inaktivitetsmonitor och manuellt SOS.';
+      'Automatisk falldetektering är avstängd — vatten dämpar stötar och flytrörelser är inte informativa. Använd inaktivitetsmonitor och manuellt SOS.';
 
   @override
   String get profileEquitation => 'Ridning';
 
   @override
   String get profileEquitationDesc =>
-      'Automatisk falldetektering är AVSTÄNGD — hästens kadens (trav, galopp) stör detektorn för mänsklig gång. Inaktivitetsmonitor och manuellt SOS skyddar under ritten.';
+      'Automatisk falldetektering är avstängd — hästens kadens (trav, galopp) stör detektorn för mänsklig gång. Inaktivitetsmonitor och manuellt SOS skyddar under ritten.';
 
   @override
   String get profileProfessional => 'Professionell / Räddning';
@@ -921,15 +1022,15 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'PÅ · ${threshold}G';
+    return 'På · ${threshold}G';
   }
 
   @override
-  String get homeConfirmValueOff => 'AV';
+  String get homeConfirmValueOff => 'Av';
 
   @override
   String get homeProfileNoFallWarning =>
-      'Denna profil upptäcker INTE fall. Slå på Inaktivitetsmonitorn; SOS-knappen fungerar alltid.';
+      'Denna profil upptäcker inte fall. Slå på Inaktivitetsmonitorn; SOS-knappen fungerar alltid.';
 
   @override
   String get homeActionApply => 'Tillämpa';
@@ -963,14 +1064,14 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get homeAlertProfileNoImpact =>
-      'INTE SKYDDAD — den här profilen upptäcker inte fall. Slå på Inaktivitetsmonitorn.';
+      'Inte skyddad — den här profilen upptäcker inte fall. Slå på Inaktivitetsmonitorn.';
 
   @override
   String get homeFallUnavailable => 'Inte tillgängligt i den här profilen';
 
   @override
   String homeAlertPaused(String time) {
-    return 'PAUSAD till $time';
+    return 'Pausad till $time';
   }
 
   @override

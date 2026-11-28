@@ -79,6 +79,7 @@ class PreferencesService {
     keySosFixLon,
     keySosFixAcc,
     keySosFixMs,
+    keySosFixAlt,
   ];
 
   // The position the last SOS carried (whoever sent it), so the sent screen
@@ -87,9 +88,16 @@ class PreferencesService {
   static const String keySosFixLon = 'sos_fix_lon';
   static const String keySosFixAcc = 'sos_fix_acc';
   static const String keySosFixMs = 'sos_fix_ms';
+  static const String keySosFixAlt = 'sos_fix_alt';
 
   static Future<void> saveSosFix(SharedPreferences p,
-      {required double lat, required double lon, required double accuracyM, required int fixMs}) async {
+      {required double lat, required double lon, required double accuracyM, required int fixMs,
+      double? altitudeM}) async {
+    if (altitudeM != null && altitudeM != 0) {
+      await p.setDouble(keySosFixAlt, altitudeM);
+    } else {
+      await p.remove(keySosFixAlt);
+    }
     await p.setDouble(keySosFixLat, lat);
     await p.setDouble(keySosFixLon, lon);
     await p.setDouble(keySosFixAcc, accuracyM);

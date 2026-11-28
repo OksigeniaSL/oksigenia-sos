@@ -2,10 +2,11 @@
 <resources>
     <string name="widget_status_description">État du moniteur Oksigenia</string>
     <string name="widget_status_off">Non protégé</string>
+    <string name="widget_status_paused">En pause</string>
     <string name="widget_status_active">Protégé</string>
-    <string name="widget_status_yellow">Sentinel — observation</string>
+    <string name="widget_status_yellow">Surveillance après un choc</string>
     <string name="widget_status_orange">Alerte imminente</string>
-    <string name="widget_status_alarm">ALARME ACTIVE</string>
+    <string name="widget_status_alarm">Alarme en cours</string>
     <string name="widget_mode_fall">Chutes</string>
     <string name="widget_mode_inactivity_fmt">Inactivité %1$s</string>
     <string name="widget_mode_tracking">Suivi</string>

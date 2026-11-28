@@ -2,10 +2,11 @@
 <resources>
     <string name="widget_status_description">Oksigenia monitorstatus</string>
     <string name="widget_status_off">Inte skyddad</string>
+    <string name="widget_status_paused">Pausad</string>
     <string name="widget_status_active">Skyddad</string>
-    <string name="widget_status_yellow">Sentinel — observation</string>
+    <string name="widget_status_yellow">Bevakar efter en stöt</string>
     <string name="widget_status_orange">Larm omedelbart</string>
-    <string name="widget_status_alarm">LARM AKTIVT</string>
+    <string name="widget_status_alarm">Larmet går</string>
     <string name="widget_mode_fall">Fall</string>
     <string name="widget_mode_inactivity_fmt">Inaktivitet %1$s</string>
     <string name="widget_mode_tracking">Tracking</string>

@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusLocationFixed.
   ///
   /// In en, this message translates to:
-  /// **'LOCATION FIXED'**
+  /// **'Location fixed'**
   String get statusLocationFixed;
 
   /// No description provided for @statusSent.
@@ -161,7 +161,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmSendFailed.
   ///
   /// In en, this message translates to:
-  /// **'SOS NOT SENT'**
+  /// **'SOS not sent'**
   String get alarmSendFailed;
 
   /// No description provided for @btnRetry.
@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusSendFailed.
   ///
   /// In en, this message translates to:
-  /// **'⚠️ SOS NOT SENT'**
+  /// **'⚠️ SOS not sent'**
   String get statusSendFailed;
 
   /// No description provided for @statusSendFailedBody.
@@ -227,13 +227,13 @@ abstract class AppLocalizations {
   /// No description provided for @btnSafeStop.
   ///
   /// In en, this message translates to:
-  /// **'I\'M SAFE — STOP FOLLOW-UPS'**
+  /// **'I\'m safe: stop the follow-ups'**
   String get btnSafeStop;
 
   /// No description provided for @statusError.
   ///
   /// In en, this message translates to:
-  /// **'ERROR: {error}'**
+  /// **'Error: {error}'**
   String statusError(Object error);
 
   /// No description provided for @menuWeb.
@@ -317,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSave.
   ///
   /// In en, this message translates to:
-  /// **'SAVE'**
+  /// **'Save'**
   String get settingsSave;
 
   /// No description provided for @settingsSavedMsg.
@@ -359,7 +359,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertFallDetected.
   ///
   /// In en, this message translates to:
-  /// **'IMPACT DETECTED!'**
+  /// **'Impact detected!'**
   String get alertFallDetected;
 
   /// No description provided for @alertFallBody.
@@ -371,7 +371,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertInactivityDetected.
   ///
   /// In en, this message translates to:
-  /// **'INACTIVITY DETECTED!'**
+  /// **'Inactivity detected!'**
   String get alertInactivityDetected;
 
   /// No description provided for @alertInactivityBody.
@@ -383,13 +383,13 @@ abstract class AppLocalizations {
   /// No description provided for @btnImOkay.
   ///
   /// In en, this message translates to:
-  /// **'I\'M OKAY'**
+  /// **'I\'m okay'**
   String get btnImOkay;
 
   /// No description provided for @disclaimerTitle.
   ///
   /// In en, this message translates to:
-  /// **'⚠️ LEGAL NOTICE & PRIVACY'**
+  /// **'⚠️ Legal notice & privacy'**
   String get disclaimerTitle;
 
   /// No description provided for @disclaimerText.
@@ -401,13 +401,13 @@ abstract class AppLocalizations {
   /// No description provided for @btnAccept.
   ///
   /// In en, this message translates to:
-  /// **'I ACCEPT THE RISK'**
+  /// **'I accept the risk'**
   String get btnAccept;
 
   /// No description provided for @btnDecline.
   ///
   /// In en, this message translates to:
-  /// **'EXIT'**
+  /// **'Exit'**
   String get btnDecline;
 
   /// No description provided for @privacyTitle.
@@ -419,7 +419,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyContent.
   ///
   /// In en, this message translates to:
-  /// **'PRIVACY POLICY & TERMS\n\n1. NO DATA COLLECTION\nOksigenia SOS operates locally. We do not upload data to the cloud nor sell your information.\n\n2. PERMISSIONS\n- Location: For coordinates in case of alert.\n- SMS: Exclusively to send the distress message.\n\n3. LIMITATION OF LIABILITY\nApp provided \'as is\'. We are not responsible for coverage or hardware failures.'**
+  /// **'Privacy policy & terms\n\n1. No data collection\nOksigenia SOS operates locally. We do not upload data to the cloud nor sell your information.\n\n2. Permissions\n- Location: For coordinates in case of alert.\n- SMS: Exclusively to send the distress message.\n\n3. Limitation of liability\nApp provided \'as is\'. We are not responsible for coverage or hardware failures.'**
   String get privacyPolicyContent;
 
   /// No description provided for @advSettingsTitle.
@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @dialogCommunityBody.
   ///
   /// In en, this message translates to:
-  /// **'This is the COMMUNITY version (Free).'**
+  /// **'This is the Community version (Free).'**
   String get dialogCommunityBody;
 
   /// No description provided for @dialogStoreTitle.
@@ -479,13 +479,13 @@ abstract class AppLocalizations {
   /// No description provided for @permSmsTitle.
   ///
   /// In en, this message translates to:
-  /// **'DANGER! SMS Permission Blocked'**
+  /// **'Danger! SMS permission blocked'**
   String get permSmsTitle;
 
   /// No description provided for @permSmsBody.
   ///
   /// In en, this message translates to:
-  /// **'App CANNOT send alerts even with saved contacts.'**
+  /// **'App cannot send alerts even with saved contacts.'**
   String get permSmsBody;
 
   /// No description provided for @permSmsButton.
@@ -539,7 +539,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sent BEFORE the coordinates.'**
+  /// **'Sent before the coordinates.'**
   String get messageSubtitle;
 
   /// No description provided for @messageHint.
@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @ina30s.
   ///
   /// In en, this message translates to:
-  /// **'🧪 30 sec (TEST Mode)'**
+  /// **'🧪 30 sec (test mode)'**
   String get ina30s;
 
   /// No description provided for @ina1h.
@@ -617,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @testModeWarning.
   ///
   /// In en, this message translates to:
-  /// **'TEST MODE ON: Alert will trigger in 30s.'**
+  /// **'Test mode on: Alert will trigger in 30s.'**
   String get testModeWarning;
 
   /// No description provided for @toastHoldToSOS.
@@ -647,7 +647,7 @@ abstract class AppLocalizations {
   /// No description provided for @donateClose.
   ///
   /// In en, this message translates to:
-  /// **'CLOSE'**
+  /// **'Close'**
   String get donateClose;
 
   /// No description provided for @alertSendingIn.
@@ -659,7 +659,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertCancel.
   ///
   /// In en, this message translates to:
-  /// **'CANCEL'**
+  /// **'Cancel'**
   String get alertCancel;
 
   /// No description provided for @warningKeepAlive.
@@ -986,6 +986,180 @@ abstract class AppLocalizations {
   /// **'Oksigenia SOS: I\'ve added you as my emergency contact. If I fall and don\'t move, or press SOS, you\'ll get an SMS starting with SOS OKSIGENIA with my position. Then call me; if I don\'t answer, call emergency services and give the coordinates. No need to reply.'**
   String get smsWelcome;
 
+  /// No description provided for @bandProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected'**
+  String get bandProtected;
+
+  /// No description provided for @bandPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get bandPaused;
+
+  /// No description provided for @bandUnprotected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not protected'**
+  String get bandUnprotected;
+
+  /// No description provided for @bandResumesAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Resumes by itself at {time}'**
+  String bandResumesAt(String time);
+
+  /// No description provided for @bandTurnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Falls or Inactivity'**
+  String get bandTurnOn;
+
+  /// No description provided for @modeFalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls'**
+  String get modeFalls;
+
+  /// No description provided for @modeInactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactivity {time}'**
+  String modeInactivity(String time);
+
+  /// No description provided for @toggleFallsSub.
+  ///
+  /// In en, this message translates to:
+  /// **'{profile} · impact of {g} G'**
+  String toggleFallsSub(String profile, String g);
+
+  /// No description provided for @toggleInactivitySub.
+  ///
+  /// In en, this message translates to:
+  /// **'No movement for {time}'**
+  String toggleInactivitySub(String time);
+
+  /// No description provided for @warnNoContactTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody will get the SOS'**
+  String get warnNoContactTitle;
+
+  /// No description provided for @warnNoContactWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no contacts'**
+  String get warnNoContactWhy;
+
+  /// No description provided for @warnDndTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm won\'t sound'**
+  String get warnDndTitle;
+
+  /// No description provided for @warnDndWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb silences everything'**
+  String get warnDndWhy;
+
+  /// No description provided for @warnBatteryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery at {pct}%'**
+  String warnBatteryTitle(String pct);
+
+  /// No description provided for @warnBatteryWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contacts get a message at 8%'**
+  String get warnBatteryWhy;
+
+  /// No description provided for @verbAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get verbAdd;
+
+  /// No description provided for @verbFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get verbFix;
+
+  /// No description provided for @verbStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get verbStop;
+
+  /// No description provided for @sosHoldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold for 3 s to call for help'**
+  String get sosHoldHint;
+
+  /// No description provided for @holdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold'**
+  String get holdHint;
+
+  /// No description provided for @sentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SOS sent'**
+  String get sentTitle;
+
+  /// No description provided for @sentReachedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'To {sent} of {total} contacts.'**
+  String sentReachedOf(String sent, String total);
+
+  /// No description provided for @sentRetryingRest.
+  ///
+  /// In en, this message translates to:
+  /// **'I keep trying the rest.'**
+  String get sentRetryingRest;
+
+  /// No description provided for @sentStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get sentStatusSent;
+
+  /// No description provided for @sentStatusRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal · {time}'**
+  String sentStatusRetrying(String time);
+
+  /// No description provided for @sentStatusNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent'**
+  String get sentStatusNotSent;
+
+  /// No description provided for @sentCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get sentCopy;
+
+  /// No description provided for @sentAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'altitude'**
+  String get sentAltitude;
+
+  /// No description provided for @tileBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get tileBattery;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:
@@ -1043,7 +1217,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnAdd.
   ///
   /// In en, this message translates to:
-  /// **'ADD'**
+  /// **'Add'**
   String get btnAdd;
 
   /// No description provided for @noContacts.
@@ -1085,7 +1259,7 @@ abstract class AppLocalizations {
   /// No description provided for @dialogPermissionStep1.
   ///
   /// In en, this message translates to:
-  /// **'1. Tap \'GO TO SETTINGS\' below.'**
+  /// **'1. Tap \'Go to settings\' below.'**
   String get dialogPermissionStep1;
 
   /// No description provided for @dialogPermissionStep2.
@@ -1109,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnGoToSettings.
   ///
   /// In en, this message translates to:
-  /// **'GO TO SETTINGS'**
+  /// **'Go to settings'**
   String get btnGoToSettings;
 
   /// No description provided for @timerLabel.
@@ -1217,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnRestartSystem.
   ///
   /// In en, this message translates to:
-  /// **'RESTART SYSTEM'**
+  /// **'Restart system'**
   String get btnRestartSystem;
 
   /// No description provided for @smsDyingGasp.
@@ -1247,7 +1421,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnDisableBatterySaver.
   ///
   /// In en, this message translates to:
-  /// **'DISABLE SAVER'**
+  /// **'Disable saver'**
   String get btnDisableBatterySaver;
 
   /// No description provided for @batteryDialogBody.
@@ -1289,7 +1463,7 @@ abstract class AppLocalizations {
   /// No description provided for @slideStopSystem.
   ///
   /// In en, this message translates to:
-  /// **'HOLD TO STOP ALL MONITORING'**
+  /// **'Hold to stop everything'**
   String get slideStopSystem;
 
   /// No description provided for @onboardingTitle.
@@ -1307,25 +1481,25 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingGrant.
   ///
   /// In en, this message translates to:
-  /// **'GRANT'**
+  /// **'Grant'**
   String get onboardingGrant;
 
   /// No description provided for @onboardingGranted.
   ///
   /// In en, this message translates to:
-  /// **'GRANTED ✓'**
+  /// **'Granted ✓'**
   String get onboardingGranted;
 
   /// No description provided for @onboardingNext.
   ///
   /// In en, this message translates to:
-  /// **'CONTINUE'**
+  /// **'Continue'**
   String get onboardingNext;
 
   /// No description provided for @onboardingFinish.
   ///
   /// In en, this message translates to:
-  /// **'ALL SET — OPEN THE APP'**
+  /// **'All set — open the app'**
   String get onboardingFinish;
 
   /// No description provided for @onboardingMandatory.
@@ -1355,7 +1529,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnEnableFullScreenIntent.
   ///
   /// In en, this message translates to:
-  /// **'ENABLE'**
+  /// **'Enable'**
   String get btnEnableFullScreenIntent;
 
   /// No description provided for @pauseMonitoringSheet.
@@ -1469,13 +1643,13 @@ abstract class AppLocalizations {
   /// No description provided for @liveTrackingActivate.
   ///
   /// In en, this message translates to:
-  /// **'ACTIVATE TRACKING'**
+  /// **'Activate tracking'**
   String get liveTrackingActivate;
 
   /// No description provided for @liveTrackingDeactivate.
   ///
   /// In en, this message translates to:
-  /// **'DEACTIVATE'**
+  /// **'Deactivate'**
   String get liveTrackingDeactivate;
 
   /// No description provided for @liveTrackingNextUpdate.
@@ -1499,19 +1673,19 @@ abstract class AppLocalizations {
   /// No description provided for @liveTrackingTest1m.
   ///
   /// In en, this message translates to:
-  /// **'🧪 1 min (TEST)'**
+  /// **'🧪 1 min (test)'**
   String get liveTrackingTest1m;
 
   /// No description provided for @liveTrackingTest2m.
   ///
   /// In en, this message translates to:
-  /// **'🧪 2 min (TEST)'**
+  /// **'🧪 2 min (test)'**
   String get liveTrackingTest2m;
 
   /// No description provided for @liveTrackingTestWarning.
   ///
   /// In en, this message translates to:
-  /// **'TEST MODE: Live Tracking will send every {time}.'**
+  /// **'Test mode: Live Tracking will send every {time}.'**
   String liveTrackingTestWarning(Object time);
 
   /// No description provided for @selectLanguage.
@@ -1589,7 +1763,7 @@ abstract class AppLocalizations {
   /// No description provided for @sentinelRed.
   ///
   /// In en, this message translates to:
-  /// **'ALARM ACTIVE'**
+  /// **'Alarm active'**
   String get sentinelRed;
 
   /// No description provided for @activityProfileTitle.
@@ -1661,7 +1835,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileParaglidingDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatic fall detection is DISABLED — accelerometer cannot reliably distinguish flight manoeuvres from a fall. Manual SOS and inactivity monitor remain active.'**
+  /// **'Automatic fall detection is disabled — accelerometer cannot reliably distinguish flight manoeuvres from a fall. Manual SOS and inactivity monitor remain active.'**
   String get profileParaglidingDesc;
 
   /// No description provided for @profileKayak.
@@ -1673,7 +1847,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileKayakDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatic fall detection is DISABLED — water absorbs impact and floating motion is not informative. Use the inactivity monitor and manual SOS.'**
+  /// **'Automatic fall detection is disabled — water absorbs impact and floating motion is not informative. Use the inactivity monitor and manual SOS.'**
   String get profileKayakDesc;
 
   /// No description provided for @profileEquitation.
@@ -1685,7 +1859,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileEquitationDesc.
   ///
   /// In en, this message translates to:
-  /// **'Automatic fall detection is DISABLED — horse cadence (trot, canter) interferes with the human-walk detector. The inactivity monitor and manual SOS protect during the ride.'**
+  /// **'Automatic fall detection is disabled — horse cadence (trot, canter) interferes with the human-walk detector. The inactivity monitor and manual SOS protect during the ride.'**
   String get profileEquitationDesc;
 
   /// No description provided for @profileProfessional.
@@ -1745,19 +1919,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeConfirmValueOn.
   ///
   /// In en, this message translates to:
-  /// **'ON · {threshold}G'**
+  /// **'On · {threshold}G'**
   String homeConfirmValueOn(int threshold);
 
   /// No description provided for @homeConfirmValueOff.
   ///
   /// In en, this message translates to:
-  /// **'OFF'**
+  /// **'Off'**
   String get homeConfirmValueOff;
 
   /// No description provided for @homeProfileNoFallWarning.
   ///
   /// In en, this message translates to:
-  /// **'This profile does NOT detect falls. Turn on the Inactivity Monitor; the SOS button always works.'**
+  /// **'This profile does not detect falls. Turn on the Inactivity Monitor; the SOS button always works.'**
   String get homeProfileNoFallWarning;
 
   /// No description provided for @homeActionApply.
@@ -1811,7 +1985,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAlertProfileNoImpact.
   ///
   /// In en, this message translates to:
-  /// **'NOT PROTECTED — this profile has no fall detection. Turn on the Inactivity Monitor.'**
+  /// **'Not protected — this profile has no fall detection. Turn on the Inactivity Monitor.'**
   String get homeAlertProfileNoImpact;
 
   /// Subtitle of the greyed-out Fall Detection switch in profiles without impact detection (paragliding, kayak, horse riding).
@@ -1823,7 +1997,7 @@ abstract class AppLocalizations {
   /// Home banner while monitoring is paused. time = local clock time when it resumes by itself (e.g. 14:32).
   ///
   /// In en, this message translates to:
-  /// **'PAUSED until {time}'**
+  /// **'Paused until {time}'**
   String homeAlertPaused(String time);
 
   /// Screen-reader hint of the SOS button.

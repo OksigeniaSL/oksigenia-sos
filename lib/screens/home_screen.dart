@@ -10,6 +10,9 @@ import 'package:oksigenia_sos/logic/activity_profile.dart';
 import 'package:oksigenia_sos/services/preferences_service.dart';
 import 'package:oksigenia_sos/widgets/main_drawer.dart';
 import 'package:oksigenia_sos/screens/sent_screen.dart';
+import 'package:oksigenia_sos/theme/sos_theme.dart';
+import 'package:oksigenia_sos/widgets/status_band.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:vibration/vibration.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -127,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 4),
         action: SnackBarAction(
-          label: l10n.menuSettings.toUpperCase(),
+          label: l10n.menuSettings,
           textColor: Colors.white,
           backgroundColor: Colors.white24,
           onPressed: () {
@@ -240,36 +243,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             PreferencesService().getActivityProfile()]!
         .impactDetectionEnabled;
 
-    // --- VISUAL FUERZA G ---
-    Color gForceColor = Colors.grey; 
-    IconData gForceIcon = Icons.speed;
-    // The icon still moves with the G (green still, yellow to red as it
-    // moves); the label says what matters, not «1.00G» telemetry.
-    String gForceText = l10n.indicatorSensor;
-
-    if (!_sosLogic.sensorsPermissionOk) {
-      gForceColor = Colors.redAccent;
-      gForceIcon = Icons.warning_amber_rounded;
-      gForceText = l10n.indicatorNoSensor;
-    } else {
-      double g = _sosLogic.currentGForce;
-      if (g > 0.0) { 
-        if (g <= 1.05) gForceColor = Colors.green;   
-        else if (g > 1.05 && g <= 2.0) gForceColor = Colors.yellow;  
-        else if (g > 2.0 && g <= 8.0) gForceColor = Colors.orange;  
-        else gForceColor = Colors.red;     
-      }
-    }
-
-    // --- VISUAL BATERÍA ---
-    Color battColor = _sosLogic.batteryLevel > 20 ? Colors.green : Colors.red;
-    IconData battIcon = _sosLogic.batteryLevel > 20 ? Icons.battery_std : Icons.battery_alert;
-    
-    if (!_sosLogic.batteryOptimizationOk) {
-       battColor = Colors.orange; 
-       battIcon = Icons.battery_alert;
-    }
-
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 100),
@@ -295,51 +268,63 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
 
             const SizedBox(height: 8),
 
-            // DASHBOARD INFERIOR
+            // The three readings, as tiles: the figure in mono, what it is
+            // underneath. The decimal separator follows the language
+            // (Gaudí, 28-11): «1,00 G» in Spanish.
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  // Fuerza G
-                  _statusIndicator(
-                    a11yLabel: _sosLogic.sensorsPermissionOk ? l10n.a11yMotionOk : l10n.a11yMotionOff,
-                    onTap: !_sosLogic.sensorsPermissionOk ? () {
-                      _showSensorErrorDialog(context, l10n);
-                    } : null,
-                    icon: Icon(gForceIcon, color: gForceColor, size: 48),
-                    text: gForceText,
-                  ),
-
-                  // Batería
-                  _statusIndicator(
-                    a11yLabel: _sosLogic.batteryOptimizationOk
-                        ? l10n.a11yBattery(_sosLogic.batteryLevel)
-                        : l10n.a11yBatteryRestricted(_sosLogic.batteryLevel),
-                    onTap: !_sosLogic.batteryOptimizationOk ? () {
-                       _showBatteryDialog(context, l10n);
-                    } : null,
-                    icon: Icon(battIcon, color: battColor, size: 48),
-                    text: "${_sosLogic.batteryLevel}%",
-                  ),
-
-                  // GPS
-                  _statusIndicator(
-                    a11yLabel: _sosLogic.gpsAccuracy > 0
-                        ? l10n.a11yGps(_sosLogic.gpsAccuracy.toStringAsFixed(0))
-                        : l10n.a11yGpsNone,
-                    onTap: () => _showGpsHelp(l10n),
-                    icon: Icon(
-                      Icons.gps_fixed, 
-                      color: _sosLogic.gpsAccuracy > 0 ? Colors.green : Colors.grey, 
-                      size: 48
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _statusIndicator(
+                        a11yLabel: _sosLogic.sensorsPermissionOk ? l10n.a11yMotionOk : l10n.a11yMotionOff,
+                        onTap: !_sosLogic.sensorsPermissionOk ? () => _showSensorErrorDialog(context, l10n) : null,
+                        icon: Icon(_sosLogic.sensorsPermissionOk ? Icons.speed_rounded : Icons.sensors_off_rounded,
+                            size: 22, color: _sosLogic.sensorsPermissionOk ? SosPalette.ink2 : SosPalette.sosText),
+                        value: _sosLogic.sensorsPermissionOk
+                            ? "${NumberFormat('0.00', Localizations.localeOf(context).toString()).format(_sosLogic.currentGForce)} G"
+                            : "—",
+                        text: _sosLogic.sensorsPermissionOk ? l10n.indicatorSensor : l10n.indicatorNoSensor,
+                      ),
                     ),
-                    // «--» did not tell searching from no permission.
-                    text: _sosLogic.gpsAccuracy > 0
-                        ? "±${_sosLogic.gpsAccuracy.toStringAsFixed(0)} m"
-                        : (_sosLogic.locationPermissionOk ? l10n.gpsSearching : l10n.gpsNoPermission),
-                  ),
-                ],
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _statusIndicator(
+                        a11yLabel: _sosLogic.batteryOptimizationOk
+                            ? l10n.a11yBattery(_sosLogic.batteryLevel)
+                            : l10n.a11yBatteryRestricted(_sosLogic.batteryLevel),
+                        onTap: !_sosLogic.batteryOptimizationOk ? () => _showBatteryDialog(context, l10n) : null,
+                        icon: Icon(
+                            _sosLogic.batteryLevel > 20 ? Icons.battery_std_rounded : Icons.battery_alert_rounded,
+                            size: 22,
+                            color: _sosLogic.batteryLevel > 20 && _sosLogic.batteryOptimizationOk
+                                ? SosPalette.ink2
+                                : SosPalette.amber),
+                        value: NumberFormat.percentPattern(Localizations.localeOf(context).toString())
+                            .format(_sosLogic.batteryLevel / 100),
+                        text: l10n.tileBattery,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _statusIndicator(
+                        a11yLabel: _sosLogic.gpsAccuracy > 0
+                            ? l10n.a11yGps(_sosLogic.gpsAccuracy.toStringAsFixed(0))
+                            : l10n.a11yGpsNone,
+                        onTap: () => _showGpsHelp(l10n),
+                        icon: Icon(Icons.my_location_rounded, size: 22,
+                            color: _sosLogic.gpsAccuracy > 0 ? SosPalette.ink2 : SosPalette.ink3),
+                        // «--» did not tell searching from no permission.
+                        value: _sosLogic.gpsAccuracy > 0 ? "±${_sosLogic.gpsAccuracy.toStringAsFixed(0)} m" : "—",
+                        text: _sosLogic.gpsAccuracy > 0
+                            ? "GPS"
+                            : (_sosLogic.locationPermissionOk ? l10n.gpsSearching : l10n.gpsNoPermission),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -396,35 +381,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               child: Stack(
                 alignment: Alignment.center,
                 children: [
+                  // 196 dp in the SOS red, a soft halo, deeper red while held.
+                  // Still: the band above says the state, nothing pulses here.
                   AnimatedBuilder(
-                    animation: _pulseController,
+                    animation: _sosHoldController,
                     builder: (context, child) {
-                      // Green only when something automatic really watches:
-                      // the fall switch alone in paragliding is not enough.
-                      final bool monitoring = _sosLogic.protectionEffective;
-                      final Color glowColor = !monitoring
-                          ? Colors.red
-                          : _sosLogic.isMonitoringPaused
-                              ? Colors.orange
-                              : _sosLogic.sentinelColor;
-                      final double glowSpread = monitoring && _sosLogic.sentinelState != SentinelState.green
-                          ? 5 + (_pulseController.value * 8)
-                          : 5;
+                      final bool held = _sosHoldController.value > 0;
                       return Container(
-                        width: 195,
-                        height: 195,
+                        width: 196,
+                        height: 196,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFD32F2F), Color(0xFFB71C1C)],
+                          gradient: LinearGradient(
+                            colors: held
+                                ? const [SosPalette.sosDeep, SosPalette.sosDeep]
+                                : const [Color(0xFFE53A2F), SosPalette.sos],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: glowColor.withOpacity(0.55),
-                              blurRadius: 30,
-                              spreadRadius: glowSpread,
+                              color: SosPalette.sos.withValues(alpha: 0.35),
+                              blurRadius: 28,
+                              spreadRadius: 2,
                             ),
                           ],
                         ),
@@ -433,14 +412,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                   ),
 
                   SizedBox(
-                    width: 200,
-                    height: 200,
+                    width: 206,
+                    height: 206,
                     child: AnimatedBuilder(
                       animation: _sosHoldController,
                       builder: (context, child) {
                         return CircularProgressIndicator(
                           value: _sosHoldController.value,
-                          strokeWidth: 10,
+                          strokeWidth: 8,
                           backgroundColor: Colors.transparent, 
                           valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                         );
@@ -451,7 +430,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                   Center(
                     child: Text(
                       l10n.sosButton,
-                      style: const TextStyle(fontSize: 42, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(fontSize: 56, fontWeight: FontWeight.w800, color: SosPalette.ink),
                     ),
                   ),
                 ],
@@ -461,41 +440,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             const SizedBox(height: 15),
             // The button's own hint already says this to screen readers.
             ExcludeSemantics(
-              child: Text(
-                "${l10n.toastHoldToSOS} (3s)",
-                style: const TextStyle(color: Colors.grey)
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  l10n.sosHoldHint,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: SosPalette.ink2, fontSize: 15),
+                ),
               ),
             ),
             
-            // TEST MODE BANNER
-            if (_sosLogic.currentInactivityLimit < 60) ...[
-              const SizedBox(height: 10),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 30),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade200,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.amber.shade800),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.warning_amber, color: Colors.orange.shade900, size: 16),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        l10n.testModeWarning,
-                        style: TextStyle(
-                          color: Colors.orange.shade900,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            // The 30 s test limit is a warning row under the band now.
 
             // Right under the SOS button, where the eyes are after pressing
             // it: at the bottom of the list it sat under the gesture bar.
@@ -512,7 +467,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                               ? l10n.statusSendFailed
                               : _sosLogic.errorMessage,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 16)
+                      style: const TextStyle(color: SosPalette.sosText, fontWeight: FontWeight.w700, fontSize: 17)
                     ),
                     // No signal: the SOS is queued and Sylvia keeps trying.
                     // Without this line the user read "NOT SENT" and nothing
@@ -522,15 +477,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                       Text(
                         l10n.statusSendRetrying,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.amberAccent, fontWeight: FontWeight.bold, fontSize: 15),
+                        style: const TextStyle(color: SosPalette.amber, fontWeight: FontWeight.w600, fontSize: 15),
                       ),
                     ],
                     const SizedBox(height: 10),
                     if (_sosLogic.errorMessage == "NO_CONTACT" || _sosLogic.errorMessage.contains("Configura")) 
-                      ElevatedButton.icon(
-                        icon: const Icon(Icons.settings),
-                        label: Text(l10n.menuSettings.toUpperCase()),
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.settings_rounded),
+                        label: Text(l10n.menuSettings),
                         onPressed: () => _sosLogic.openSettings(context),
                       )
                   ],
@@ -559,7 +513,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                    _hasShownWarning = true;
                 }
               },
-              Icons.health_and_safety,
+              Icons.personal_injury_rounded,
+              subtitle: l10n.toggleFallsSub(
+                  _profileLabel(l10n, PreferencesService().getActivityProfile()),
+                  activityProfileConfigs[PreferencesService().getActivityProfile()]!
+                      .yellowThreshold.toStringAsFixed(0)),
               unavailable: impactAvailable ? null : l10n.homeFallUnavailable,
             ),
             _buildQuickToggle(
@@ -577,14 +535,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                    _hasShownWarning = true;
                 }
               },
-              Icons.airline_seat_flat,
+              Icons.timer_outlined,
+              subtitle: l10n.toggleInactivitySub(_durationShort(_sosLogic.currentInactivityLimit)),
             ),
             _buildTelemetryPanel(l10n),
 
             // HOLD TO STOP — separación generosa respecto a los interruptores
             const SizedBox(height: 30),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               // Same screen-reader treatment as the SOS button.
               child: Semantics(
                 container: true,
@@ -619,7 +578,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                 },
                 onPointerCancel: (_) => _stopHoldController.reverse(),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(20),
                   // At least 54 high but grows with the label: at 200 % the
                   // one-line label overflowed (69 px in English, 222 in
                   // Russian on a 360 dp phone). It now wraps by words.
@@ -628,35 +587,49 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                     builder: (context, child) {
                       return Stack(
                         children: [
-                          Positioned.fill(child: Container(color: Colors.white10)),
                           Positioned.fill(
-                            child: FractionallySizedBox(
-                              alignment: AlignmentDirectional.centerStart,
-                              widthFactor: _stopHoldController.value,
-                              child: Container(color: Colors.redAccent),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: Border.all(color: SosPalette.ink3, width: 1.5),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
                             ),
                           ),
+                          if (_stopHoldController.value > 0)
+                            Positioned.fill(
+                              child: FractionallySizedBox(
+                                alignment: AlignmentDirectional.centerStart,
+                                widthFactor: _stopHoldController.value,
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: SosPalette.amber.withValues(alpha: 0.30),
+                                    border: const BorderDirectional(
+                                        end: BorderSide(color: SosPalette.ink, width: 2)),
+                                  ),
+                                ),
+                              ),
+                            ),
                           child!,
                         ],
                       );
                     },
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 54),
+                      constraints: const BoxConstraints(minHeight: 60),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.power_settings_new, color: Colors.white, size: 20),
+                            const Icon(Icons.power_settings_new_rounded, color: SosPalette.ink, size: 20),
                             const SizedBox(width: 10),
                             Flexible(
                               child: Text(
                                 l10n.slideStopSystem,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
+                                  color: SosPalette.ink,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -680,19 +653,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     final l10n = AppLocalizations.of(context)!;
     // Above 150 % the 30 dp side margins left the title so little room that
     // "Inactividad" broke mid-word; give that room back to the text.
-    final double side = MediaQuery.textScalerOf(context).scale(16) > 24 ? 8 : 30;
+    final double side = 16;
 
     if (unavailable != null) {
       // Disabled, not switched off: nothing is written to the preferences.
       return Container(
-        margin: EdgeInsets.symmetric(horizontal: side, vertical: 5),
+        margin: EdgeInsets.symmetric(horizontal: side, vertical: 4),
+        decoration: BoxDecoration(color: SosPalette.surface1, borderRadius: BorderRadius.circular(14)),
         child: SwitchListTile(
-          title: _WholeWordsText(label, style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.grey, fontSize: 16)),
+          title: _WholeWordsText(label, style: const TextStyle(fontWeight: FontWeight.w700, color: SosPalette.ink3, fontSize: 17)),
           subtitle: Text(
             unavailable,
-            style: const TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold),
+            style: const TextStyle(color: SosPalette.ink2, fontSize: 14),
           ),
-          secondary: Icon(icon, color: Colors.grey.shade700),
+          secondary: Icon(icon, color: SosPalette.ink3),
           value: false,
           onChanged: null,
         ),
@@ -707,29 +681,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       final mins = remaining ~/ 60;
       final secs = (remaining % 60).toString().padLeft(2, '0');
       effectiveSubtitle = l10n.pauseResumesIn("${mins}m ${secs}s");
-    } else if (value) {
-      effectiveSubtitle = l10n.pauseHoldHint;
     }
 
     return GestureDetector(
       onLongPress: value ? () => _showPauseSheet(context, l10n) : null,
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: side, vertical: 5),
+        margin: EdgeInsets.symmetric(horizontal: side, vertical: 4),
+        decoration: BoxDecoration(color: SosPalette.surface1, borderRadius: BorderRadius.circular(14)),
         child: SwitchListTile(
-          title: _WholeWordsText(label, style: const TextStyle(fontWeight: FontWeight.w500, color: Colors.white, fontSize: 16)),
+          title: _WholeWordsText(label, style: const TextStyle(fontWeight: FontWeight.w700, color: SosPalette.ink, fontSize: 17)),
           subtitle: effectiveSubtitle != null
               ? Text(
                   effectiveSubtitle,
                   style: TextStyle(
-                    color: isPaused ? Colors.orange : Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
+                    color: isPaused ? SosPalette.blue : SosPalette.ink2,
+                    fontSize: 14,
+                    fontWeight: isPaused ? FontWeight.w600 : FontWeight.w400,
                   ),
                 )
               : null,
           secondary: Icon(
-            isPaused ? Icons.pause_circle_filled : icon,
-            color: isPaused ? Colors.orange : (value ? Colors.redAccent : Colors.grey),
+            isPaused ? Icons.pause_circle_rounded : icon,
+            color: isPaused ? SosPalette.blue : (value ? SosPalette.ink : SosPalette.ink3),
           ),
           value: value,
           onChanged: (newValue) async {
@@ -751,7 +724,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               if (!mounted) return;
               if (!smsGranted) {
                 _showErrorSnackBar(context, l10n.permSmsMissing,
-                    actionLabel: l10n.menuSettings.toUpperCase(),
+                    actionLabel: l10n.menuSettings,
                     onAction: () => _showRestrictedPermissionGuide(context, l10n.permSmsMissing));
                 return;
               }
@@ -759,7 +732,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               if (!mounted) return;
               if (!locGranted) {
                 _showErrorSnackBar(context, l10n.permLocMissing,
-                    actionLabel: l10n.btnGoToSettings.toUpperCase(),
+                    actionLabel: l10n.btnGoToSettings,
                     onAction: () => openAppSettings());
                 return;
               }
@@ -783,7 +756,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             }
             onChanged(newValue);
           },
-          activeColor: isPaused ? Colors.orange : Colors.redAccent,
         ),
       ),
     );
@@ -873,198 +845,140 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   // the app is configured). Shouts only when there's something to act on:
   // missing permissions, monitoring off (NO ARMED), or sentinel in yellow/
   // orange/red. Ordered by criticality so the most urgent wins on conflicts.
+  // "1 h", "30 min", "30 s": the inactivity limit in the band and the switch.
+  String _durationShort(int seconds) {
+    if (seconds < 60) return "$seconds s";
+    if (seconds < 3600) return "${seconds ~/ 60} min";
+    final int h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60;
+    return m == 0 ? "$h h" : "$h h $m min";
+  }
+
+  /// The status band and, under it, one row per thing to fix (DESIGN.md §4).
+  /// Three states, always with colour, icon and word: protected, paused, not
+  /// protected. Anything grave (nobody would get the SOS) turns the band to
+  /// "not protected" even with the modes on.
   Widget _buildAlertBanner(AppLocalizations l10n) {
     final bool monitoring =
         _sosLogic.isFallDetectionActive || _sosLogic.isInactivityMonitorActive;
 
-    _AlertLevel? level;
-    String text = '';
-    IconData icon = Icons.info_outline;
-    VoidCallback? onTap;
-    bool isBeacon = false;
-    bool isPaused = false;
-
-    // Order matters: emergency > permissions > beacon > nothing really
-    // watching (no contact, profile without falls) > paused > warnings > idle.
+    // What is happening right now (an alarm, an impact under watch, the
+    // beacon after an SOS): first, above everything else.
+    final List<WarningRow> live = [];
     if (_sosLogic.status == SOSStatus.preAlert) {
-      level = _AlertLevel.critical;
-      text = "🚨 SOS";
-      icon = Icons.emergency_rounded;
+      live.add(WarningRow(grave: true, icon: Icons.emergency_rounded, title: l10n.sosButton));
     } else if (_sosLogic.sentinelState == SentinelState.orange) {
-      level = _AlertLevel.critical;
-      text = l10n.sentinelOrange;
-      icon = Icons.notification_important_rounded;
+      live.add(WarningRow(grave: true, icon: Icons.notification_important_rounded, title: l10n.sentinelOrange));
     } else if (_sosLogic.sentinelState == SentinelState.yellow) {
-      level = _AlertLevel.warning;
-      text = l10n.sentinelYellow;
-      icon = Icons.warning_amber_rounded;
-    } else if (!_sosLogic.smsPermissionOk) {
-      level = _AlertLevel.critical;
-      text = l10n.permSmsMissing;
-      icon = Icons.sms_failed_outlined;
-    } else if (!_sosLogic.smsRateLimitOk) {
-      // #13: el SOS no cabe en el límite de SMS de Android; lo que sobra espera
-      // a una confirmación que nadie dará si el usuario está inconsciente.
-      level = _AlertLevel.critical;
-      text = l10n.smsLimitBanner;
-      icon = Icons.speed;
-      onTap = () => _showSmsLimitDialog(context, l10n);
-    } else if (!_sosLogic.sensorsPermissionOk) {
-      level = _AlertLevel.critical;
-      text = l10n.homeAlertSensorPermDenied;
-      icon = Icons.sensors_off;
-    } else if (_sosLogic.beaconActive) {
-      // Post-SOS: el beacon manda la posición al contacto cuando te mueves.
-      // Banner siempre visible y pulsante para poder cortarlo de un toque
-      // (antes era imposible pararlo desde la app).
-      level = _AlertLevel.warning;
-      isBeacon = true;
-      text = l10n.homeBeaconBanner;
-      icon = Icons.podcasts;
-      onTap = () async {
-        await _sosLogic.stopBeacon();
-        if (mounted) _showSuccessToast(context, l10n.beaconStopped);
-      };
-    } else if (monitoring && _sosLogic.emergencyContact == null) {
-      // Armed with nobody to text (e.g. the last contact was deleted): it
-      // must not look protected.
-      level = _AlertLevel.critical;
-      text = l10n.noContacts;
-      icon = Icons.person_off_outlined;
-      onTap = () => _sosLogic.openSettings(context);
-    } else if (monitoring && !_sosLogic.protectionEffective) {
-      // Fall detection switched on in a profile without it, inactivity off:
-      // nothing automatic is watching.
-      level = _AlertLevel.critical;
-      text = l10n.homeAlertProfileNoImpact;
-      icon = Icons.shield_outlined;
-    } else if (monitoring && _sosLogic.isMonitoringPaused) {
-      // Paused looked exactly like protected (green halo, no banner). Above
-      // the permission warnings, which can stay for weeks and would hide it.
-      level = _AlertLevel.warning;
-      isPaused = true;
-      text = l10n.homeAlertPaused(_pauseEndClock(context));
-      icon = Icons.pause_circle_filled;
-    } else if (monitoring && _sosLogic.dndBlocksAlarm) {
-      // Do Not Disturb would keep the next alarm mute and dark, now: above the
-      // permission warnings, which are about what could happen some day.
-      level = _AlertLevel.warning;
-      text = l10n.homeAlertDndSilent;
-      icon = Icons.do_not_disturb_on_outlined;
-      onTap = () => _showDndDialog(context, l10n);
-    } else if (!_sosLogic.batteryOptimizationOk) {
-      level = _AlertLevel.warning;
-      text = l10n.batteryDialogTitle;
-      icon = Icons.battery_alert;
-      onTap = () => _showBatteryDialog(context, l10n);
-    } else if (!_sosLogic.bgLocationOk) {
-      level = _AlertLevel.warning;
-      text = l10n.permBgLocationTitle;
-      icon = Icons.location_off_outlined;
-      onTap = () => _showBgLocationDialog(context, l10n);
-    } else if (!_sosLogic.fullScreenIntentOk) {
-      level = _AlertLevel.warning;
-      text = l10n.fullScreenIntentTitle;
-      icon = Icons.warning_amber_rounded;
-    } else if (monitoring && !_sosLogic.unusedExempt) {
-      // Months without opening it and Android pauses it, permissions gone: a
-      // risk for long use, so it goes last among the warnings.
-      level = _AlertLevel.warning;
-      text = l10n.homeAlertUnusedPause;
-      icon = Icons.pause_presentation_outlined;
-      onTap = () => _sosLogic.openUnusedAppSettings();
-    } else if (!monitoring) {
-      level = _AlertLevel.warning;
-      text = l10n.homeAlertNotArmed;
-      icon = Icons.shield_outlined;
-    } else {
-      // The fixed status band: protected, and by what, in the same words as
-      // the notification and the widget.
-      level = _AlertLevel.ok;
-      text = l10n.homeStatusProtected(_sosLogic.activeModesText(l10n));
-      icon = Icons.verified_user_outlined;
+      live.add(WarningRow(grave: false, icon: Icons.sensors_rounded, title: l10n.sentinelYellow));
+    }
+    if (_sosLogic.beaconActive) {
+      // Post-SOS: the beacon sends the position when you move; it must be
+      // stoppable from here (it was not, field bug of 2026-06-13).
+      live.add(WarningRow(
+        grave: false,
+        icon: Icons.podcasts_rounded,
+        iconColor: SosPalette.ink2,
+        title: l10n.homeBeaconBanner,
+        verb: l10n.verbStop,
+        onFix: () async {
+          await _sosLogic.stopBeacon();
+          if (mounted) _showSuccessToast(context, l10n.beaconStopped);
+        },
+      ));
     }
 
-    if (level == null) return const SizedBox.shrink();
+    // Grave: with any of these an SOS would not reach anybody.
+    final List<WarningRow> grave = [
+      if (!_sosLogic.smsPermissionOk)
+        WarningRow(grave: true, icon: Icons.sms_failed_rounded, title: l10n.permSmsMissing,
+            verb: l10n.verbFix, onFix: () => _showRestrictedPermissionGuide(context, l10n.permSmsMissing)),
+      if (_sosLogic.emergencyContact == null)
+        WarningRow(grave: true, icon: Icons.contact_phone_rounded, title: l10n.warnNoContactTitle,
+            why: l10n.warnNoContactWhy, verb: l10n.verbAdd, onFix: () => _sosLogic.openSettings(context)),
+      // #13: the SOS does not fit Android's SMS limit; what is left waits for
+      // a confirmation nobody gives if the person is unconscious.
+      if (!_sosLogic.smsRateLimitOk)
+        WarningRow(grave: true, icon: Icons.speed_rounded, title: l10n.smsLimitBanner,
+            verb: l10n.verbFix, onFix: () => _showSmsLimitDialog(context, l10n)),
+      if (!_sosLogic.sensorsPermissionOk)
+        WarningRow(grave: true, icon: Icons.sensors_off_rounded, title: l10n.homeAlertSensorPermDenied,
+            verb: l10n.verbFix, onFix: () => _showSensorErrorDialog(context, l10n)),
+      // Fall detection on in a profile without it, inactivity off: nothing
+      // automatic is watching.
+      if (monitoring && !_sosLogic.protectionEffective)
+        WarningRow(grave: true, icon: Icons.gpp_bad_rounded, title: l10n.homeAlertProfileNoImpact,
+            verb: l10n.verbFix, onFix: () => _showProfilePicker(l10n)),
+    ];
 
-    final Color color = isBeacon
-        ? const Color(0xFF29B6F6) // azul: transmisión activa, no es una alarma
-        : switch (level) {
-            _AlertLevel.critical => Colors.redAccent,
-            _AlertLevel.warning => Colors.orangeAccent,
-            _AlertLevel.ok => Colors.greenAccent,
-          };
-    final bool pulse = level == _AlertLevel.critical || isBeacon;
+    // Attention: it protects, but something could go wrong.
+    final int battery = _sosLogic.batteryLevel;
+    final List<WarningRow> attention = [
+      // Do Not Disturb would keep the next alarm mute and dark, now.
+      if (monitoring && _sosLogic.dndBlocksAlarm)
+        WarningRow(grave: false, icon: Icons.do_not_disturb_on_rounded, title: l10n.warnDndTitle,
+            why: l10n.warnDndWhy, verb: l10n.verbFix, onFix: () => _showDndDialog(context, l10n)),
+      if (_sosLogic.isInactivityMonitorActive && _sosLogic.currentInactivityLimit < 60)
+        WarningRow(grave: false, icon: Icons.science_rounded, title: l10n.testModeWarning),
+      if (battery > 0 && battery <= 20)
+        WarningRow(grave: false, icon: Icons.battery_alert_rounded, title: l10n.warnBatteryTitle('$battery'),
+            why: monitoring && _sosLogic.emergencyContact != null ? l10n.warnBatteryWhy : null),
+      if (!_sosLogic.batteryOptimizationOk)
+        WarningRow(grave: false, icon: Icons.battery_saver_rounded, title: l10n.batteryDialogTitle,
+            verb: l10n.verbFix, onFix: () => _showBatteryDialog(context, l10n)),
+      if (!_sosLogic.bgLocationOk)
+        WarningRow(grave: false, icon: Icons.location_off_rounded, title: l10n.permBgLocationTitle,
+            verb: l10n.verbFix, onFix: () => _showBgLocationDialog(context, l10n)),
+      if (!_sosLogic.fullScreenIntentOk)
+        WarningRow(grave: false, icon: Icons.fullscreen_exit_rounded, title: l10n.fullScreenIntentTitle,
+            verb: l10n.verbFix, onFix: () => _showFullScreenIntentDialog(context, l10n)),
+      // Months without opening it and Android pauses it, permissions gone.
+      if (monitoring && !_sosLogic.unusedExempt)
+        WarningRow(grave: false, icon: Icons.pause_presentation_rounded, title: l10n.homeAlertUnusedPause,
+            verb: l10n.verbFix, onFix: () => _sosLogic.openUnusedAppSettings()),
+    ];
 
-    final Widget banner = Container(
-      width: double.infinity,
-      // Several banners are tappable: at least a 48 dp target.
-      constraints: const BoxConstraints(minHeight: 48),
-      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withOpacity(0.65), width: 1.5),
-      ),
-      child: Row(
+    final BandState state;
+    final String line;
+    VoidCallback? onTap;
+    if (!monitoring) {
+      state = BandState.unprotected;
+      line = l10n.bandTurnOn;
+    } else if (grave.isNotEmpty) {
+      state = BandState.unprotected;
+      line = grave.first.title;
+      onTap = grave.first.onFix;
+    } else if (_sosLogic.isMonitoringPaused) {
+      state = BandState.paused;
+      line = l10n.bandResumesAt(_pauseEndClock(context));
+      onTap = () => _resumeFromBanner(l10n);
+    } else {
+      state = BandState.protected;
+      line = [
+        if (_sosLogic.fallDetectionEffective) l10n.modeFalls,
+        if (_sosLogic.isInactivityMonitorActive)
+          l10n.modeInactivity(_durationShort(_sosLogic.currentInactivityLimit)),
+      ].join(' · ');
+      // What changes this state: a pause.
+      onTap = () => _showPauseSheet(context, l10n);
+    }
+    final String title = switch (state) {
+      BandState.protected => l10n.bandProtected,
+      BandState.paused => l10n.bandPaused,
+      BandState.unprotected => l10n.bandUnprotected,
+    };
+    // The rows keep their fix buttons even when the band repeats the first
+    // grave one in its line.
+    final rows = [...live, ...grave, ...attention];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            // Wrap: the resume button sits at the end of the line, or drops
-            // below the text when a large font leaves no room for both.
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  text,
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                if (isPaused)
-                  TextButton(
-                    onPressed: () => _resumeFromBanner(l10n),
-                    style: TextButton.styleFrom(foregroundColor: Colors.white),
-                    child: Text(l10n.pauseResumeNow,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-              ],
-            ),
-          ),
+          StatusBand(state: state, title: title, line: line, onTap: onTap),
+          for (final r in rows) ...[const SizedBox(height: 8), r],
         ],
       ),
     );
-
-    // Pulse the urgent ones and the active beacon; plain warnings stay calm.
-    if (pulse) {
-      return AnimatedBuilder(
-        animation: _pulseController,
-        builder: (context, child) {
-          return Opacity(
-            // Si el controller no está animando (sólo corre en yellow/orange),
-            // el banner crítico debe verse a plena opacidad — congelado en
-            // 0.7 quedaba más tenue que un simple warning.
-            opacity: _pulseController.isAnimating
-                ? 0.7 + (_pulseController.value * 0.3)
-                : 1.0,
-            child: onTap != null
-                ? InkWell(onTap: onTap, child: child)
-                : child,
-          );
-        },
-        child: banner,
-      );
-    }
-
-    return onTap != null
-        ? InkWell(onTap: onTap, child: banner)
-        : banner;
   }
 
   IconData _profileIcon(ActivityProfile p) {
@@ -1140,13 +1054,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
 
   Widget _buildProfileHero(AppLocalizations l10n) {
     final ActivityProfile current = PreferencesService().getActivityProfile();
-    final Color accent = _profileColor(current);
+    const Color accent = SosPalette.ink;
     final bool hasImpact = activityProfileConfigs[current]!.impactDetectionEnabled;
     // Above 150 % the decorative icon gives its width to the profile name.
     final bool largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -1155,14 +1069,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: BoxDecoration(
-              color: accent.withOpacity(0.10),
+              color: SosPalette.surface1,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: accent.withOpacity(0.55), width: 1.5),
             ),
             child: Row(
               children: [
                 if (!largeText) ...[
-                  Icon(_profileIcon(current), size: 36, color: accent),
+                  Icon(_profileIcon(current), size: 32, color: SosPalette.ink2),
                   const SizedBox(width: 14),
                 ],
                 Expanded(
@@ -1184,7 +1097,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                         children: [
                           if (!hasImpact) ...[
                             const Icon(Icons.warning_amber_rounded,
-                                size: 14, color: Colors.orangeAccent),
+                                size: 14, color: SosPalette.amber),
                             const SizedBox(width: 4),
                           ],
                           Expanded(
@@ -1192,9 +1105,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                               _profileSummary(l10n, current),
                               style: TextStyle(
                                 color: hasImpact
-                                    ? Colors.white70
-                                    : Colors.orangeAccent,
-                                fontSize: 12.5,
+                                    ? SosPalette.ink2
+                                    : SosPalette.amber,
+                                fontSize: 14,
                                 fontWeight: hasImpact
                                     ? FontWeight.w400
                                     : FontWeight.w600,
@@ -1206,7 +1119,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                     ],
                   ),
                 ),
-                Icon(Icons.expand_more, size: 26, color: accent.withOpacity(0.85)),
+                const Icon(Icons.expand_more_rounded, size: 26, color: SosPalette.ink2),
               ],
             ),
           ),
@@ -1336,7 +1249,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                _profileLabel(l10n, target).toUpperCase(),
+                _profileLabel(l10n, target),
                 style: TextStyle(
                     color: accent,
                     fontSize: 18,
@@ -1403,7 +1316,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.homeActionApply.toUpperCase(),
+            child: Text(l10n.homeActionApply,
                 style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
@@ -1453,11 +1366,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 4),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.grey[900],
-        borderRadius: BorderRadius.circular(8),
+        color: SosPalette.surface1,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1471,10 +1384,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               spacing: 8,
               children: [
                 Text(l10n.inactivityTitle,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                Text("${fmt(elapsed)} / ${fmt(limit)}",
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                    style: const TextStyle(color: SosPalette.ink2, fontSize: 14)),
+                Text("${fmt(elapsed)} / ${fmt(limit)}", style: sosMono(14)),
               ],
             ),
           ),
@@ -1484,9 +1395,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: Colors.grey[800],
+              backgroundColor: SosPalette.surface2,
               valueColor: AlwaysStoppedAnimation<Color>(
-                  progress > 0.8 ? Colors.orange : Colors.blueAccent),
+                  progress > 0.8 ? SosPalette.amber : SosPalette.ink2),
             ),
           ),
         ],
@@ -1502,7 +1413,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     final secs = (nextSecs % 60).toString().padLeft(2, '0');
     final timeStr = "${mins}m ${secs}s";
     final isTestMode = _sosLogic.liveTrackingIntervalMinutes <= 2;
-    final accentColor = isTestMode ? Colors.amber[700]! : Colors.blueAccent;
+    // Neutral: a colour only says a state (DESIGN.md §2); the test mode is amber.
+    final accentColor = isTestMode ? SosPalette.amber : SosPalette.ink;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -1518,19 +1430,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
         builder: (context, _) {
           final isHolding = _liveTrackingHoldController.value > 0;
           return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 30, vertical: 4),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: isTestMode
-                  ? Colors.amber[900]!.withOpacity(0.25)
-                  : Colors.blue[900]!.withOpacity(0.4),
-              borderRadius: BorderRadius.circular(8),
+              color: SosPalette.surface1,
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: isHolding
-                    ? Colors.redAccent.withOpacity(0.8)
-                    : isTestMode
-                        ? Colors.amber.withOpacity(0.7)
-                        : Colors.blueAccent.withOpacity(0.6),
+                color: isHolding ? SosPalette.ink : (isTestMode ? SosPalette.amber : SosPalette.line),
               ),
             ),
             child: Column(
@@ -1546,7 +1452,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                         Expanded(
                           child: Text(
                             l10n.liveTrackingTestWarning("${_sosLogic.liveTrackingIntervalMinutes} min"),
-                            style: TextStyle(color: accentColor, fontSize: 11, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: accentColor, fontSize: 13, fontWeight: FontWeight.w600),
                           ),
                         ),
                       ],
@@ -1559,7 +1465,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                     Expanded(
                       child: Text(
                         l10n.liveTrackingCardTitle,
-                        style: TextStyle(color: accentColor, fontWeight: FontWeight.bold, fontSize: 13),
+                        style: TextStyle(color: accentColor, fontWeight: FontWeight.w700, fontSize: 16),
                       ),
                     ),
                     // Was a bare 22 dp icon with no name; now a 48 dp button.
@@ -1571,7 +1477,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                         _liveTrackingHoldController.reset();
                         _sosLogic.disableLiveTracking();
                       },
-                      icon: const Icon(Icons.stop_circle, color: Colors.redAccent, size: 26),
+                      icon: const Icon(Icons.stop_circle_outlined, color: SosPalette.ink2, size: 28),
                     ),
                   ],
                 ),
@@ -1630,25 +1536,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   // One indicator under the profile card. Screen readers heard only "1.00G",
   // "80%" or "--"; they now get a sentence, and the tap action when there is
   // one.
-  Widget _statusIndicator({required String a11yLabel, VoidCallback? onTap, required Widget icon, required String text}) {
+  Widget _statusIndicator({required String a11yLabel, VoidCallback? onTap, required Widget icon,
+      required String value, required String text}) {
     return Semantics(
       container: true,
       button: onTap != null,
       label: a11yLabel,
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Column(
-          children: [
-            icon,
-            const SizedBox(height: 6),
-            Text(
-              text,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white)
+      child: Material(
+        color: SosPalette.surface1,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                icon,
+                const SizedBox(height: 6),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: sosMono(18))),
+                const SizedBox(height: 2),
+                Text(text,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, color: SosPalette.ink2)),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -1818,7 +1734,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(l10n.permSmsMissing, style: const TextStyle(color: Colors.white)), backgroundColor: Colors.red[800], behavior: SnackBarBehavior.floating,
-        action: SnackBarAction(label: l10n.menuSettings.toUpperCase(), textColor: Colors.white, onPressed: () => _showRestrictedPermissionGuide(context, l10n.permSmsMissing))));
+        action: SnackBarAction(label: l10n.menuSettings, textColor: Colors.white, onPressed: () => _showRestrictedPermissionGuide(context, l10n.permSmsMissing))));
   }
 
   void _showErrorSnackBar(BuildContext context, String msg, {required String actionLabel, required VoidCallback onAction}) {
@@ -1847,8 +1763,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     Timer(const Duration(seconds: 12), () { controller.close(); });
   }
 }
-
-enum _AlertLevel { ok, warning, critical }
 
 /// A title that wraps between words but never inside one. Only when a single
 /// word is wider than the whole line (a long name at 200 % on a small phone,

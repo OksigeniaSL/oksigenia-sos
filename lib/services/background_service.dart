@@ -27,7 +27,6 @@ import 'package:oksigenia_sms/oksigenia_sms.dart';
 import 'package:oksigenia_device/oksigenia_device.dart';
 import '../utils/geo_links.dart';
 import '../utils/inactivity_backstop.dart';
-import '../utils/sms_budget.dart';
 import '../utils/sms_splitter.dart';
 import '../utils/sms_text.dart';
 import '../utils/sos_message.dart';
@@ -824,16 +823,32 @@ void onStart(ServiceInstance service) async {
   // The plain status notification of an armed Sylvia. When the UI is alive it
   // repaints it with more detail right after (updateNotification); when it is
   // not, this is what replaces a pause or an alarm that ended.
+  // "Falls · Inactivity 1 h", as the band says it.
+  String _readyLine() {
+    final int l = _inactivityLimitSeconds;
+    final String d = l < 60
+        ? "$l s"
+        : l < 3600
+            ? "${l ~/ 60} min"
+            : (l % 3600 == 0 ? "${l ~/ 3600} h" : "${l ~/ 3600} h ${(l % 3600) ~/ 60} min");
+    final parts = [
+      if (_isMonitoringImpact) _texts['modeFalls'] ?? 'Falls',
+      if (_isMonitoringInactivity) (_texts['modeInactivity'] ?? 'Inactivity {time}').replaceAll('{time}', d),
+    ];
+    return parts.isEmpty ? (_texts['statusReady'] ?? '') : parts.join(' · ');
+  }
+
   void showReadyNotification() {
     try {
       flutterLocalNotificationsPlugin.show(
           id: notificationId,
-          title: "Oksigenia SOS",
-          body: _texts['statusReady'],
+          title: _texts['bandProtected'] ?? "Oksigenia SOS",
+          body: _readyLine(),
           notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
                   channelId, 'Oksigenia SOS - Active Monitor',
                   icon: 'ic_stat_oksigenia',
+                  color: Color(0xFF2FD26B),
                   ongoing: true,
                   importance: Importance.low,
                   priority: Priority.low,
@@ -854,12 +869,13 @@ void onStart(ServiceInstance service) async {
     final resumeNowLabel = _texts['resumeNow'] ?? 'Resume now';
     flutterLocalNotificationsPlugin.show(
       id: notificationId,
-      title: "⏸ Oksigenia SOS — $pauseLabel",
+      title: _texts['bandPaused'] ?? pauseLabel,
       body: resumesIn,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
           channelId, 'Oksigenia SOS',
           icon: 'ic_stat_oksigenia',
+          color: const Color(0xFF7CC6FF),
           ongoing: true,
           importance: Importance.low,
           priority: Priority.low,
@@ -1151,7 +1167,7 @@ void onStart(ServiceInstance service) async {
       try {
         await PreferencesService.saveSosFix(await SharedPreferences.getInstance(),
             lat: sosPos.latitude, lon: sosPos.longitude, accuracyM: sosPos.accuracy,
-            fixMs: sosPos.timestamp.millisecondsSinceEpoch);
+            fixMs: sosPos.timestamp.millisecondsSinceEpoch, altitudeM: sosPos.altitude);
       } catch (_) {}
     }
 
@@ -2635,6 +2651,14 @@ void onStart(ServiceInstance service) async {
       String title = event['title'] ?? 'Oksigenia SOS';
       String content = event['content'] ?? 'Active Monitor';
       const String iconName = 'ic_stat_oksigenia';
+      // The icon in the state's colour, as the band: green protected, blue
+      // paused, amber not protected, red only while an alarm sounds.
+      final Color stateColor = switch (status) {
+        'alarm' => const Color(0xFFD7261E),
+        'paused' => const Color(0xFF7CC6FF),
+        'off' => const Color(0xFFFFB21A),
+        _ => const Color(0xFF2FD26B),
+      };
 
       try {
         await flutterLocalNotificationsPlugin.show(
@@ -2645,6 +2669,7 @@ void onStart(ServiceInstance service) async {
               android: AndroidNotificationDetails(
                   channelId, 'Oksigenia SOS - Active Monitor',
                   icon: iconName,
+                  color: stateColor,
                   ongoing: true,
                   importance: Importance.high,
                   priority: Priority.high,

@@ -21,7 +21,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusConnecting => 'Verbinden met satellieten...';
 
   @override
-  String get statusLocationFixed => 'LOCATIE VASTGESTELD';
+  String get statusLocationFixed => 'Locatie vastgesteld';
 
   @override
   String get statusSent => 'Alarm succesvol verzonden.';
@@ -30,13 +30,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get alarmSendingNow => 'Alarm wordt verzonden…';
 
   @override
-  String get alarmSendFailed => 'SOS NIET VERZONDEN';
+  String get alarmSendFailed => 'SOS niet verzonden';
 
   @override
   String get btnRetry => 'Opnieuw proberen';
 
   @override
-  String get statusSendFailed => '⚠️ SOS NIET VERZONDEN';
+  String get statusSendFailed => '⚠️ SOS niet verzonden';
 
   @override
   String get statusSendFailedBody =>
@@ -71,11 +71,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'De knop hieronder stopt de locatie-updates en de openstaande nieuwe pogingen. Druk er pas op als je veilig bent.';
 
   @override
-  String get btnSafeStop => 'IK BEN VEILIG — STOPPEN';
+  String get btnSafeStop => 'Ik ben veilig: meldingen stoppen';
 
   @override
   String statusError(Object error) {
-    return 'FOUT: $error';
+    return 'Fout: $error';
   }
 
   @override
@@ -120,7 +120,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsHint => 'Bijv: +31 6 12345678';
 
   @override
-  String get settingsSave => 'OPSLAAN';
+  String get settingsSave => 'Opslaan';
 
   @override
   String get settingsSavedMsg => 'Contact succesvol opgeslagen';
@@ -142,40 +142,40 @@ class AppLocalizationsNl extends AppLocalizations {
       'Waarschuwt als er geen beweging wordt gedetecteerd.';
 
   @override
-  String get alertFallDetected => 'SCHOK GEDETECTEERD!';
+  String get alertFallDetected => 'Schok gedetecteerd!';
 
   @override
   String get alertFallBody => 'Zware val gedetecteerd. Ben je in orde?';
 
   @override
-  String get alertInactivityDetected => 'INACTIVITEIT GEDETECTEERD!';
+  String get alertInactivityDetected => 'Inactiviteit gedetecteerd!';
 
   @override
   String get alertInactivityBody =>
       'Geen beweging gedetecteerd. Ben je in orde?';
 
   @override
-  String get btnImOkay => 'IK BEN OKÉ';
+  String get btnImOkay => 'Ik ben oké';
 
   @override
-  String get disclaimerTitle => '⚠️ JURIDISCHE KENNISGEVING & PRIVACY';
+  String get disclaimerTitle => '⚠️ Juridische kennisgeving & privacy';
 
   @override
   String get disclaimerText =>
       'Oksigenia SOS is een hulpmiddel, geen vervanging voor professionele hulpdiensten. De werking hangt af van externe factoren: batterij, GPS-signaal en mobiel bereik.\n\nDoor deze app te activeren, accepteert u dat de software \'as is\' wordt geleverd en ontheft u de ontwikkelaars van wettelijke aansprakelijkheid voor technische storingen. U bent verantwoordelijk voor uw eigen veiligheid.\n\nSMS-kosten: Alle berichtkosten zijn de verantwoordelijkheid van de gebruiker volgens de tarieven van de provider. Oksigenia dekt of berekent deze kosten niet.';
 
   @override
-  String get btnAccept => 'IK ACCEPTEER HET RISICO';
+  String get btnAccept => 'Ik accepteer het risico';
 
   @override
-  String get btnDecline => 'AFSLUITEN';
+  String get btnDecline => 'Afsluiten';
 
   @override
   String get privacyTitle => 'Voorwaarden & Privacy';
 
   @override
   String get privacyPolicyContent =>
-      'PRIVACYBELEID & VOORWAARDEN\n\n1. GEEN GEGEVENSVERZAMELING\nOksigenia SOS werkt lokaal. We uploaden geen gegevens naar de cloud en verkopen uw informatie niet.\n\n2. TOESTEMMINGEN\n- Locatie: Voor coördinaten in geval van alarm.\n- SMS: Uitsluitend om het noodbericht te verzenden.\n\n3. BEPERKING VAN AANSPRAKELIJKHEID\nApp geleverd \'as is\'. Wij zijn niet verantwoordelijk voor dekkings- of hardwarestoringen.';
+      'Privacybeleid & voorwaarden\n\n1. Geen gegevensverzameling\nOksigenia SOS werkt lokaal. We uploaden geen gegevens naar de cloud en verkopen uw informatie niet.\n\n2. Toestemmingen\n- Locatie: Voor coördinaten in geval van alarm.\n- SMS: Uitsluitend om het noodbericht te verzenden.\n\n3. Beperking van aansprakelijkheid\nApp geleverd \'as is\'. Wij zijn niet verantwoordelijk voor dekkings- of hardwarestoringen.';
 
   @override
   String get advSettingsTitle => 'Geavanceerde Functies';
@@ -187,7 +187,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dialogCommunityTitle => '💎 Oksigenia Gemeenschap';
 
   @override
-  String get dialogCommunityBody => 'Dit is de COMMUNITY-versie (Gratis).';
+  String get dialogCommunityBody => 'Dit is de Community-versie (Gratis).';
 
   @override
   String get dialogStoreTitle => '🔒 Oksigenia Pro';
@@ -206,11 +206,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get btnClose => 'Sluiten';
 
   @override
-  String get permSmsTitle => 'GEVAAR! SMS-toestemming Geblokkeerd';
+  String get permSmsTitle => 'Gevaar! SMS-toestemming geblokkeerd';
 
   @override
   String get permSmsBody =>
-      'App KAN GEEN alarmen verzenden, zelfs met opgeslagen contacten.';
+      'App kan geen alarmen verzenden, zelfs met opgeslagen contacten.';
 
   @override
   String get permSmsButton => 'SMS inschakelen in Instellingen';
@@ -238,7 +238,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get messageTitle => 'Aangepast Bericht';
 
   @override
-  String get messageSubtitle => 'Verzonden VOOR de coördinaten.';
+  String get messageSubtitle => 'Verzonden vóór de coördinaten.';
 
   @override
   String get messageHint => 'Bijv: Diabeet. Noordelijke route...';
@@ -269,7 +269,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get inactivityTimeSubtitle => 'Hoe lang zonder beweging voor alarm?';
 
   @override
-  String get ina30s => '🧪 30 sec (TEST Modus)';
+  String get ina30s => '🧪 30 sec (testmodus)';
 
   @override
   String get ina1h => '⏱️ 1 uur (Aanbevolen)';
@@ -278,7 +278,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ina2h => '⏱️ 2 uur (Lange pauze)';
 
   @override
-  String get testModeWarning => 'TESTMODUS AAN: Alarm gaat af in 30s.';
+  String get testModeWarning => 'Testmodus aan: Alarm gaat af in 30s.';
 
   @override
   String get toastHoldToSOS => 'Houd knop ingedrukt voor SOS';
@@ -294,13 +294,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get donateBtn => 'Doneren via PayPal';
 
   @override
-  String get donateClose => 'SLUITEN';
+  String get donateClose => 'Sluiten';
 
   @override
   String get alertSendingIn => 'Alarm verzenden over...';
 
   @override
-  String get alertCancel => 'ANNULEREN';
+  String get alertCancel => 'Annuleren';
 
   @override
   String get warningKeepAlive =>
@@ -503,6 +503,107 @@ class AppLocalizationsNl extends AppLocalizations {
       'Oksigenia SOS: ik heb je als noodcontact ingesteld. Als ik val en niet beweeg, of op SOS druk, krijg je een sms die begint met SOS OKSIGENIA, met mijn positie. Bel me dan; als ik niet opneem, bel de hulpdiensten en geef de coördinaten. Je hoeft niet te antwoorden.';
 
   @override
+  String get bandProtected => 'Beschermd';
+
+  @override
+  String get bandPaused => 'Gepauzeerd';
+
+  @override
+  String get bandUnprotected => 'Niet beschermd';
+
+  @override
+  String bandResumesAt(String time) {
+    return 'Gaat om $time vanzelf verder';
+  }
+
+  @override
+  String get bandTurnOn => 'Zet Vallen of Inactiviteit aan';
+
+  @override
+  String get modeFalls => 'Vallen';
+
+  @override
+  String modeInactivity(String time) {
+    return 'Inactiviteit $time';
+  }
+
+  @override
+  String toggleFallsSub(String profile, String g) {
+    return '$profile · klap van $g G';
+  }
+
+  @override
+  String toggleInactivitySub(String time) {
+    return '$time niet bewegen';
+  }
+
+  @override
+  String get warnNoContactTitle => 'Niemand krijgt de SOS';
+
+  @override
+  String get warnNoContactWhy => 'Er is geen contact';
+
+  @override
+  String get warnDndTitle => 'Het alarm gaat niet af';
+
+  @override
+  String get warnDndWhy => '‘Niet storen’ zet alles op stil';
+
+  @override
+  String warnBatteryTitle(String pct) {
+    return 'Batterij op $pct%';
+  }
+
+  @override
+  String get warnBatteryWhy => 'Bij 8% krijgen je contacten een bericht';
+
+  @override
+  String get verbAdd => 'Toevoegen';
+
+  @override
+  String get verbFix => 'Oplossen';
+
+  @override
+  String get verbStop => 'Stoppen';
+
+  @override
+  String get sosHoldHint => 'Houd 3 s ingedrukt om hulp te vragen';
+
+  @override
+  String get holdHint => 'Ingedrukt houden';
+
+  @override
+  String get sentTitle => 'SOS verstuurd';
+
+  @override
+  String sentReachedOf(String sent, String total) {
+    return 'Naar $sent van $total contacten.';
+  }
+
+  @override
+  String get sentRetryingRest => 'De rest blijf ik proberen.';
+
+  @override
+  String get sentStatusSent => 'Verstuurd';
+
+  @override
+  String sentStatusRetrying(String time) {
+    return 'Geen bereik · $time';
+  }
+
+  @override
+  String get sentStatusNotSent => 'Niet verstuurd';
+
+  @override
+  String get sentCopy => 'Kopiëren';
+
+  @override
+  String get sentAltitude => 'hoogte';
+
+  @override
+  String get tileBattery => 'Batterij';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override
@@ -531,7 +632,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get phoneLabel => 'Telefoon (bijv. +31...)';
 
   @override
-  String get btnAdd => 'TOEVOEGEN';
+  String get btnAdd => 'Toevoegen';
 
   @override
   String get noContacts => 'Geen contacten geconfigureerd.';
@@ -554,7 +655,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dialogPermissionStep1 =>
-      '1. Tik hieronder op \'GA NAAR INSTELLINGEN\'.';
+      '1. Tik hieronder op \'Ga naar instellingen\'.';
 
   @override
   String get dialogPermissionStep2 =>
@@ -568,7 +669,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dialogPermissionStep4 => '4. Keer terug naar deze app.';
 
   @override
-  String get btnGoToSettings => 'GA NAAR INSTELLINGEN';
+  String get btnGoToSettings => 'Ga naar instellingen';
 
   @override
   String get timerLabel => 'Timer';
@@ -623,7 +724,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get statusScreenSleep => 'Scherm gaat uit...';
 
   @override
-  String get btnRestartSystem => 'SYSTEEM HERSTARTEN';
+  String get btnRestartSystem => 'Systeem herstarten';
 
   @override
   String get smsDyingGasp => 'BATTERIJ <5%. Systeem sluit af. Loc:';
@@ -638,7 +739,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get batteryDialogTitle => 'Batterij Beperking';
 
   @override
-  String get btnDisableBatterySaver => 'BESPARING UIT';
+  String get btnDisableBatterySaver => 'Besparing uit';
 
   @override
   String get batteryDialogBody =>
@@ -662,7 +763,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get permLocMissing => 'Locatietoestemming ontbreekt';
 
   @override
-  String get slideStopSystem => 'HOUD INGEDRUKT: ALLES STOPPEN';
+  String get slideStopSystem => 'Ingedrukt houden om alles te stoppen';
 
   @override
   String get onboardingTitle => 'Configureer uw veiligheidssysteem';
@@ -672,16 +773,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Deze toestemmingen zijn essentieel om u te beschermen in het veld.';
 
   @override
-  String get onboardingGrant => 'VERLENEN';
+  String get onboardingGrant => 'Verlenen';
 
   @override
-  String get onboardingGranted => 'VERLEEND ✓';
+  String get onboardingGranted => 'Verleend ✓';
 
   @override
-  String get onboardingNext => 'DOORGAAN';
+  String get onboardingNext => 'Doorgaan';
 
   @override
-  String get onboardingFinish => 'KLAAR — APP OPENEN';
+  String get onboardingFinish => 'Klaar — app openen';
 
   @override
   String get onboardingMandatory => 'Vereist om monitoring te activeren';
@@ -697,7 +798,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Hiermee kan het alarm boven het vergrendelscherm verschijnen. Zonder dit klinkt het alarm maar wordt het scherm niet gewekt. Op Android 14+: Instellingen → Apps → Oksigenia SOS → Volledig scherm meldingen.';
 
   @override
-  String get btnEnableFullScreenIntent => 'INSCHAKELEN';
+  String get btnEnableFullScreenIntent => 'Inschakelen';
 
   @override
   String get pauseMonitoringSheet =>
@@ -759,10 +860,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Live Tracking stuurt één SMS per interval naar uw hoofdcontact. De tarieven van uw provider zijn van toepassing. U bent als enige verantwoordelijk voor alle berichtenkosten.';
 
   @override
-  String get liveTrackingActivate => 'TRACKING ACTIVEREN';
+  String get liveTrackingActivate => 'Tracking activeren';
 
   @override
-  String get liveTrackingDeactivate => 'DEACTIVEREN';
+  String get liveTrackingDeactivate => 'Deactiveren';
 
   @override
   String liveTrackingNextUpdate(Object time) {
@@ -776,14 +877,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String get liveTrackingPausedSOS => 'Gepauzeerd — SOS actief';
 
   @override
-  String get liveTrackingTest1m => '🧪 1 min (TEST)';
+  String get liveTrackingTest1m => '🧪 1 min (test)';
 
   @override
-  String get liveTrackingTest2m => '🧪 2 min (TEST)';
+  String get liveTrackingTest2m => '🧪 2 min (test)';
 
   @override
   String liveTrackingTestWarning(Object time) {
-    return 'TESTMODUS: Live Tracking verzendt elke $time.';
+    return 'Testmodus: Live Tracking verzendt elke $time.';
   }
 
   @override
@@ -830,7 +931,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sentinelOrange => 'Alarm nadert!';
 
   @override
-  String get sentinelRed => 'ALARM ACTIEF';
+  String get sentinelRed => 'Alarm actief';
 
   @override
   String get activityProfileTitle => 'Activiteitsprofiel';
@@ -872,21 +973,21 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get profileParaglidingDesc =>
-      'Automatische valdetectie is UITGESCHAKELD — de versnellingsmeter kan vluchtmanoeuvres niet betrouwbaar onderscheiden van een val. Handmatige SOS en inactiviteitsmonitor blijven actief.';
+      'Automatische valdetectie is uitgeschakeld — de versnellingsmeter kan vluchtmanoeuvres niet betrouwbaar onderscheiden van een val. Handmatige SOS en inactiviteitsmonitor blijven actief.';
 
   @override
   String get profileKayak => 'Kajak / Watersport';
 
   @override
   String get profileKayakDesc =>
-      'Automatische valdetectie is UITGESCHAKELD — water dempt impact en drijvende beweging is niet informatief. Gebruik de inactiviteitsmonitor en handmatige SOS.';
+      'Automatische valdetectie is uitgeschakeld — water dempt impact en drijvende beweging is niet informatief. Gebruik de inactiviteitsmonitor en handmatige SOS.';
 
   @override
   String get profileEquitation => 'Paardrijden';
 
   @override
   String get profileEquitationDesc =>
-      'Automatische valdetectie is UITGESCHAKELD — de cadans van het paard (draf, galop) verstoort de detector voor menselijke loopbeweging. De inactiviteitsmonitor en handmatige SOS beschermen je tijdens de rit.';
+      'Automatische valdetectie is uitgeschakeld — de cadans van het paard (draf, galop) verstoort de detector voor menselijke loopbeweging. De inactiviteitsmonitor en handmatige SOS beschermen je tijdens de rit.';
 
   @override
   String get profileProfessional => 'Professioneel / Reddingsdienst';
@@ -923,15 +1024,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'AAN · ${threshold}G';
+    return 'Aan · ${threshold}G';
   }
 
   @override
-  String get homeConfirmValueOff => 'UIT';
+  String get homeConfirmValueOff => 'Uit';
 
   @override
   String get homeProfileNoFallWarning =>
-      'Dit profiel detecteert GEEN vallen. Zet de Inactiviteitsmonitor aan; de SOS-knop werkt altijd.';
+      'Dit profiel detecteert geen vallen. Zet de Inactiviteitsmonitor aan; de SOS-knop werkt altijd.';
 
   @override
   String get homeActionApply => 'Toepassen';
@@ -965,14 +1066,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get homeAlertProfileNoImpact =>
-      'NIET BESCHERMD — dit profiel detecteert geen vallen. Zet de Inactiviteitsmonitor aan.';
+      'Niet beschermd — dit profiel detecteert geen vallen. Zet de Inactiviteitsmonitor aan.';
 
   @override
   String get homeFallUnavailable => 'Niet beschikbaar in dit profiel';
 
   @override
   String homeAlertPaused(String time) {
-    return 'GEPAUZEERD tot $time';
+    return 'Gepauzeerd tot $time';
   }
 
   @override

@@ -26,6 +26,7 @@ class StatusWidget : AppWidgetProvider() {
         private const val KEY_SENTINEL_STATE = "flutter.widget_sentinel_state"
         private const val KEY_PROFILE = "flutter.activity_profile"
         private const val KEY_INACTIVITY_LIMIT = "flutter.inactivity_time"
+        private const val KEY_PAUSED_UNTIL = "flutter.paused_until"
         private const val TICK_INTERVAL_MS = 60_000L
     }
 
@@ -86,22 +87,35 @@ class StatusWidget : AppWidgetProvider() {
         val profileLabel = humanProfile(context, profileName)
         views.setTextViewText(R.id.status_profile, profileLabel)
 
-        // Sentinel state text + dot color
+        val pausedUntil = try {
+            prefs.getLong(KEY_PAUSED_UNTIL, 0L)
+        } catch (_: ClassCastException) {
+            prefs.getInt(KEY_PAUSED_UNTIL, 0).toLong()
+        }
+        val paused = monitoringActive && pausedUntil > System.currentTimeMillis()
+
+        // The status band in small (DESIGN.md §4): the state's colour, its icon
+        // and its word, in the state's dark ink. Red only while an alarm sounds.
         val statusText = when {
-            !monitoringActive -> context.getString(R.string.widget_status_off)
             alarmActive -> context.getString(R.string.widget_status_alarm)
+            !monitoringActive -> context.getString(R.string.widget_status_off)
+            paused -> context.getString(R.string.widget_status_paused)
             sentinelState == "yellow" -> context.getString(R.string.widget_status_yellow)
             sentinelState == "orange" -> context.getString(R.string.widget_status_orange)
             else -> context.getString(R.string.widget_status_active)
         }
-        val dotColor = when {
-            !monitoringActive -> 0xFF607D8B.toInt()
-            alarmActive || sentinelState == "red" -> 0xFFD32F2F.toInt()
-            sentinelState == "orange" -> 0xFFFF6F00.toInt()
-            sentinelState == "yellow" -> 0xFFFBC02D.toInt()
-            else -> 0xFF388E3C.toInt()
+        val (bg, icon, ink) = when {
+            alarmActive -> Triple(R.drawable.widget_bg_alarm, R.drawable.ic_widget_unprotected, 0xFFFFFFFF.toInt())
+            !monitoringActive -> Triple(R.drawable.widget_bg_unprotected, R.drawable.ic_widget_unprotected, 0xFF241800.toInt())
+            paused -> Triple(R.drawable.widget_bg_paused, R.drawable.ic_widget_paused, 0xFF001E33.toInt())
+            else -> Triple(R.drawable.widget_bg_protected, R.drawable.ic_widget_protected, 0xFF00210C.toInt())
         }
-        views.setInt(R.id.status_dot, "setColorFilter", dotColor)
+        views.setInt(R.id.status_root, "setBackgroundResource", bg)
+        views.setImageViewResource(R.id.status_dot, icon)
+        views.setInt(R.id.status_dot, "setColorFilter", ink)
+        for (v in intArrayOf(R.id.status_profile, R.id.status_battery, R.id.status_text, R.id.status_modes)) {
+            views.setTextColor(v, ink)
+        }
         views.setTextViewText(R.id.status_text, statusText)
 
         // Active modes line: "Caídas · Inactividad 1h · Tracking"
@@ -121,7 +135,7 @@ class StatusWidget : AppWidgetProvider() {
 
         // Battery
         val battery = readBattery(context)
-        val batteryText = if (battery >= 0) "🔋 $battery%" else "🔋 —"
+        val batteryText = if (battery >= 0) "$battery %" else "—"
         views.setTextViewText(R.id.status_battery, batteryText)
 
         // Tap → open app

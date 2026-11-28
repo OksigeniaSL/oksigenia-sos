@@ -4,8 +4,15 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
-import 'package:oksigenia_sos/utils/geo_links.dart';
+import 'package:oksigenia_sos/services/preferences_service.dart';
+import 'package:oksigenia_sos/theme/sos_theme.dart';
+import 'package:oksigenia_sos/utils/phone_utils.dart';
+import 'package:oksigenia_sos/utils/sos_message.dart';
+import 'package:oksigenia_sos/widgets/status_band.dart';
 
+/// After an SOS (DESIGN.md §4): how it went, the position in large type to
+/// read aloud, the call to the emergency services, each contact's send, and
+/// "I'm safe", held down. It closes itself after 15 s if nothing is touched.
 class SentScreen extends StatefulWidget {
   const SentScreen({super.key});
 
@@ -14,7 +21,11 @@ class SentScreen extends StatefulWidget {
 }
 
 class _SentScreenState extends State<SentScreen> {
+  static const Duration _autoClose = Duration(seconds: 15);
   Timer? _autoCloseTimer;
+  Timer? _tick;
+  final DateTime _openedAt = DateTime.now();
+  bool _kept = false;
 
   @override
   void initState() {
@@ -23,218 +34,285 @@ class _SentScreenState extends State<SentScreen> {
     // isolates leave it in prefs, so it is also right when Sylvia sent it with
     // the UI closed.
     context.read<SOSLogic>().refreshSentSummary();
-    // Autocierre en 15 segundos para ahorrar batería si el usuario no toca nada
-    _autoCloseTimer = Timer(const Duration(seconds: 15), () {
-      if (mounted) {
-        context.read<SOSLogic>().cancelAlert(); // Esto resetea todo limpiamente
-      }
+    // Closes itself to save battery if nobody touches anything.
+    _autoCloseTimer = Timer(_autoClose, () {
+      if (mounted) context.read<SOSLogic>().cancelAlert();
+    });
+    // The 15 s line and the retry countdown move every second; what Sylvia
+    // did is read again every 5.
+    _tick = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) return;
+      if (t.tick % 5 == 0) context.read<SOSLogic>().refreshSentSummary();
+      setState(() {});
     });
   }
 
   @override
   void dispose() {
     _autoCloseTimer?.cancel();
+    _tick?.cancel();
     super.dispose();
   }
 
-  // Touching the coordinates or the call button means someone is using the
-  // screen: it no longer closes itself after 15 s.
+  // Touching the position or the call button means someone is using the
+  // screen: it no longer closes itself.
   void _keepOpen() {
     _autoCloseTimer?.cancel();
     _autoCloseTimer = null;
+    if (!_kept) setState(() => _kept = true);
   }
+
+  static String _hhmm(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final logic = context.watch<SOSLogic>();
 
-    // Si la lógica dice que ya no estamos en "enviado" (ej: se canceló), cerramos
+    // If the logic is no longer "sent" (cancelled), close.
     if (logic.status != SOSStatus.sent) {
-      // Usamos un post-frame callback para evitar errores de renderizado
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && Navigator.canPop(context)) {
-          Navigator.pop(context);
-        }
+        if (mounted && Navigator.canPop(context)) Navigator.pop(context);
       });
     }
 
-    // "Sent" only when every contact has it. With 1 of 3 the title says so,
-    // in amber, and the line below says the rest is being retried.
     final bool everyone = logic.sentToEveryone;
-    final Color accent = everyone ? Colors.greenAccent : Colors.amberAccent;
-    final String title = everyone
-        ? l10n.statusSent
-        : l10n.sentPartialTitle('${logic.sentCount}', '${logic.sentTotal}');
-    final List<String> notes = [
-      if (logic.retryPendingCount > 0) l10n.statusSendRetrying,
-      if (logic.beaconActive) l10n.sentBeaconInfo,
-      l10n.statusScreenSleep,
-    ];
+    final double left = _kept
+        ? 0
+        : 1 - DateTime.now().difference(_openedAt).inMilliseconds / _autoClose.inMilliseconds;
 
-    final mq = MediaQuery.of(context);
-    // Short screens (360×640 and similar) get tighter spacing, and the system
-    // font scale is capped here as on the alarm screen: at 200 % the button
-    // and its explanation alone filled the screen.
-    final bool compact = mq.size.height < 700;
-    return MediaQuery(
-      data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)),
-      child: Scaffold(
-      backgroundColor: const Color(0xFF121212), // Fondo Oscuro (Modo Táctico)
+    return Scaffold(
+      backgroundColor: SosPalette.black,
       body: PopScope(
-        canPop: false, // Bloqueamos el botón atrás físico
+        canPop: false, // the back button does not leave this screen
         child: SafeArea(
-          child: Padding(
-            padding: EdgeInsets.all(compact ? 20 : 30),
-            child: Column(
-              children: [
-                // What happened. It scrolls when it does not fit (large text
-                // on a short screen), so the button below is never pushed out.
-                Expanded(
-                  child: Center(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+          child: Column(
+            children: [
+              // A thin line that empties in 15 s: the screen closes itself.
+              SizedBox(
+                height: 3,
+                child: left > 0
+                    ? LinearProgressIndicator(
+                        value: left.clamp(0.0, 1.0),
+                        backgroundColor: Colors.transparent,
+                        valueColor: const AlwaysStoppedAnimation(SosPalette.ink3),
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
                         children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: accent, width: 4),
-                            ),
-                            padding: EdgeInsets.all(compact ? 14 : 25),
-                            child: Icon(Icons.check, size: compact ? 40 : 60, color: accent),
+                          Icon(everyone ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
+                              size: 34, color: SosPalette.green),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(l10n.sentTitle,
+                                style: const TextStyle(
+                                    color: SosPalette.ink, fontSize: 28, fontWeight: FontWeight.w800, height: 1.1)),
                           ),
-                          SizedBox(height: compact ? 16 : 40),
-                          Text(
-                            title,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: compact ? 22 : 26,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          SizedBox(height: compact ? 12 : 20),
-                          for (final String note in notes)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: Text(
-                                note,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(color: Colors.white70, fontSize: 16),
-                              ),
-                            ),
-                          // The position the SOS carried, large enough to read
-                          // aloud to a rescuer or a 112 operator. A tap copies it.
-                          if (logic.sosFix != null) ...[
-                            SizedBox(height: compact ? 8 : 16),
-                            Builder(builder: (context) {
-                              final fix = logic.sosFix!;
-                              final DateTime at = fix.at.toLocal();
-                              final bool old = DateTime.now().difference(at).inSeconds > 90;
-                              final String hhmm =
-                                  '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
-                              final String coords = readableCoordinates(fix.lat, fix.lon);
-                              return InkWell(
-                                borderRadius: BorderRadius.circular(12),
-                                onTap: () {
-                                  _keepOpen();
-                                  Clipboard.setData(ClipboardData(text: coords));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text(l10n.sentCoordinatesCopied)));
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8),
-                                  child: Column(children: [
-                                    Text(
-                                      old ? l10n.sentPositionFrom(hhmm) : l10n.sentYourPosition,
-                                      style: const TextStyle(color: Colors.white70, fontSize: 14),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(
-                                      coords,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: compact ? 22 : 26,
-                                        fontWeight: FontWeight.bold,
-                                        fontFeatures: const [FontFeature.tabularFigures()],
-                                      ),
-                                    ),
-                                    if (fix.accuracyM > 0)
-                                      Text('+/- ${fix.accuracyM.round()} m',
-                                          style: const TextStyle(color: Colors.white54, fontSize: 14)),
-                                  ]),
-                                ),
-                              );
-                            }),
-                          ],
                         ],
                       ),
-                    ),
+                      const SizedBox(height: 6),
+                      Text(
+                        [
+                          if (logic.sentTotal > 0) l10n.sentReachedOf('${logic.sentCount}', '${logic.sentTotal}'),
+                          if (logic.retryPendingCount > 0) l10n.sentRetryingRest,
+                        ].join(' '),
+                        style: const TextStyle(color: SosPalette.ink2, fontSize: 16, height: 1.3),
+                      ),
+                      if (logic.sosFix != null) ...[
+                        const SizedBox(height: 16),
+                        _position(context, l10n, logic.sosFix!),
+                      ],
+                      const SizedBox(height: 14),
+                      _callButton(l10n, logic),
+                      const SizedBox(height: 14),
+                      _sends(l10n, logic),
+                      if (logic.beaconActive) ...[
+                        const SizedBox(height: 14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Icon(Icons.location_on_outlined, size: 20, color: SosPalette.ink2),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(l10n.sentBeaconInfo,
+                                  style: const TextStyle(color: SosPalette.ink2, fontSize: 14, height: 1.35)),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                // resetSystem (not cancelAlert): it stops the beacon and empties
+                // the retry queue. cancelAlert left the beacon alive sending
+                // movement updates with no way to stop it (field bug 2026-06-13).
+                child: HoldButton(
+                  label: l10n.btnSafeStop,
+                  hint: l10n.holdHint,
+                  fill: SosPalette.green.withValues(alpha: 0.30),
+                  onConfirmed: () => logic.resetSystem(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-                // The dialer with 112 typed: nothing is called without the
-                // person, and no permission is needed.
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () {
-                      _keepOpen();
-                      logic.callEmergency();
-                    },
-                    icon: const Icon(Icons.phone, color: Colors.redAccent),
-                    label: Text(l10n.sentCall112,
-                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.redAccent)),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(56),
-                      side: const BorderSide(color: Colors.redAccent, width: 2),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    ),
-                  ),
+  /// The position the SOS carried, large enough to read aloud to a rescuer or
+  /// an operator, with the cardinal letters lighter. A tap copies it.
+  Widget _position(BuildContext context, AppLocalizations l10n, SmsFix fix) {
+    final String lat = '${fix.lat.abs().toStringAsFixed(5)} ';
+    final String lon = '${fix.lon.abs().toStringAsFixed(5)} ';
+    final String ns = fix.lat >= 0 ? 'N' : 'S';
+    final String ew = fix.lon >= 0 ? 'E' : 'W';
+    final String copied = '$lat$ns $lon$ew';
+    // At 40 sp; it shrinks (to fit, as at 200 % font) rather than wrapping.
+    Widget coordLine(String n, String letter) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text.rich(TextSpan(children: [
+            TextSpan(text: n, style: sosMono(40)),
+            TextSpan(text: letter, style: sosMono(40, color: SosPalette.ink2)),
+          ])),
+        );
+    final double? alt = fix.altitudeM;
+    final String when = l10n.sentPositionFrom(_hhmm(fix.at.toLocal()));
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$when. $copied',
+      hint: l10n.sentCopy,
+      excludeSemantics: true,
+      child: Material(
+        color: SosPalette.surface1,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () {
+            _keepOpen();
+            Clipboard.setData(ClipboardData(text: copied));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.sentCoordinatesCopied)));
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: Text(when, style: const TextStyle(color: SosPalette.ink2, fontSize: 14))),
+                    const Icon(Icons.content_copy_rounded, size: 18, color: SosPalette.ink),
+                    const SizedBox(width: 4),
+                    Text(l10n.sentCopy,
+                        style: const TextStyle(color: SosPalette.ink, fontSize: 14, fontWeight: FontWeight.w700)),
+                  ],
                 ),
-                const SizedBox(height: 16),
-
-                // What the button does, in plain words: it used to read
-                // "RESTART SYSTEM" and nothing said it ends the follow-ups.
-                Text(
-                  l10n.sentStopExplain,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70, fontSize: 14),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    // resetSystem (no cancelAlert): apaga el beacon y vacía la
-                    // cola de reintentos. cancelAlert dejaba el beacon vivo
-                    // enviando avisos de movimiento sin parada posible (bug de
-                    // campo 2026-06-13).
-                    onPressed: () => logic.resetSystem(),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: Colors.black,
-                      minimumSize: const Size.fromHeight(60),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                      elevation: 5,
-                    ),
-                    child: Text(
-                      l10n.btnSafeStop,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-                SizedBox(height: compact ? 8 : 20),
+                const SizedBox(height: 6),
+                coordLine(lat, ns),
+                coordLine(lon, ew),
+                const SizedBox(height: 4),
+                Text.rich(TextSpan(
+                  style: const TextStyle(color: SosPalette.ink2, fontSize: 14),
+                  children: [
+                    if (fix.accuracyM > 0) ...[
+                      const TextSpan(text: '± '),
+                      TextSpan(text: '${fix.accuracyM.round()} m', style: sosMono(15)),
+                    ],
+                    if (alt != null && alt != 0) ...[
+                      TextSpan(text: fix.accuracyM > 0 ? ' · ${l10n.sentAltitude} ' : '${l10n.sentAltitude} '),
+                      TextSpan(text: '${alt.round()} m', style: sosMono(15)),
+                    ],
+                  ],
+                )),
               ],
             ),
           ),
         ),
       ),
-      ),
+    );
+  }
+
+  /// The dialler with 112 typed: nothing is called without the person, and
+  /// no permission is needed. Red, as only the SOS is.
+  Widget _callButton(AppLocalizations l10n, SOSLogic logic) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 72),
+        child: ElevatedButton.icon(
+          onPressed: () {
+            _keepOpen();
+            logic.callEmergency();
+          },
+          icon: const Icon(Icons.call_rounded, size: 26),
+          label: Text(l10n.sentCall112, textAlign: TextAlign.center),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: SosPalette.sos,
+            foregroundColor: SosPalette.ink,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+          ),
+        ),
+      );
+
+  /// One row per contact: the number in mono and how its SMS went, with icon
+  /// and word. "Sent" only: Android says the network took it, not that it
+  /// arrived.
+  Widget _sends(AppLocalizations l10n, SOSLogic logic) {
+    final List<String> contacts = PreferencesService().getContacts();
+    if (contacts.isEmpty) return const SizedBox.shrink();
+    final Set<String> pending = {
+      for (final n in logic.retryNumbers) ...[n, normalizePhoneE164(n)]
+    };
+    final DateTime? next = logic.retryNextAt;
+    String countdown() {
+      final int s = next == null ? 0 : next.difference(DateTime.now()).inSeconds;
+      if (s <= 0) return '0:00';
+      return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+    }
+
+    final rows = <Widget>[];
+    for (final c in contacts) {
+      final bool waiting = pending.contains(c) || pending.contains(normalizePhoneE164(c));
+      final (IconData icon, Color color, String word) = waiting
+          ? (Icons.signal_cellular_off_rounded, SosPalette.amber,
+              next != null ? l10n.sentStatusRetrying(countdown()) : l10n.sentStatusNotSent)
+          : logic.sentCount > 0
+              ? (Icons.check_rounded, SosPalette.ink2, l10n.sentStatusSent)
+              : (Icons.error_outline_rounded, SosPalette.sosText, l10n.sentStatusNotSent);
+      if (rows.isNotEmpty) rows.add(const Divider(height: 1));
+      rows.add(Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: [
+            Text(c, style: sosMono(15)),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: 6),
+              Text(word, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600)),
+            ]),
+          ],
+        ),
+      ));
+    }
+    return Container(
+      decoration: BoxDecoration(color: SosPalette.surface1, borderRadius: BorderRadius.circular(16)),
+      child: Column(children: rows),
     );
   }
 }

@@ -2,10 +2,11 @@
 <resources>
     <string name="widget_status_description">Статус монитора Oksigenia</string>
     <string name="widget_status_off">Без защиты</string>
+    <string name="widget_status_paused">На паузе</string>
     <string name="widget_status_active">Под защитой</string>
-    <string name="widget_status_yellow">Sentinel — наблюдение</string>
+    <string name="widget_status_yellow">Наблюдение после удара</string>
     <string name="widget_status_orange">Тревога скоро</string>
-    <string name="widget_status_alarm">ТРЕВОГА АКТИВНА</string>
+    <string name="widget_status_alarm">Тревога</string>
     <string name="widget_mode_fall">Падения</string>
     <string name="widget_mode_inactivity_fmt">Бездействие %1$s</string>
     <string name="widget_mode_tracking">Tracking</string>

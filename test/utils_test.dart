@@ -1,8 +1,6 @@
 // Unit tests for the pure helpers behind the SOS: who gets it (phone numbers),
 // whether it leaves (SMS encoding and splitting), what it says (texts) and
 // what the log keeps. Each case is a bug found in the field or in a review.
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oksigenia_sos/utils/beacon_fix.dart';
