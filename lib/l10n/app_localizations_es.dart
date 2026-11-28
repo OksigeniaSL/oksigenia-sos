@@ -15,7 +15,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Sistema Oksigenia Listo.';
+  String get statusReady => 'Protegido';
 
   @override
   String get statusConnecting => 'Conectando satélites...';
@@ -398,6 +398,23 @@ class AppLocalizationsEs extends AppLocalizations {
       'Android puede pausar Oksigenia si pasas meses sin abrirla. Toca para evitarlo.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Protegido · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Sin sensor';
+
+  @override
+  String get gpsSearching => 'Buscando…';
+
+  @override
+  String get gpsNoPermission => 'Sin permiso';
+
+  @override
   String get aboutVersion => 'Versión';
 
   @override
@@ -733,7 +750,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Ajusta la detección del Smart Sentinel a tu deporte. Elige el más parecido — un perfil incorrecto provoca falsas alarmas o pierde caídas reales.';
+      'Elige la actividad más parecida a la tuya: decide qué golpe cuenta como caída y cuánto se espera antes de la alarma.';
 
   @override
   String get profileTrekking => 'Trekking / Senderismo';
@@ -793,17 +810,16 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impacto ${imp}G · Observ ${obs}s · GPS $gps';
+    return 'Alarma si quedas quieto $obs s tras un golpe de $imp G · GPS cada $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impacto OFF · GPS $gps';
+    return 'Sin detección de caídas · GPS cada $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'SIN ARMAR — pulsa un interruptor abajo para activar';
+  String get homeAlertNotArmed => 'Sin protección · activa un aviso abajo';
 
   @override
   String get homeAlertSensorPermDenied => 'Permiso de sensores denegado';

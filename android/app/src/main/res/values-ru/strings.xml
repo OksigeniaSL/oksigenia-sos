@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_status_description">Статус монитора Oksigenia</string>
-    <string name="widget_status_off">Монитор выключен</string>
-    <string name="widget_status_active">Монитор активен</string>
+    <string name="widget_status_off">Без защиты</string>
+    <string name="widget_status_active">Под защитой</string>
     <string name="widget_status_yellow">Sentinel — наблюдение</string>
     <string name="widget_status_orange">Тревога скоро</string>
     <string name="widget_status_alarm">ТРЕВОГА АКТИВНА</string>

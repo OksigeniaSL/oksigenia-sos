@@ -15,7 +15,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'System Oksigenia gotowy.';
+  String get statusReady => 'Chroniony';
 
   @override
   String get statusConnecting => 'Łączenie z satelitami...';
@@ -397,6 +397,23 @@ class AppLocalizationsPl extends AppLocalizations {
       'Android może wstrzymać Oksigenia, jeśli nie otworzysz jej przez kilka miesięcy. Dotknij, aby temu zapobiec.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Chroniony · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Czujnik';
+
+  @override
+  String get indicatorNoSensor => 'Brak czujnika';
+
+  @override
+  String get gpsSearching => 'Szukam…';
+
+  @override
+  String get gpsNoPermission => 'Brak zgody';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override
@@ -731,7 +748,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Dostosowuje wykrywanie Smart Sentinel do twojego sportu. Wybierz najbliższe dopasowanie — niewłaściwe profile powodują fałszywe alarmy lub przegapiają prawdziwe upadki.';
+      'Wybierz aktywność najbardziej podobną do twojej: decyduje, jakie uderzenie liczy się jako upadek i ile czasu mija do alarmu.';
 
   @override
   String get profileTrekking => 'Trekking / Wędrówki';
@@ -791,17 +808,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Uderzenie ${imp}G · Obs ${obs}s · GPS $gps';
+    return 'Alarm, jeśli zostaniesz w bezruchu $obs s po uderzeniu $imp G · GPS co $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Uderzenie WYŁ · GPS $gps';
+    return 'Bez wykrywania upadków · GPS co $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'NIEUZBROJONY — dotknij przełącznika poniżej, aby aktywować';
+  String get homeAlertNotArmed => 'Bez ochrony · włącz alarm poniżej';
 
   @override
   String get homeAlertSensorPermDenied => 'Brak uprawnień do czujników';

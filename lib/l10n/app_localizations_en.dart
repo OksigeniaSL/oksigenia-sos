@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia System Ready.';
+  String get statusReady => 'Protected';
 
   @override
   String get statusConnecting => 'Connecting satellites...';
@@ -398,6 +398,23 @@ class AppLocalizationsEn extends AppLocalizations {
       'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Protected · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'No sensor';
+
+  @override
+  String get gpsSearching => 'Searching…';
+
+  @override
+  String get gpsNoPermission => 'No permission';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
@@ -731,7 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Tunes Smart Sentinel detection to your sport. Choose the closest match — wrong profiles cause false alarms or miss real falls.';
+      'Pick the activity closest to yours. It sets how hard a knock must be to count as a fall and how long it waits before the alarm.';
 
   @override
   String get profileTrekking => 'Trekking / Hiking';
@@ -791,16 +808,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Observ ${obs}s · GPS $gps';
+    return 'Alarm if you stay still $obs s after a $imp G knock · GPS every $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact OFF · GPS $gps';
+    return 'No fall detection · GPS every $gps';
   }
 
   @override
-  String get homeAlertNotArmed => 'NOT ARMED — tap a toggle below to activate';
+  String get homeAlertNotArmed => 'Not protected · turn on an alert below';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensor permission denied';

@@ -1,7 +1,7 @@
 {
     "appTitle": "Oksigenia SOS",
     "sosButton": "SOS",
-    "statusReady": "Oksigenia System Ready.",
+    "statusReady": "Protected",
     "statusConnecting": "Connecting satellites...",
     "statusLocationFixed": "LOCATION FIXED",
     "statusSent": "Alert sent successfully.",
@@ -119,6 +119,12 @@
     "keepAliveUnusedOk": "Android will not pause it, even if you don't open it.",
     "keepAliveUnusedFix": "Prevent it",
     "homeAlertUnusedPause": "Android may pause Oksigenia if you don't open it for months. Tap to prevent it.",
+    "homeStatusProtected": "Protected · {modes}",
+    "@homeStatusProtected": {"placeholders": {"modes": {"type": "String"}}},
+    "indicatorSensor": "Sensor",
+    "indicatorNoSensor": "No sensor",
+    "gpsSearching": "Searching…",
+    "gpsNoPermission": "No permission",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Legal Disclaimer",
     "aboutPrivacy": "Privacy Policy",
@@ -221,7 +227,7 @@
     "sentinelOrange": "Alert imminent!",
     "sentinelRed": "ALARM ACTIVE",
     "activityProfileTitle": "Activity profile",
-    "activityProfileSubtitle": "Tunes Smart Sentinel detection to your sport. Choose the closest match — wrong profiles cause false alarms or miss real falls.",
+    "activityProfileSubtitle": "Pick the activity closest to yours. It sets how hard a knock must be to count as a fall and how long it waits before the alarm.",
     "profileTrekking": "Trekking / Hiking",
     "profileTrekkingDesc": "Default. Walking outdoors with the phone in a pocket or backpack. Balanced sensitivity.",
     "profileRunning": "Running (road)",
@@ -238,7 +244,7 @@
     "profileEquitationDesc": "Automatic fall detection is DISABLED — horse cadence (trot, canter) interferes with the human-walk detector. The inactivity monitor and manual SOS protect during the ride.",
     "profileProfessional": "Professional / Rescue",
     "profileProfessionalDesc": "Extended 120-second observation window for advanced operational use where recovery time after a fall may exceed standard timeouts.",
-    "homeSummaryWithImpact": "Impact {imp}G · Observ {obs}s · GPS {gps}",
+    "homeSummaryWithImpact": "Alarm if you stay still {obs} s after a {imp} G knock · GPS every {gps}",
     "@homeSummaryWithImpact": {
         "placeholders": {
             "imp": {
@@ -252,7 +258,7 @@
             }
         }
     },
-    "homeSummaryNoImpact": "Impact OFF · GPS {gps}",
+    "homeSummaryNoImpact": "No fall detection · GPS every {gps}",
     "@homeSummaryNoImpact": {
         "placeholders": {
             "gps": {
@@ -260,7 +266,7 @@
             }
         }
     },
-    "homeAlertNotArmed": "NOT ARMED — tap a toggle below to activate",
+    "homeAlertNotArmed": "Not protected · turn on an alert below",
     "homeAlertSensorPermDenied": "Sensor permission denied",
     "homeConfirmTitleImpact": "Impact detection",
     "homeConfirmTitleObservation": "Observation",

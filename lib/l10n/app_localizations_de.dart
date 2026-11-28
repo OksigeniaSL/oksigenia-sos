@@ -15,7 +15,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia System Bereit.';
+  String get statusReady => 'Geschützt';
 
   @override
   String get statusConnecting => 'Verbinde Satelliten...';
@@ -394,6 +394,23 @@ class AppLocalizationsDe extends AppLocalizations {
       'Android kann Oksigenia pausieren, wenn Sie sie monatelang nicht öffnen. Zum Verhindern tippen.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Geschützt · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Kein Sensor';
+
+  @override
+  String get gpsSearching => 'Suche…';
+
+  @override
+  String get gpsNoPermission => 'Keine Erlaubnis';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
@@ -728,7 +745,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Passt die Smart-Sentinel-Erkennung an Ihren Sport an. Wählen Sie das ähnlichste — falsches Profil verursacht Fehlalarme oder verpasst echte Stürze.';
+      'Wählen Sie die Aktivität, die Ihrer am nächsten kommt: Sie legt fest, welcher Stoß als Sturz zählt und wie lange bis zum Alarm gewartet wird.';
 
   @override
   String get profileTrekking => 'Wandern / Trekking';
@@ -788,17 +805,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Beob ${obs}s · GPS $gps';
+    return 'Alarm, wenn Sie nach einem Stoß von $imp G $obs s still bleiben · GPS alle $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact AUS · GPS $gps';
+    return 'Keine Sturzerkennung · GPS alle $gps';
   }
 
   @override
   String get homeAlertNotArmed =>
-      'NICHT AKTIV — Schalter unten antippen zum Aktivieren';
+      'Nicht geschützt · unten einen Alarm einschalten';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensor-Berechtigung verweigert';

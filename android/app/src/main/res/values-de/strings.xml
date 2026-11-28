@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_status_description">Oksigenia Monitorstatus</string>
-    <string name="widget_status_off">Monitor aus</string>
-    <string name="widget_status_active">Monitor aktiv</string>
+    <string name="widget_status_off">Nicht geschützt</string>
+    <string name="widget_status_active">Geschützt</string>
     <string name="widget_status_yellow">Sentinel — Beobachtung</string>
     <string name="widget_status_orange">Bevorstehender Alarm</string>
     <string name="widget_status_alarm">ALARM AKTIV</string>

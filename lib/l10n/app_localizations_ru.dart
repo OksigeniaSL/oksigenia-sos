@@ -15,7 +15,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Система Oksigenia готова.';
+  String get statusReady => 'Под защитой';
 
   @override
   String get statusConnecting => 'Подключение к спутникам...';
@@ -399,6 +399,23 @@ class AppLocalizationsRu extends AppLocalizations {
       'Android может приостановить Oksigenia, если вы не открываете её месяцами. Нажмите, чтобы предотвратить.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Под защитой · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Датчик';
+
+  @override
+  String get indicatorNoSensor => 'Нет датчика';
+
+  @override
+  String get gpsSearching => 'Поиск…';
+
+  @override
+  String get gpsNoPermission => 'Нет разрешения';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override
@@ -732,7 +749,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Настраивает Smart Sentinel под ваш вид спорта. Выберите ближайший — неправильный профиль вызовет ложные тревоги или пропустит реальные падения.';
+      'Выберите занятие, ближе всего к вашему: от него зависит, какой удар считается падением и сколько ждать до тревоги.';
 
   @override
   String get profileTrekking => 'Треккинг / Походы';
@@ -792,17 +809,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Удар ${imp}G · Набл $obsс · GPS $gps';
+    return 'Тревога, если вы неподвижны $obs с после удара $imp G · GPS каждые $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Удар ВЫКЛ · GPS $gps';
+    return 'Без обнаружения падений · GPS каждые $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'НЕ АКТИВИРОВАНО — нажмите переключатель ниже для активации';
+  String get homeAlertNotArmed => 'Без защиты · включите оповещение ниже';
 
   @override
   String get homeAlertSensorPermDenied => 'Разрешение на датчики отклонено';

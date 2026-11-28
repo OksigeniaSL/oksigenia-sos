@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusReady.
   ///
   /// In en, this message translates to:
-  /// **'Oksigenia System Ready.'**
+  /// **'Protected'**
   String get statusReady;
 
   /// No description provided for @statusConnecting.
@@ -824,6 +824,36 @@ abstract class AppLocalizations {
   /// **'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.'**
   String get homeAlertUnusedPause;
 
+  /// No description provided for @homeStatusProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected · {modes}'**
+  String homeStatusProtected(String modes);
+
+  /// No description provided for @indicatorSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor'**
+  String get indicatorSensor;
+
+  /// No description provided for @indicatorNoSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'No sensor'**
+  String get indicatorNoSensor;
+
+  /// No description provided for @gpsSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get gpsSearching;
+
+  /// No description provided for @gpsNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission'**
+  String get gpsNoPermission;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:
@@ -1439,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityProfileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tunes Smart Sentinel detection to your sport. Choose the closest match — wrong profiles cause false alarms or miss real falls.'**
+  /// **'Pick the activity closest to yours. It sets how hard a knock must be to count as a fall and how long it waits before the alarm.'**
   String get activityProfileSubtitle;
 
   /// No description provided for @profileTrekking.
@@ -1541,19 +1571,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeSummaryWithImpact.
   ///
   /// In en, this message translates to:
-  /// **'Impact {imp}G · Observ {obs}s · GPS {gps}'**
+  /// **'Alarm if you stay still {obs} s after a {imp} G knock · GPS every {gps}'**
   String homeSummaryWithImpact(int imp, int obs, String gps);
 
   /// No description provided for @homeSummaryNoImpact.
   ///
   /// In en, this message translates to:
-  /// **'Impact OFF · GPS {gps}'**
+  /// **'No fall detection · GPS every {gps}'**
   String homeSummaryNoImpact(String gps);
 
   /// No description provided for @homeAlertNotArmed.
   ///
   /// In en, this message translates to:
-  /// **'NOT ARMED — tap a toggle below to activate'**
+  /// **'Not protected · turn on an alert below'**
   String get homeAlertNotArmed;
 
   /// No description provided for @homeAlertSensorPermDenied.

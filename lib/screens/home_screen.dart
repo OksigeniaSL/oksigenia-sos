@@ -243,12 +243,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     // --- VISUAL FUERZA G ---
     Color gForceColor = Colors.grey; 
     IconData gForceIcon = Icons.speed;
-    String gForceText = "${_sosLogic.currentGForce.toStringAsFixed(2)}G";
+    // The icon still moves with the G (green still, yellow to red as it
+    // moves); the label says what matters, not «1.00G» telemetry.
+    String gForceText = l10n.indicatorSensor;
 
     if (!_sosLogic.sensorsPermissionOk) {
       gForceColor = Colors.redAccent;
       gForceIcon = Icons.warning_amber_rounded;
-      gForceText = "---";
+      gForceText = l10n.indicatorNoSensor;
     } else {
       double g = _sosLogic.currentGForce;
       if (g > 0.0) { 
@@ -332,7 +334,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                       color: _sosLogic.gpsAccuracy > 0 ? Colors.green : Colors.grey, 
                       size: 48
                     ),
-                    text: _sosLogic.gpsAccuracy > 0 ? "${_sosLogic.gpsAccuracy.toStringAsFixed(0)}m" : "--",
+                    // «--» did not tell searching from no permission.
+                    text: _sosLogic.gpsAccuracy > 0
+                        ? "±${_sosLogic.gpsAccuracy.toStringAsFixed(0)} m"
+                        : (_sosLogic.locationPermissionOk ? l10n.gpsSearching : l10n.gpsNoPermission),
                   ),
                 ],
               ),
@@ -972,13 +977,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       level = _AlertLevel.warning;
       text = l10n.homeAlertNotArmed;
       icon = Icons.shield_outlined;
+    } else {
+      // The fixed status band: protected, and by what, in the same words as
+      // the notification and the widget.
+      level = _AlertLevel.ok;
+      text = l10n.homeStatusProtected(_sosLogic.activeModesText(l10n));
+      icon = Icons.verified_user_outlined;
     }
 
     if (level == null) return const SizedBox.shrink();
 
     final Color color = isBeacon
         ? const Color(0xFF29B6F6) // azul: transmisión activa, no es una alarma
-        : (level == _AlertLevel.critical ? Colors.redAccent : Colors.orangeAccent);
+        : switch (level) {
+            _AlertLevel.critical => Colors.redAccent,
+            _AlertLevel.warning => Colors.orangeAccent,
+            _AlertLevel.ok => Colors.greenAccent,
+          };
     final bool pulse = level == _AlertLevel.critical || isBeacon;
 
     final Widget banner = Container(
@@ -1110,8 +1125,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   String _profileSummary(AppLocalizations l10n, ActivityProfile p) {
     final cfg = activityProfileConfigs[p]!;
     final String gps = cfg.gpsIntervalSeconds < 60
-        ? "${cfg.gpsIntervalSeconds}s"
-        : "${cfg.gpsIntervalSeconds ~/ 60}m";
+        ? "${cfg.gpsIntervalSeconds} s"
+        : "${cfg.gpsIntervalSeconds ~/ 60} min";
 
     if (!cfg.impactDetectionEnabled) {
       return l10n.homeSummaryNoImpact(gps);
@@ -1833,7 +1848,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   }
 }
 
-enum _AlertLevel { warning, critical }
+enum _AlertLevel { ok, warning, critical }
 
 /// A title that wraps between words but never inside one. Only when a single
 /// word is wider than the whole line (a long name at 200 % on a small phone,

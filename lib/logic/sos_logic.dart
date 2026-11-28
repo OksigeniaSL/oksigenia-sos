@@ -207,6 +207,18 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   /// Something automatic is watching: what "protected" may honestly mean.
   bool get protectionEffective => fallDetectionEffective || _isInactivityMonitorActive;
 
+  /// What is watching, as the notification and Home's status band say it:
+  /// "Fall Detection + Inactivity Monitor".
+  String activeModesText(AppLocalizations t) => [
+        if (fallDetectionEffective) t.autoModeLabel,
+        if (_isInactivityMonitorActive) t.inactivityModeLabel,
+      ].join(" + ");
+
+  // Location permission, so the GPS indicator can tell "searching" from "no
+  // permission" (it showed «--» for both).
+  bool _locationPermissionOk = true;
+  bool get locationPermissionOk => _locationPermissionOk;
+
   String? get emergencyContact {
     final contacts = PreferencesService().getContacts();
     return contacts.isNotEmpty ? contacts.first : null;
@@ -430,6 +442,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       _batteryOptimizationOk = await Permission.ignoreBatteryOptimizations.isGranted;
+      _locationPermissionOk = await Permission.location.isGranted;
       final DndState? dnd = await OksigeniaDevice.dndState();
       _dndBlocksAlarm = dnd != null && dnd.blocksAlarm && !dnd.canLift;
       _dndAccessHelps = dnd != null && dnd.accessHelps && !dnd.access;
@@ -1698,10 +1711,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           content = "---";
         } else {
           title = t.statusReady;
-          List<String> activeModes = [];
-          if (fallDetectionEffective) activeModes.add(t.autoModeLabel);
-          if (_isInactivityMonitorActive) activeModes.add(t.inactivityModeLabel);
-          content = activeModes.join(" + ");
+          content = activeModesText(t);
         }
 
         service.invoke("updateNotification", {

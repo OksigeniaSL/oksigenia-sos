@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_status_description">Oksigenia monitorstatus</string>
-    <string name="widget_status_off">Monitor av</string>
-    <string name="widget_status_active">Monitor aktiv</string>
+    <string name="widget_status_off">Inte skyddad</string>
+    <string name="widget_status_active">Skyddad</string>
     <string name="widget_status_yellow">Sentinel — observation</string>
     <string name="widget_status_orange">Larm omedelbart</string>
     <string name="widget_status_alarm">LARM AKTIVT</string>

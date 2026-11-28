@@ -15,7 +15,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia System Redo.';
+  String get statusReady => 'Skyddad';
 
   @override
   String get statusConnecting => 'Ansluter satelliter...';
@@ -399,6 +399,23 @@ class AppLocalizationsSv extends AppLocalizations {
       'Android kan pausa Oksigenia om du inte öppnar den på flera månader. Tryck för att förhindra det.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Skyddad · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Ingen sensor';
+
+  @override
+  String get gpsSearching => 'Söker…';
+
+  @override
+  String get gpsNoPermission => 'Ingen behörighet';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
@@ -733,7 +750,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Anpassar Smart Sentinels detektering till din sport. Välj den närmast matchande — fel profil orsakar falska larm eller missar verkliga fall.';
+      'Välj den aktivitet som liknar din mest: den avgör vilken stöt som räknas som ett fall och hur länge det dröjer innan larmet.';
 
   @override
   String get profileTrekking => 'Trekking / Vandring';
@@ -793,17 +810,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Stöt ${imp}G · Obs ${obs}s · GPS $gps';
+    return 'Larm om du ligger still $obs s efter en stöt på $imp G · GPS var $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Stöt AV · GPS $gps';
+    return 'Ingen falldetektering · GPS var $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'EJ AKTIVERAD — tryck på en knapp nedan för att aktivera';
+  String get homeAlertNotArmed => 'Inte skyddad · slå på ett larm nedan';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensorbehörighet nekad';

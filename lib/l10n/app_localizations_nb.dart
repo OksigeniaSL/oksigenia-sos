@@ -15,7 +15,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia-systemet klart.';
+  String get statusReady => 'Beskyttet';
 
   @override
   String get statusConnecting => 'Kobler til satellitter...';
@@ -398,6 +398,23 @@ class AppLocalizationsNb extends AppLocalizations {
       'Android kan sette Oksigenia på pause hvis du ikke åpner den på flere måneder. Trykk for å hindre det.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Beskyttet · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Ingen sensor';
+
+  @override
+  String get gpsSearching => 'Søker…';
+
+  @override
+  String get gpsNoPermission => 'Ingen tillatelse';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override
@@ -732,7 +749,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Tilpasser Smart Sentinel-deteksjon til sporten din. Velg det nærmeste — feil profil gir falske alarmer eller overser ekte fall.';
+      'Velg aktiviteten som ligner mest på din: den avgjør hvilket støt som regnes som et fall og hvor lenge det ventes før alarmen.';
 
   @override
   String get profileTrekking => 'Tursti / Fjelltur';
@@ -792,17 +809,16 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Støt ${imp}G · Obs ${obs}s · GPS $gps';
+    return 'Alarm hvis du blir liggende stille $obs s etter et støt på $imp G · GPS hvert $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Støt AV · GPS $gps';
+    return 'Ingen falloppdagelse · GPS hvert $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'IKKE AKTIVERT — trykk på en bryter nedenfor for å aktivere';
+  String get homeAlertNotArmed => 'Ikke beskyttet · slå på et varsel nedenfor';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensortillatelse avslått';

@@ -15,7 +15,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia Systeem Klaar.';
+  String get statusReady => 'Beschermd';
 
   @override
   String get statusConnecting => 'Verbinden met satellieten...';
@@ -400,6 +400,23 @@ class AppLocalizationsNl extends AppLocalizations {
       'Android kan Oksigenia pauzeren als je hem maandenlang niet opent. Tik om dit te voorkomen.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Beschermd · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Geen sensor';
+
+  @override
+  String get gpsSearching => 'Zoeken…';
+
+  @override
+  String get gpsNoPermission => 'Geen toestemming';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override
@@ -734,7 +751,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Stemt Smart Sentinel-detectie af op je sport. Kies het meest passende — een verkeerd profiel veroorzaakt valse alarmen of mist echte vallen.';
+      'Kies de activiteit die het meest op de jouwe lijkt: die bepaalt welke stoot als val telt en hoe lang er voor het alarm wordt gewacht.';
 
   @override
   String get profileTrekking => 'Trekken / Wandelen';
@@ -794,17 +811,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Obs ${obs}s · GPS $gps';
+    return 'Alarm als je $obs s stil blijft na een stoot van $imp G · GPS elke $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact UIT · GPS $gps';
+    return 'Geen valdetectie · GPS elke $gps';
   }
 
   @override
   String get homeAlertNotArmed =>
-      'NIET GEACTIVEERD — tik hieronder op een schakelaar om te activeren';
+      'Niet beschermd · zet hieronder een alarm aan';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensortoegang geweigerd';

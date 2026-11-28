@@ -15,7 +15,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Système Oksigenia Prêt.';
+  String get statusReady => 'Protégé';
 
   @override
   String get statusConnecting => 'Connexion satellites...';
@@ -396,6 +396,23 @@ class AppLocalizationsFr extends AppLocalizations {
       'Android peut mettre Oksigenia en pause si vous ne l\'ouvrez pas pendant des mois. Touchez pour l\'éviter.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Protégé · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Capteur';
+
+  @override
+  String get indicatorNoSensor => 'Pas de capteur';
+
+  @override
+  String get gpsSearching => 'Recherche…';
+
+  @override
+  String get gpsNoPermission => 'Sans autorisation';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
@@ -732,7 +749,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Adapte la détection du Smart Sentinel à votre sport. Choisissez le plus proche — un mauvais profil provoque des fausses alarmes ou rate de vraies chutes.';
+      'Choisissez l\'activité la plus proche de la vôtre : elle décide quel choc compte comme une chute et combien de temps attendre avant l\'alarme.';
 
   @override
   String get profileTrekking => 'Randonnée';
@@ -792,17 +809,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Observ ${obs}s · GPS $gps';
+    return 'Alarme si vous restez immobile $obs s après un choc de $imp G · GPS toutes les $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact OFF · GPS $gps';
+    return 'Pas de détection de chute · GPS toutes les $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'NON ARMÉ — touchez un interrupteur ci-dessous pour activer';
+  String get homeAlertNotArmed => 'Non protégé · activez une alerte ci-dessous';
 
   @override
   String get homeAlertSensorPermDenied => 'Permission capteurs refusée';

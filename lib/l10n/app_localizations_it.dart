@@ -15,7 +15,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Sistema Oksigenia Pronto.';
+  String get statusReady => 'Protetto';
 
   @override
   String get statusConnecting => 'Connessione satelliti...';
@@ -403,6 +403,23 @@ class AppLocalizationsIt extends AppLocalizations {
       'Android può mettere in pausa Oksigenia se non la apri per mesi. Tocca per evitarlo.';
 
   @override
+  String homeStatusProtected(String modes) {
+    return 'Protetto · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensore';
+
+  @override
+  String get indicatorNoSensor => 'Nessun sensore';
+
+  @override
+  String get gpsSearching => 'Ricerca…';
+
+  @override
+  String get gpsNoPermission => 'Senza permesso';
+
+  @override
   String get aboutVersion => 'Versione';
 
   @override
@@ -739,7 +756,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Adatta la rilevazione dello Smart Sentinel al tuo sport. Scegli il più simile — un profilo errato provoca falsi allarmi o non rileva cadute reali.';
+      'Scegli l\'attività più simile alla tua: decide quale urto conta come caduta e quanto si aspetta prima dell\'allarme.';
 
   @override
   String get profileTrekking => 'Trekking / Escursionismo';
@@ -799,17 +816,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impatto ${imp}G · Osserv ${obs}s · GPS $gps';
+    return 'Allarme se resti fermo $obs s dopo un urto di $imp G · GPS ogni $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impatto OFF · GPS $gps';
+    return 'Nessun rilevamento cadute · GPS ogni $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'NON ARMATO — tocca un interruttore qui sotto per attivare';
+  String get homeAlertNotArmed => 'Non protetto · attiva un avviso qui sotto';
 
   @override
   String get homeAlertSensorPermDenied => 'Permesso sensori negato';
