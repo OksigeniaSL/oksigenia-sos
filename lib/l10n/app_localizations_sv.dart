@@ -464,6 +464,20 @@ class AppLocalizationsSv extends AppLocalizations {
   String get smsNoPosition => 'Ingen GPS-position.';
 
   @override
+  String get sentYourPosition => 'Din position';
+
+  @override
+  String sentPositionFrom(String time) {
+    return 'Din position kl. $time';
+  }
+
+  @override
+  String get sentCoordinatesCopied => 'Koordinater kopierade';
+
+  @override
+  String get sentCall112 => 'Ring 112';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

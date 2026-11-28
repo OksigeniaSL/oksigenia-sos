@@ -820,6 +820,17 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   /// contacts reached, contacts in total, the retry queue and the beacon. The
   /// sent screen calls it when it opens, which also covers a UI that was not
   /// running when Sylvia sent.
+  // The position the last SOS carried, for the sent screen; null without one.
+  SmsFix? _sosFix;
+  SmsFix? get sosFix => _sosFix;
+
+  Future<void> callEmergency() async {
+    // ACTION_DIAL: the dialer opens with 112 typed, nothing is called without
+    // the person, and no permission is needed. 112 reaches the emergency
+    // services from a mobile in almost every country.
+    try { await launchUrl(Uri(scheme: 'tel', path: '112')); } catch (_) {}
+  }
+
   Future<void> refreshSentSummary() async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -831,14 +842,23 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           ? (p.getStringList(PreferencesService.keySosRetryNumbers) ?? const []).length
           : 0;
       final bool beacon = p.getBool('beacon_active') ?? false;
+      final double? lat = p.getDouble(PreferencesService.keySosFixLat);
+      final double? lon = p.getDouble(PreferencesService.keySosFixLon);
+      final int fixMs = p.getInt(PreferencesService.keySosFixMs) ?? 0;
+      final SmsFix? fix = (lat == null || lon == null || fixMs == 0)
+          ? null
+          : SmsFix(lat: lat, lon: lon,
+              accuracyM: p.getDouble(PreferencesService.keySosFixAcc) ?? 0,
+              at: DateTime.fromMillisecondsSinceEpoch(fixMs));
+      _sosFix = fix;
       if (total != _sentTotal || sent != _sentCount ||
           pending != _retryPendingCount || beacon != _beaconActive) {
         _sentTotal = total;
         _sentCount = sent;
         _retryPendingCount = pending;
         _beaconActive = beacon;
-        notifyListeners();
       }
+      notifyListeners();
     } catch (_) {}
   }
 
@@ -1559,6 +1579,11 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       if (isTest) {
         _currentInactivityLimit = 3600;
         await PreferencesService().saveInactivityTime(3600);
+      }
+      if (sosPos != null) {
+        await PreferencesService.saveSosFix(sharedPrefs,
+            lat: sosPos.latitude, lon: sosPos.longitude, accuracyM: sosPos.accuracy,
+            fixMs: sosPos.timestamp.millisecondsSinceEpoch);
       }
       if (sosPos != null && !isTest) {
         final now = DateTime.now().millisecondsSinceEpoch;

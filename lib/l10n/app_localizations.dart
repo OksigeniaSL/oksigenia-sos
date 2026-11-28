@@ -920,6 +920,30 @@ abstract class AppLocalizations {
   /// **'No GPS position.'**
   String get smsNoPosition;
 
+  /// No description provided for @sentYourPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position'**
+  String get sentYourPosition;
+
+  /// No description provided for @sentPositionFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position at {time}'**
+  String sentPositionFrom(String time);
+
+  /// No description provided for @sentCoordinatesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates copied'**
+  String get sentCoordinatesCopied;
+
+  /// No description provided for @sentCall112.
+  ///
+  /// In en, this message translates to:
+  /// **'Call 112'**
+  String get sentCall112;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

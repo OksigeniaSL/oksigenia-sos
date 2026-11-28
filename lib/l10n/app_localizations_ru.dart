@@ -464,6 +464,20 @@ class AppLocalizationsRu extends AppLocalizations {
   String get smsNoPosition => 'Нет GPS-позиции.';
 
   @override
+  String get sentYourPosition => 'Ваша позиция';
+
+  @override
+  String sentPositionFrom(String time) {
+    return 'Ваша позиция в $time';
+  }
+
+  @override
+  String get sentCoordinatesCopied => 'Координаты скопированы';
+
+  @override
+  String get sentCall112 => 'Позвонить 112';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

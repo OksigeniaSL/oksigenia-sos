@@ -74,7 +74,27 @@ class PreferencesService {
     'beacon_origin_lon',
     'beacon_last_lat',
     'beacon_last_lon',
+    // The position the SOS carried, for the sent screen: it goes with them.
+    keySosFixLat,
+    keySosFixLon,
+    keySosFixAcc,
+    keySosFixMs,
   ];
+
+  // The position the last SOS carried (whoever sent it), so the sent screen
+  // can show it in large type. Cleared with the beacon's ones.
+  static const String keySosFixLat = 'sos_fix_lat';
+  static const String keySosFixLon = 'sos_fix_lon';
+  static const String keySosFixAcc = 'sos_fix_acc';
+  static const String keySosFixMs = 'sos_fix_ms';
+
+  static Future<void> saveSosFix(SharedPreferences p,
+      {required double lat, required double lon, required double accuracyM, required int fixMs}) async {
+    await p.setDouble(keySosFixLat, lat);
+    await p.setDouble(keySosFixLon, lon);
+    await p.setDouble(keySosFixAcc, accuracyM);
+    await p.setInt(keySosFixMs, fixMs);
+  }
 
   static Future<void> clearBeaconPosition(SharedPreferences p) async {
     for (final k in beaconPositionKeys) {

@@ -1146,6 +1146,14 @@ void onStart(ServiceInstance service) async {
     }
 
     final (String msgBody, Position? sosPos) = await _composeSosBody();
+    // The position this SOS carries, for the sent screen (large type).
+    if (sosPos != null) {
+      try {
+        await PreferencesService.saveSosFix(await SharedPreferences.getInstance(),
+            lat: sosPos.latitude, lon: sosPos.longitude, accuracyM: sosPos.accuracy,
+            fixMs: sosPos.timestamp.millisecondsSinceEpoch);
+      } catch (_) {}
+    }
 
     // M3: la adquisición de GPS puede tardar hasta 15s; si el usuario canceló la
     // alarma en esa ventana (hold-to-cancel apurando el último segundo), NO

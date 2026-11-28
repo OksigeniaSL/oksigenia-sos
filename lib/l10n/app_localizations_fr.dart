@@ -462,6 +462,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get smsNoPosition => 'Pas de position GPS.';
 
   @override
+  String get sentYourPosition => 'Votre position';
+
+  @override
+  String sentPositionFrom(String time) {
+    return 'Votre position à $time';
+  }
+
+  @override
+  String get sentCoordinatesCopied => 'Coordonnées copiées';
+
+  @override
+  String get sentCall112 => 'Appeler le 112';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

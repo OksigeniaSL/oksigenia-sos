@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
+import 'package:oksigenia_sos/utils/geo_links.dart';
 
 class SentScreen extends StatefulWidget {
   const SentScreen({super.key});
@@ -33,6 +35,13 @@ class _SentScreenState extends State<SentScreen> {
   void dispose() {
     _autoCloseTimer?.cancel();
     super.dispose();
+  }
+
+  // Touching the coordinates or the call button means someone is using the
+  // screen: it no longer closes itself after 15 s.
+  void _keepOpen() {
+    _autoCloseTimer?.cancel();
+    _autoCloseTimer = null;
   }
 
   @override
@@ -115,8 +124,74 @@ class _SentScreenState extends State<SentScreen> {
                                 style: const TextStyle(color: Colors.white70, fontSize: 16),
                               ),
                             ),
+                          // The position the SOS carried, large enough to read
+                          // aloud to a rescuer or a 112 operator. A tap copies it.
+                          if (logic.sosFix != null) ...[
+                            SizedBox(height: compact ? 8 : 16),
+                            Builder(builder: (context) {
+                              final fix = logic.sosFix!;
+                              final DateTime at = fix.at.toLocal();
+                              final bool old = DateTime.now().difference(at).inSeconds > 90;
+                              final String hhmm =
+                                  '${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}';
+                              final String coords = readableCoordinates(fix.lat, fix.lon);
+                              return InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: () {
+                                  _keepOpen();
+                                  Clipboard.setData(ClipboardData(text: coords));
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(l10n.sentCoordinatesCopied)));
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8),
+                                  child: Column(children: [
+                                    Text(
+                                      old ? l10n.sentPositionFrom(hhmm) : l10n.sentYourPosition,
+                                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      coords,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: compact ? 22 : 26,
+                                        fontWeight: FontWeight.bold,
+                                        fontFeatures: const [FontFeature.tabularFigures()],
+                                      ),
+                                    ),
+                                    if (fix.accuracyM > 0)
+                                      Text('+/- ${fix.accuracyM.round()} m',
+                                          style: const TextStyle(color: Colors.white54, fontSize: 14)),
+                                  ]),
+                                ),
+                              );
+                            }),
+                          ],
                         ],
                       ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // The dialer with 112 typed: nothing is called without the
+                // person, and no permission is needed.
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      _keepOpen();
+                      logic.callEmergency();
+                    },
+                    icon: const Icon(Icons.phone, color: Colors.redAccent),
+                    label: Text(l10n.sentCall112,
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.redAccent)),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                      side: const BorderSide(color: Colors.redAccent, width: 2),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     ),
                   ),
                 ),
