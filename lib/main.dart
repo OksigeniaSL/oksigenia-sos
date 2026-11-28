@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; 
+import 'package:flutter/foundation.dart' show LicenseRegistry, LicenseEntryWithLineBreaks;
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart'; 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,9 +12,16 @@ import 'package:oksigenia_sos/screens/disclaimer_screen.dart';
 import 'package:oksigenia_sos/screens/home_screen.dart';
 import 'package:oksigenia_sos/screens/onboarding_screen.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
+import 'package:oksigenia_sos/theme/sos_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The figures' font travels in the APK under the OFL: its licence shows in
+  // About › Licences with the packages'.
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(
+        ['JetBrains Mono'], await rootBundle.loadString('assets/fonts/SosMono-OFL.txt'));
+  });
 
   // 🔒 BLOQUEO DE ROTACIÓN
   await SystemChrome.setPreferredOrientations([
@@ -108,29 +116,12 @@ class _OksigeniaAppState extends State<OksigeniaApp> {
       debugShowCheckedModeBanner: false,
       title: 'Oksigenia SOS',
       
-      // 2. LA DICTADURA: Ignoramos la configuración del usuario
-      themeMode: ThemeMode.dark, 
-
-      // 3. TRAMPA: Definimos el tema "Light" TAMBIÉN como oscuro
-      // (Por si acaso Flutter intenta cargar el light por error milisegundos antes)
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: Colors.black,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFB71C1C), 
-          brightness: Brightness.dark, // Forzado dark
-        ),
-        useMaterial3: true,
-      ),
-
-      // 4. EL TEMA OSCURO REAL
-      darkTheme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: Colors.black, // Negro absoluto
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFB71C1C), 
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      // Dark only, whatever the system says: the identity's own theme
+      // (lib/theme/sos_theme.dart), also as the light one in case Flutter
+      // reaches for it for a frame.
+      themeMode: ThemeMode.dark,
+      theme: buildSosTheme(),
+      darkTheme: buildSosTheme(),
 
       // Idiomas (Esto lo dejamos igual)
       locale: _locale,

@@ -68,6 +68,14 @@ flutter:
   assets:
     - assets/sounds/
     - assets/images/
+    - assets/fonts/SosMono-OFL.txt
+  # JetBrains Mono (OFL 1.1), a subset of Latin, digits and signs at weight 750,
+  # for the figures that are read aloud: coordinates, countdowns, ±m, battery.
+  fonts:
+    - family: SosMono
+      fonts:
+        - asset: assets/fonts/SosMono.ttf
+          weight: 700
 
 flutter_launcher_icons:
   android: "launcher_icon"
