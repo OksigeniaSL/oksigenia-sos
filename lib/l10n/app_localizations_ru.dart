@@ -478,6 +478,30 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sentCall112 => 'Позвонить 112';
 
   @override
+  String get welcomeDialogTitle => 'Предупредить контакт';
+
+  @override
+  String welcomeDialogBody(String number) {
+    return 'Отправить на $number SMS с объяснением, что придёт при тревоге и что делать?';
+  }
+
+  @override
+  String get welcomeSend => 'Отправить';
+
+  @override
+  String get welcomeLater => 'Не сейчас';
+
+  @override
+  String get welcomeSent => 'Сообщение отправлено';
+
+  @override
+  String get welcomeFailed => 'Не удалось отправить сообщение';
+
+  @override
+  String get smsWelcome =>
+      'Oksigenia SOS: вы добавлены как экстренный контакт. Если я упаду и не буду двигаться или нажму SOS, придёт SMS, начинающееся с SOS OKSIGENIA, с моей позицией. Тогда позвоните мне; если не отвечу, звоните в экстренные службы и назовите координаты. Отвечать не нужно.';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

@@ -1264,6 +1264,17 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         log: (m) => _logSmsDiag("UI $m"));
   }
 
+  /// The SMS that tells a new contact what they will get and what to do
+  /// (step 4). Only when the person confirms it after adding the number.
+  Future<bool> sendWelcomeSms(String number) async {
+    final t = await _l10nNow();
+    try {
+      return await _sendSmsChunked(normalizePhoneE164(number), t.smsWelcome);
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<bool> _sendSmsChunked(String to, String message,
           {bool overLimit = false}) async =>
       sosSmsDelivered(await _sendSmsOutcomeUi(to, message, overLimit: overLimit));

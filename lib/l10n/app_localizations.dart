@@ -944,6 +944,48 @@ abstract class AppLocalizations {
   /// **'Call 112'**
   String get sentCall112;
 
+  /// No description provided for @welcomeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell your contact'**
+  String get welcomeDialogTitle;
+
+  /// No description provided for @welcomeDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {number} an SMS explaining what they\'ll get if an alarm goes off, and what to do?'**
+  String welcomeDialogBody(String number);
+
+  /// No description provided for @welcomeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get welcomeSend;
+
+  /// No description provided for @welcomeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get welcomeLater;
+
+  /// No description provided for @welcomeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent'**
+  String get welcomeSent;
+
+  /// No description provided for @welcomeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The message could not be sent'**
+  String get welcomeFailed;
+
+  /// No description provided for @smsWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Oksigenia SOS: I\'ve added you as my emergency contact. If I fall and don\'t move, or press SOS, you\'ll get an SMS starting with SOS OKSIGENIA with my position. Then call me; if I don\'t answer, call emergency services and give the coordinates. No need to reply.'**
+  String get smsWelcome;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

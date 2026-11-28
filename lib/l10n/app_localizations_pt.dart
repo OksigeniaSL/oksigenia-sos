@@ -473,6 +473,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sentCall112 => 'Ligar para o 112';
 
   @override
+  String get welcomeDialogTitle => 'Avisar seu contato';
+
+  @override
+  String welcomeDialogBody(String number) {
+    return 'Mandar para $number um SMS que explica o que vai receber se um alarme disparar e o que fazer?';
+  }
+
+  @override
+  String get welcomeSend => 'Enviar';
+
+  @override
+  String get welcomeLater => 'Agora não';
+
+  @override
+  String get welcomeSent => 'Aviso enviado';
+
+  @override
+  String get welcomeFailed => 'Não foi possível enviar o aviso';
+
+  @override
+  String get smsWelcome =>
+      'Oksigenia SOS: coloquei você como contato de emergência. Se eu cair e não me mexer, ou apertar SOS, você vai receber um SMS que começa com SOS OKSIGENIA com a minha posição. Então me liga; se eu não atender, liga para a emergência e passa as coordenadas. Não precisa responder.';
+
+  @override
   String get aboutVersion => 'Versão';
 
   @override

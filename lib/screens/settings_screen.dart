@@ -240,12 +240,34 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         _contacts.add(phone);
         _phoneController.clear();
       });
-      PreferencesService().addContact(phone);
+      await PreferencesService().addContact(phone);
+      if (mounted) await _offerWelcomeSms(phone, l10n);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text("⚠️ Contacto duplicado / Duplicate"))
       );
     }
+  }
+
+  // Step 4: a new contact can be told what they will get if an alarm goes off
+  // and what to do. An SMS, so only if the person says yes.
+  Future<void> _offerWelcomeSms(String phone, AppLocalizations l10n) async {
+    final bool? send = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.welcomeDialogTitle),
+        content: Text(l10n.welcomeDialogBody(phone)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.welcomeLater)),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.welcomeSend)),
+        ],
+      ),
+    );
+    if (send != true || !mounted) return;
+    final bool ok = await Provider.of<SOSLogic>(context, listen: false).sendWelcomeSms(phone);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ok ? l10n.welcomeSent : l10n.welcomeFailed)));
   }
 
   void _removeContact(String phone) {

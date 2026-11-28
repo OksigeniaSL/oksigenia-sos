@@ -479,6 +479,30 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sentCall112 => '112 bellen';
 
   @override
+  String get welcomeDialogTitle => 'Je contact inlichten';
+
+  @override
+  String welcomeDialogBody(String number) {
+    return '$number een sms sturen die uitlegt wat er binnenkomt als er een alarm afgaat, en wat te doen?';
+  }
+
+  @override
+  String get welcomeSend => 'Versturen';
+
+  @override
+  String get welcomeLater => 'Niet nu';
+
+  @override
+  String get welcomeSent => 'Bericht verstuurd';
+
+  @override
+  String get welcomeFailed => 'Het bericht kon niet worden verstuurd';
+
+  @override
+  String get smsWelcome =>
+      'Oksigenia SOS: ik heb je als noodcontact ingesteld. Als ik val en niet beweeg, of op SOS druk, krijg je een sms die begint met SOS OKSIGENIA, met mijn positie. Bel me dan; als ik niet opneem, bel de hulpdiensten en geef de coördinaten. Je hoeft niet te antwoorden.';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

@@ -477,6 +477,30 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sentCall112 => 'Zadzwoń pod 112';
 
   @override
+  String get welcomeDialogTitle => 'Powiadom swój kontakt';
+
+  @override
+  String welcomeDialogBody(String number) {
+    return 'Wysłać do $number SMS z wyjaśnieniem, co dostanie, gdy włączy się alarm, i co robić?';
+  }
+
+  @override
+  String get welcomeSend => 'Wyślij';
+
+  @override
+  String get welcomeLater => 'Nie teraz';
+
+  @override
+  String get welcomeSent => 'Wysłano wiadomość';
+
+  @override
+  String get welcomeFailed => 'Nie udało się wysłać wiadomości';
+
+  @override
+  String get smsWelcome =>
+      'Oksigenia SOS: dodano Cię jako kontakt alarmowy. Jeśli upadnę i się nie ruszam albo nacisnę SOS, dostaniesz SMS zaczynający się od SOS OKSIGENIA z moją pozycją. Wtedy zadzwoń; jeśli nie odbiorę, dzwoń na numer alarmowy i podaj współrzędne. Nie musisz odpowiadać.';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override
