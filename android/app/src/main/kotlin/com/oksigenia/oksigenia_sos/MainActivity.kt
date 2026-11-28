@@ -8,7 +8,9 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
+import java.io.File
 import androidx.annotation.NonNull
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -92,6 +94,37 @@ class MainActivity: FlutterActivity() {
                     val granted = checkSelfPermission(android.Manifest.permission.SEND_SMS) ==
                         android.content.pm.PackageManager.PERMISSION_GRANTED
                     result.success(granted)
+                }
+                // "Share log": sentinel.log (and the rotated sentinel.log.1) to
+                // whatever app the person picks. The lines are already scrubbed
+                // when written (numbers masked, positions to 3 decimals). false:
+                // there is no log yet.
+                "shareLog" -> {
+                    val dir = getExternalFilesDir(null) ?: filesDir
+                    val files = listOf(File(dir, "sentinel.log.1"), File(dir, "sentinel.log"))
+                        .filter { it.isFile && it.length() > 0 }
+                    if (files.isEmpty()) {
+                        result.success(false)
+                    } else {
+                        try {
+                            val uris = ArrayList(files.map {
+                                FileProvider.getUriForFile(this, "$packageName.logs", it)
+                            })
+                            val send = if (uris.size == 1) {
+                                Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+                            } else {
+                                Intent(Intent.ACTION_SEND_MULTIPLE)
+                                    .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                            }
+                            send.type = "text/plain"
+                            send.putExtra(Intent.EXTRA_SUBJECT, "Oksigenia SOS · sentinel.log")
+                            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            startActivity(Intent.createChooser(send, call.argument<String>("title")))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("SHARE_FAILED", e.message, null)
+                        }
+                    }
                 }
                 else -> result.notImplemented()
             }

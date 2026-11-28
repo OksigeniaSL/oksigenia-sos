@@ -304,6 +304,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aboutTitle => 'Sobre';
 
   @override
+  String get menuShareLog => 'Compartilhar registro';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Para relatar um problema. Números ocultos e posições arredondadas para cerca de 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Ainda não há registro.';
+
+  @override
   String get aboutVersion => 'Versão';
 
   @override

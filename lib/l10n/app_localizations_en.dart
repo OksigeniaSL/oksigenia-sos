@@ -308,6 +308,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutTitle => 'About';
 
   @override
+  String get menuShareLog => 'Share log';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'To report a problem. Phone numbers hidden, positions rounded to about 100 m.';
+
+  @override
+  String get shareLogEmpty => 'There is no log yet.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

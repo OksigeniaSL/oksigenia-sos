@@ -304,6 +304,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutTitle => 'Über';
 
   @override
+  String get menuShareLog => 'Protokoll teilen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Um einen Fehler zu melden. Telefonnummern verborgen, Positionen auf etwa 100 m gerundet.';
+
+  @override
+  String get shareLogEmpty => 'Noch kein Protokoll vorhanden.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

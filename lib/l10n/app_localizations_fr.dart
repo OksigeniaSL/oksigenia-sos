@@ -306,6 +306,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aboutTitle => 'À propos';
 
   @override
+  String get menuShareLog => 'Partager le journal';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Pour signaler un problème. Numéros masqués, positions arrondies à environ 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Il n\'y a pas encore de journal.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

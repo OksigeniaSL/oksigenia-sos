@@ -674,6 +674,24 @@ abstract class AppLocalizations {
   /// **'About'**
   String get aboutTitle;
 
+  /// No description provided for @menuShareLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Share log'**
+  String get menuShareLog;
+
+  /// No description provided for @menuShareLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To report a problem. Phone numbers hidden, positions rounded to about 100 m.'**
+  String get menuShareLogSubtitle;
+
+  /// No description provided for @shareLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no log yet.'**
+  String get shareLogEmpty;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

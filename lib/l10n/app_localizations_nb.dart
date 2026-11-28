@@ -308,6 +308,16 @@ class AppLocalizationsNb extends AppLocalizations {
   String get aboutTitle => 'Om';
 
   @override
+  String get menuShareLog => 'Del loggen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'For å melde en feil. Telefonnumre skjult, posisjoner avrundet til omtrent 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Det finnes ingen logg ennå.';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override

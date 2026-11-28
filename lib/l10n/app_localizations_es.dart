@@ -309,6 +309,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get aboutTitle => 'Acerca de';
 
   @override
+  String get menuShareLog => 'Compartir registro';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Para avisar de un fallo. Sin números de teléfono y con la posición redondeada a unos 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Todavía no hay registro.';
+
+  @override
   String get aboutVersion => 'Versión';
 
   @override

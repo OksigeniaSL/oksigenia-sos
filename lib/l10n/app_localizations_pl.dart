@@ -307,6 +307,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get aboutTitle => 'O aplikacji';
 
   @override
+  String get menuShareLog => 'Udostępnij dziennik';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Aby zgłosić błąd. Numery telefonów ukryte, pozycje zaokrąglone do około 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Nie ma jeszcze dziennika.';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override

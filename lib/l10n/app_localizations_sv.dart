@@ -309,6 +309,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aboutTitle => 'Om';
 
   @override
+  String get menuShareLog => 'Dela loggen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'För att rapportera ett fel. Telefonnummer dolda, positioner avrundade till cirka 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Det finns ingen logg än.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

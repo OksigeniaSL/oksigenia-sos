@@ -313,6 +313,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aboutTitle => 'Informazioni';
 
   @override
+  String get menuShareLog => 'Condividi il registro';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Per segnalare un problema. Numeri nascosti, posizioni arrotondate a circa 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Non c\'è ancora un registro.';
+
+  @override
   String get aboutVersion => 'Versione';
 
   @override

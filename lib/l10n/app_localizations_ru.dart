@@ -309,6 +309,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get aboutTitle => 'О приложении';
 
   @override
+  String get menuShareLog => 'Поделиться журналом';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Чтобы сообщить об ошибке. Номера телефонов скрыты, координаты округлены примерно до 100 м.';
+
+  @override
+  String get shareLogEmpty => 'Журнала пока нет.';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

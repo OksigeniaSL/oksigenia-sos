@@ -310,6 +310,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aboutTitle => 'Over';
 
   @override
+  String get menuShareLog => 'Logboek delen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Om een probleem te melden. Telefoonnummers verborgen, posities afgerond op ongeveer 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Er is nog geen logboek.';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

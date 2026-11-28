@@ -129,6 +129,17 @@
             android:exported="false" />
             <meta-data android:name="flutterEmbedding" android:value="2" />
 
+        <!-- "Share log": sentinel.log to the app the person picks. No permission. -->
+        <provider
+            android:name=".LogFileProvider"
+            android:authorities="${applicationId}.logs"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/log_paths" />
+        </provider>
+
         <receiver
             android:name=".widgets.StatusWidget"
             android:exported="true"
