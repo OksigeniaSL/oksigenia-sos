@@ -306,6 +306,17 @@ void onStart(ServiceInstance service) async {
   // no pedir un fix en frío con 5s de margen justo cuando sale el SOS.
   StreamSubscription<Position>? _warmGpsSub;
   Position? _warmPos;
+  // Breadcrumb (decision 5, 28-11-2026): a position every ~2 min while something
+  // is armed, so the SOS has a recent one even when the fall happens where there
+  // is no sky. The UI no longer runs a GPS in the background; this replaces it
+  // for a fraction of the cost. Only after the phone moved (a still phone is
+  // where its last crumb says), and backing off up to 10 min while no fix comes
+  // (indoors), so the GPS is not kept on for nothing.
+  Position? _crumbPos;
+  DateTime _lastCrumbTry = DateTime.fromMillisecondsSinceEpoch(0);
+  int _crumbWaitSeconds = 120;
+  bool _crumbBusy = false;
+  bool _movedSinceCrumb = true;
   // A3: throttle del sondeo GPS del beacon + guard de tick concurrente.
   DateTime _beaconLastProbe = DateTime.fromMillisecondsSinceEpoch(0);
   bool _beaconTickBusy = false;
@@ -845,6 +856,27 @@ void onStart(ServiceInstance service) async {
     _warmGpsSub = null;
   }
 
+  Future<void> _maybeTakeCrumb() async {
+    if (_crumbBusy || !_movedSinceCrumb || _warmGpsSub != null) return;
+    final DateTime now = DateTime.now();
+    if (now.difference(_lastCrumbTry).inSeconds < _crumbWaitSeconds) return;
+    _crumbBusy = true;
+    _lastCrumbTry = now;
+    // Movement during this fix counts for the next one.
+    _movedSinceCrumb = false;
+    try {
+      _crumbPos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 30)));
+      _crumbWaitSeconds = 120;
+    } catch (_) {
+      _movedSinceCrumb = true;
+      _crumbWaitSeconds = (_crumbWaitSeconds * 2).clamp(120, 600);
+    } finally {
+      _crumbBusy = false;
+    }
+  }
+
   // The SOS text with the best position available now. Shared by the first
   // send and by every retry, so a retry carries a fresh fix, not the old one.
   Future<(String, Position?)> _composeSosBody() async {
@@ -879,7 +911,15 @@ void onStart(ServiceInstance service) async {
               locationSettings: const LocationSettings(
                   accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)));
         } catch (_) {
-          sosPos = await Geolocator.getLastKnownPosition();
+          Position? last;
+          try { last = await Geolocator.getLastKnownPosition(); } catch (_) {}
+          // The breadcrumb is ours and GPS-grade: it wins unless the system
+          // holds a newer position. Either way the SMS says how old it is.
+          final Position? crumb = _crumbPos;
+          sosPos = (crumb != null &&
+                  (last == null || crumb.timestamp.isAfter(last.timestamp)))
+              ? crumb
+              : last;
           posIsStale = sosPos != null;
         }
       }
@@ -1978,15 +2018,18 @@ void onStart(ServiceInstance service) async {
         }
       }
 
-      if (_isMonitoringInactivity) {
-        double delta = (instantG - _lastG).abs();
-        if (delta > 0.15 || instantG > 1.15 || instantG < 0.85) {
-          _lastMovementTime = DateTime.now(); // always update, even while paused
-          if (!isPaused && DateTime.now().difference(_lastAlarmReschedule).inSeconds > backstopRescheduleSeconds) {
-            _scheduleInactivityAlarmClock();
-          }
+      // Movement, as the inactivity monitor has always measured it. It also
+      // tells the breadcrumb that the phone may be somewhere new.
+      final bool moved =
+          (instantG - _lastG).abs() > 0.15 || instantG > 1.15 || instantG < 0.85;
+      _lastG = instantG;
+      if (moved) _movedSinceCrumb = true;
+
+      if (_isMonitoringInactivity && moved) {
+        _lastMovementTime = DateTime.now(); // always update, even while paused
+        if (!isPaused && DateTime.now().difference(_lastAlarmReschedule).inSeconds > backstopRescheduleSeconds) {
+          _scheduleInactivityAlarmClock();
         }
-        _lastG = instantG;
       }
     }, onError: (err) {
       _logSentinel("SYLVIA SENSOR: ❌ stream USER error: $err");
@@ -2069,6 +2112,12 @@ void onStart(ServiceInstance service) async {
       if (_pausedUntil.isAfter(DateTime.now())) {
         _updatePausedNotification();
         return;
+      }
+
+      // Breadcrumb position (decision 5). Not awaited: a fix can take up to
+      // 30 s and this tick must keep its 5 s rhythm.
+      if ((_isMonitoringImpact || _isMonitoringInactivity) && !_isAlarmActive) {
+        _maybeTakeCrumb();
       }
 
       // Live Tracking watchdog: fire when AlarmClock-scheduled time is reached
@@ -2498,6 +2547,15 @@ void onStart(ServiceInstance service) async {
 
     service.on('sendLiveCheckin').listen((event) async {
       await _sendLiveTrackingSMS(isCheckin: true);
+    });
+
+    // The UI stops its own accelerometer while it is not on screen, so its
+    // inactivity counter knows nothing of that time. When it comes back it
+    // asks here; Sylvia's clock is the one that decides the alarm anyway.
+    service.on('getInactivityState').listen((event) {
+      service.invoke('inactivityState', {
+        'elapsedSeconds': DateTime.now().difference(_lastMovementTime).inSeconds,
+      });
     });
 
     service.on('updateNotification').listen((event) async {

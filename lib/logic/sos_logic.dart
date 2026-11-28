@@ -85,6 +85,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   int _batteryLevel = 0;
   double _gpsAccuracy = 0.0;
   Timer? _healthCheckTimer;
+  DateTime _lastBackgroundHealth = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _lastServiceRevive = DateTime.fromMillisecondsSinceEpoch(0);
 
   // init() se llama en main(), en cada initState de HomeScreen y en cada
@@ -308,6 +309,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
     }));
 
+    // Sylvia's answer to getInactivityState (sent when the app comes back to
+    // the screen): the counter resumes from Sylvia's clock, which kept going
+    // while this one was stopped.
+    _serviceSubscriptions.add(service.on("inactivityState").listen((event) {
+      final dynamic elapsed = event?['elapsedSeconds'];
+      if (elapsed is! int || !_isInactivityMonitorActive || isMonitoringPaused) return;
+      _lastMovementTime = DateTime.now().subtract(Duration(seconds: elapsed));
+      notifyListeners();
+    }));
+
     _serviceSubscriptions.add(service.on("onLiveTrackingSent").listen((_) async {
       if (_isLiveTrackingActive) {
         _liveTrackingNextSend = DateTime.now().add(Duration(minutes: _liveTrackingIntervalMinutes));
@@ -370,13 +381,22 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _checkHealth() async {
+    // Off screen nobody sees the icons: once every 30 s is enough for what
+    // still matters there (the dying-gasp SMS and reviving a dead service).
+    if (!_appResumed) {
+      final DateTime now = DateTime.now();
+      if (now.difference(_lastBackgroundHealth).inSeconds < 30) return;
+      _lastBackgroundHealth = now;
+    }
     try {
       _batteryLevel = await _battery.batteryLevel;
       _smsPermissionOk = await Permission.sms.isGranted;
       _notificationPermissionOk = await Permission.notification.isGranted;
 
-      if (_isWarmingUp) {
-        _sensorsPermissionOk = true;
+      if (_isWarmingUp || !_appResumed) {
+        // Warming up, or off screen with the accelerometer stopped on purpose:
+        // a silent sensor here says nothing. Kept as it was.
+        if (_isWarmingUp) _sensorsPermissionOk = true;
       } else {
         bool permActivity = await Permission.activityRecognition.isGranted;
         if (!permActivity) {
@@ -497,18 +517,30 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appResumed = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.resumed) {
+      _startGForceMonitoring();
       if (_status == SOSStatus.preAlert || _status == SOSStatus.sent) return;
-      
-      _startGForceMonitoring(); 
-      _checkHealth();
-      if (_status == SOSStatus.ready) _startPassiveGPS();
-      _syncConfigWithService();
-      
-    } else if (state == AppLifecycleState.paused) {
-      if (!_isInactivityMonitorActive && !_isFallDetectionActive) {
-         _accelerometerSubscription?.cancel();
+
+      // Off screen this clock did not run; Sylvia's did. Count from now until
+      // Sylvia answers getInactivityState, so a stale mark from before the
+      // pause cannot fire an inactivity alarm from here in the meantime.
+      _lastMovementTime = DateTime.now();
+      if (_isInactivityMonitorActive) {
+        try { FlutterBackgroundService().invoke('getInactivityState'); } catch (_) {}
       }
-    } 
+      _checkHealth();
+      if (_status == SOSStatus.ready || _status == SOSStatus.locationFixed) _startPassiveGPS();
+      _syncConfigWithService();
+
+    } else if (state == AppLifecycleState.paused) {
+      // Off screen, this accelerometer and this GPS only fed the gauge, the
+      // accuracy icon and a second inactivity clock. Sylvia has its own
+      // sensors, its own clock and its own positions (decision 5, 28-11-2026):
+      // keeping these alive cost about a fifth of a core and the GPS chip.
+      _accelerometerSubscription?.cancel();
+      _accelerometerSubscription = null;
+      _gpsSubscription?.cancel();
+      _gpsSubscription = null;
+    }
   }
 
   Future<void> _loadSettings() async {
@@ -772,8 +804,15 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     _syncConfigWithService();
   }
 
+  // On screen only: the accuracy icon is all it feeds. Sylvia keeps its own
+  // positions for the SOS. Every caller may run off screen (an alarm ended from
+  // the notification, a profile change), so the check is here, also after the
+  // await, in case the app went to the background in between.
   void _startPassiveGPS() async {
+    if (!_appResumed) return;
     await _gpsSubscription?.cancel();
+    _gpsSubscription = null;
+    if (!_appResumed) return;
     final cfg = activityProfileConfigs[PreferencesService().getActivityProfile()]!;
     final LocationSettings locationSettings = AndroidSettings(
         accuracy: LocationAccuracy.high,
@@ -797,8 +836,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // Repaint request for the G gauge: at most 10 a second, none in the
-  // background. The stream itself and the inactivity clock it feeds keep
-  // running as before; every state change still notifies on its own.
+  // background (the stream itself stops there too); every state change still
+  // notifies on its own.
   void _notifyGauge() {
     if (!_appResumed) return;
     final DateTime now = DateTime.now();
@@ -809,6 +848,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   void _startGForceMonitoring() {
     _accelerometerSubscription?.cancel();
+    _accelerometerSubscription = null;
+    // On screen only, like the GPS above: resuming starts it again.
+    if (!_appResumed) return;
     _isWarmingUp = true;
     _visualGForce = 1.0;
     final DateTime streamStart = DateTime.now();
@@ -1015,6 +1057,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
            timer.cancel();
            return;
         }
+        // Off screen its accelerometer is stopped, so this clock knows nothing:
+        // Sylvia's clock decides, and this one resumes from it on return.
+        if (!_appResumed) return;
         if (isMonitoringPaused) return;
         // A pause that just ended counts as movement, as in Sylvia. Without it
         // this clock, frozen during the pause, could fire a false inactivity
