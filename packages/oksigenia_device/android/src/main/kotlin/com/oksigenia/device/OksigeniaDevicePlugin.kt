@@ -1,8 +1,10 @@
 package com.oksigenia.device
 
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
@@ -23,6 +25,11 @@ import io.flutter.plugin.common.MethodChannel
  *   change the Do Not Disturb the person set (the most restrictive wins).
  * - torch: the flash LED, which Do Not Disturb does not block. No permission.
  * - openDndSettings / openDndAccessSettings: the system screens.
+ * - keepAlive: the brand, and whether Android may pause the app when it is not
+ *   used (Android 11+: it then takes away the permissions and stops alarms).
+ * - openUnusedAppSettings / openBrandBatterySettings: the screens that keep it
+ *   alive, the brand's own when it has one (26-11 study, B4-6), else the app's
+ *   details. No permission.
  */
 class OksigeniaDevicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
@@ -112,12 +119,58 @@ class OksigeniaDevicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "openDndSettings" -> result.success(open(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS) ||
                 open(Settings.ACTION_SOUND_SETTINGS))
             "openDndAccessSettings" -> result.success(open(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            "keepAlive" -> {
+                // Exempt from "pause app activity if unused" (hibernation and
+                // the auto-revoke of permissions). Before Android 11 there is none.
+                val exempt = if (Build.VERSION.SDK_INT >= 30) {
+                    try { @Suppress("DEPRECATION") context.packageManager.isAutoRevokeWhitelisted }
+                    catch (_: Exception) { true }
+                } else true
+                result.success(mapOf(
+                    "manufacturer" to Build.MANUFACTURER.lowercase(),
+                    "unusedExempt" to exempt,
+                    "sdk" to Build.VERSION.SDK_INT,
+                ))
+            }
+            "openUnusedAppSettings" -> {
+                val pkg = Uri.parse("package:" + context.packageName)
+                result.success(
+                    (Build.VERSION.SDK_INT >= 30 &&
+                        open(Intent(Intent.ACTION_AUTO_REVOKE_PERMISSIONS, pkg))) ||
+                        open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)))
+            }
+            "openBrandBatterySettings" -> {
+                val m = Build.MANUFACTURER.lowercase()
+                val candidates = mutableListOf<Intent>()
+                when {
+                    m.contains("samsung") -> candidates += Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
+                        .setPackage("com.samsung.android.lool").putExtra("activity_type", 2)
+                    m.contains("xiaomi") || m.contains("redmi") || m.contains("poco") -> candidates += component(
+                        "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+                    m.contains("huawei") || m.contains("honor") -> candidates += component(
+                        "com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")
+                    m.contains("oppo") || m.contains("realme") || m.contains("oneplus") -> {
+                        candidates += component("com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity")
+                        candidates += component("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity")
+                    }
+                }
+                // Everywhere else, and as the fallback: the app's own page,
+                // where Battery › Unrestricted is.
+                candidates += Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + context.packageName))
+                result.success(candidates.any { open(it) })
+            }
             else -> result.notImplemented()
         }
     }
 
-    private fun open(action: String): Boolean = try {
-        context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    private fun open(action: String): Boolean = open(Intent(action))
+
+    private fun open(intent: Intent): Boolean = try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         true
     } catch (_: Exception) { false }
+
+    private fun component(pkg: String, cls: String): Intent =
+        Intent().setComponent(ComponentName(pkg, cls))
 }

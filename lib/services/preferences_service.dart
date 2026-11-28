@@ -194,6 +194,10 @@ class PreferencesService {
     return _prefs?.getBool(_keyInactivityMonitor) ?? false;
   }
 
+  // The last SMS before the battery dies went out in this discharge (Sylvia
+  // writes it; it clears when the battery is back over 20 %).
+  static const String keyDyingGaspSent = 'dying_gasp_sent';
+
   // Record mode (lib/detector/shadow_recorder.dart): Sylvia reads it on every
   // setMonitoring and at start. Off unless the person turns it on.
   static const String keyShadowMode = 'shadow_mode_enabled';

@@ -42,6 +42,30 @@ class DndState {
       );
 }
 
+/// What keeps the app alive on this phone.
+class KeepAliveState {
+  /// Build.MANUFACTURER, lower case ("samsung", "xiaomi", "google"…).
+  final String manufacturer;
+
+  /// Exempt from "pause app activity if unused" (Android 11+; always true
+  /// before).
+  final bool unusedExempt;
+
+  const KeepAliveState({required this.manufacturer, required this.unusedExempt});
+
+  /// The family whose own battery screens and advice apply.
+  KeepAliveBrand get brand {
+    final m = manufacturer;
+    if (m.contains('samsung')) return KeepAliveBrand.samsung;
+    if (m.contains('xiaomi') || m.contains('redmi') || m.contains('poco')) return KeepAliveBrand.xiaomi;
+    if (m.contains('huawei') || m.contains('honor')) return KeepAliveBrand.huawei;
+    if (m.contains('oppo') || m.contains('realme') || m.contains('oneplus')) return KeepAliveBrand.oppo;
+    return KeepAliveBrand.other;
+  }
+}
+
+enum KeepAliveBrand { samsung, xiaomi, huawei, oppo, other }
+
 class OksigeniaDevice {
   static const MethodChannel _channel = MethodChannel('oksigenia_device');
 
@@ -76,6 +100,37 @@ class OksigeniaDevice {
   static Future<bool> torch(bool on) async {
     try {
       return await _channel.invokeMethod<bool>('torch', {'on': on}) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<KeepAliveState?> keepAlive() async {
+    try {
+      final m = await _channel.invokeMapMethod<Object?, Object?>('keepAlive');
+      if (m == null) return null;
+      return KeepAliveState(
+        manufacturer: (m['manufacturer'] as String?) ?? '',
+        unusedExempt: (m['unusedExempt'] as bool?) ?? true,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// The app's "pause app activity if unused" switch (or its details page).
+  static Future<bool> openUnusedAppSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openUnusedAppSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The brand's own screen that keeps apps alive, else the app's details.
+  static Future<bool> openBrandBatterySettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openBrandBatterySettings') ?? false;
     } catch (_) {
       return false;
     }

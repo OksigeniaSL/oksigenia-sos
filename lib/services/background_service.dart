@@ -519,9 +519,12 @@ void onStart(ServiceInstance service) async {
         limitSeconds: _inactivityLimitSeconds,
         now: DateTime.now());
     // It shows when Sylvia is not there to raise the alarm, so it must not
-    // promise a countdown ("hold to cancel"): it asks, and a tap opens the app.
-    final String title = "🚨 ${_texts['alertInactivityDetected'] ?? 'INACTIVITY DETECTED!'}";
-    final String body = _texts['alertInactivityBody'] ?? 'No movement detected. Are you okay?';
+    // promise a countdown ("hold to cancel"), and it must not claim there was
+    // no movement either: nobody was watching (decision 6, 28-11-2026). It
+    // says what is true and a tap opens the app; the restarted Sylvia then
+    // watches 45 s before any alarm (lastMovementAfterMissedBackstop).
+    final String title = "⚠️ ${_texts['backstopTitle'] ?? 'Oksigenia SOS stopped watching'}";
+    final String body = _texts['backstopBody'] ?? 'Android closed the app. Open it to be protected again.';
     return backstopOp(() async {
       final prefs = await SharedPreferences.getInstance();
       try {
@@ -672,6 +675,76 @@ void onStart(ServiceInstance service) async {
       : (_texts['sentPartialTitle'] ?? 'Alert sent to {sent} of {total} contacts')
           .replaceAll('{sent}', '$reached')
           .replaceAll('{total}', '$total');
+
+  // The last SMS before the battery dies: Sylvia's own, so it leaves also
+  // with the app closed (before, only the UI sent it, and only while alive).
+  // Once per discharge: the mark clears when the battery is back over 20 %.
+  // Not while charging. Checked once a minute from the 5 s checker. At 8 %, not
+  // 5: in the cold the last few percent go in minutes (26-11 study, B4-8).
+  DateTime lastBatteryCheck = DateTime.fromMillisecondsSinceEpoch(0);
+  bool dyingGaspBusy = false;
+
+  Future<void> maybeDyingGasp() async {
+    if (dyingGaspBusy) return;
+    final DateTime now = DateTime.now();
+    if (now.difference(lastBatteryCheck).inSeconds < 60) return;
+    lastBatteryCheck = now;
+    dyingGaspBusy = true;
+    try {
+      final int level = await _battery.batteryLevel;
+      final prefs = await SharedPreferences.getInstance();
+      final bool sentAlready = prefs.getBool(PreferencesService.keyDyingGaspSent) ?? false;
+      if (level > 20) {
+        if (sentAlready) await prefs.setBool(PreferencesService.keyDyingGaspSent, false);
+        return;
+      }
+      if (level > 8 || sentAlready) return;
+      final BatteryState state = await _battery.batteryState;
+      if (state == BatteryState.charging || state == BatteryState.full) return;
+
+      await prefs.reload();
+      final List<String> recipients = prefs.getStringList(PreferencesService.keyContacts) ?? [];
+      if (recipients.isEmpty) return;
+      _logSentinel("SYLVIA BATTERY: 🪫 $level% → last SMS before the battery dies");
+
+      String msg = _texts['smsDyingGasp'] ?? 'BATT <5%. Bye. Loc:';
+      if (msg.isEmpty) msg = 'BATT <5%. Bye. Loc:';
+      Position? pos;
+      try {
+        pos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 10)));
+      } catch (_) {
+        Position? last;
+        try { last = await Geolocator.getLastKnownPosition(); } catch (_) {}
+        final Position? crumb = _crumbPos;
+        pos = (crumb != null && (last == null || crumb.timestamp.isAfter(last.timestamp)))
+            ? crumb
+            : last;
+      }
+      // Without any fix this used to send links to 0,0 (Gulf of Guinea).
+      if (pos != null) {
+        final int fixAgeSec = DateTime.now().difference(pos.timestamp).inSeconds;
+        msg += "\n${geoLinks(pos.latitude, pos.longitude)}";
+        if (fixAgeSec > 90) msg += "\n${(fixAgeSec / 60).round()}min";
+      } else {
+        msg += "\n(No Loc)";
+      }
+
+      int sent = 0;
+      for (final String number in recipients) {
+        if (await _sendSmsTracked(normalizePhoneE164(number), msg)) sent++;
+      }
+      _logSentinel("SYLVIA BATTERY: last SMS sent to $sent of ${recipients.length}");
+      // Only marked after a real send: without coverage it tries again next
+      // minute, while there is battery left.
+      if (sent > 0) await prefs.setBool(PreferencesService.keyDyingGaspSent, true);
+    } catch (e) {
+      _logSentinel("SYLVIA BATTERY: last SMS failed: $e");
+    } finally {
+      dyingGaspBusy = false;
+    }
+  }
 
   Future<void> _sendLiveTrackingSMS({bool isCheckin = false}) async {
     if (_recipients.isEmpty) {
@@ -1989,6 +2062,11 @@ void onStart(ServiceInstance service) async {
           _startSensorListener();
         }
       }
+
+      // The last SMS before the battery dies. Sylvia only runs while something
+      // is armed (monitoring, live tracking, the beacon, a retry), and all of
+      // them count; also during a pause, which is why it goes before it.
+      maybeDyingGasp();
 
       // M4: barrido de inactividad. Si no queda NADA activo (p. ej. la UI apagó
       // el beacon o el live-tracking en otro isolate, o terminó su ventana),

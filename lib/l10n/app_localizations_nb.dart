@@ -346,6 +346,58 @@ class AppLocalizationsNb extends AppLocalizations {
       'På denne Android-versjonen kan appen gå forbi «Ikke forstyrr» mens alarmen lyder, hvis du gir den tilgang til «Ikke forstyrr».';
 
   @override
+  String get backstopTitle => 'Oksigenia SOS har sluttet å passe på';
+
+  @override
+  String get backstopBody =>
+      'Android lukket appen. Åpne den for å være beskyttet igjen.';
+
+  @override
+  String get keepAliveTitle => 'Hindre Android i å lukke den';
+
+  @override
+  String get keepAliveIntro =>
+      'Noen telefoner lukker apper i bakgrunnen selv med ubegrenset batteri, og beskyttelsen stopper uten varsel.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Innstillinger › Batteri › Grenser for bakgrunnsbruk › «Apper som aldri settes i hvilemodus», og legg til Oksigenia SOS. I appens batteri: «Ubegrenset».';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi og POCO: slå på «Autostart», sett appens batterisparing til «Ingen begrensninger» og lås den med hengelåsen i Nylige.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei og Honor: under «Appstart», administrer den manuelt med de tre bryterne på, og lås den med hengelåsen i Nylige.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme og OnePlus: tillat autostart og bakgrunnsaktivitet, og ikke optimaliser batteriet. Sjekk etter hver oppdatering.';
+
+  @override
+  String get keepAliveOther =>
+      'I appens batteri: «Ubegrenset». Hvis du bruker ekstrem batterisparing, legg den til blant de viktige appene.';
+
+  @override
+  String get keepAliveOpenSettings => 'Åpne innstillingene';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android kan sette den på pause og fjerne tillatelsene hvis du ikke åpner den på flere måneder.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android setter den ikke på pause selv om du ikke åpner den.';
+
+  @override
+  String get keepAliveUnusedFix => 'Hindre det';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android kan sette Oksigenia på pause hvis du ikke åpner den på flere måneder. Trykk for å hindre det.';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override

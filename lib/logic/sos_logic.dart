@@ -47,8 +47,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   final Telephony _telephony = Telephony.instance;
 
   bool _isFallDetectionActive = false;
-  bool _isDyingGaspSent = false;
-  DateTime _lastDyingGaspAttempt = DateTime.fromMillisecondsSinceEpoch(0);
   bool _isInactivityMonitorActive = false;
   DateTime? _pausedUntil;
   int _pauseFrozenElapsed = 0;
@@ -135,6 +133,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   bool _dndAccessHelps = false;
   bool get dndAccessHelps => _dndAccessHelps;
   Future<void> openDndSettings() => OksigeniaDevice.openDndSettings();
+
+  // What keeps the app alive on this phone (26-11 study, B4-6): the brand for
+  // its own advice and screen, and whether Android may pause the app after
+  // months without opening it (hibernation takes the permissions away).
+  bool _unusedExempt = true;
+  bool get unusedExempt => _unusedExempt;
+  KeepAliveBrand _brand = KeepAliveBrand.other;
+  KeepAliveBrand get brand => _brand;
+  Future<void> openUnusedAppSettings() => OksigeniaDevice.openUnusedAppSettings();
+  Future<void> openBrandBatterySettings() => OksigeniaDevice.openBrandBatterySettings();
   Future<void> openDndAccessSettings() => OksigeniaDevice.openDndAccessSettings();
   bool get batteryOptimizationOk => _batteryOptimizationOk;
   bool get fullScreenIntentOk => _fullScreenIntentOk;
@@ -209,6 +217,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'alertFallDetected': l10n.alertFallDetected,
         'alertInactivityDetected': l10n.alertInactivityDetected,
         'alertInactivityBody': l10n.alertInactivityBody,
+        'backstopTitle': l10n.backstopTitle,
+        'backstopBody': l10n.backstopBody,
         'holdToCancel': l10n.holdToCancel,
         'alertSendingIn': l10n.alertSendingIn,
         'statusSent': l10n.statusSent,
@@ -423,6 +433,11 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       final DndState? dnd = await OksigeniaDevice.dndState();
       _dndBlocksAlarm = dnd != null && dnd.blocksAlarm && !dnd.canLift;
       _dndAccessHelps = dnd != null && dnd.accessHelps && !dnd.access;
+      final KeepAliveState? keep = await OksigeniaDevice.keepAlive();
+      if (keep != null) {
+        _unusedExempt = keep.unusedExempt;
+        _brand = keep.brand;
+      }
       // "Permitir siempre": sin él, en Android stock 11+ el servicio puede
       // quedarse sin GPS fresco justo cuando el SOS sale desde el bolsillo.
       // Cubre a usuarios existentes que no vuelven a pasar por el onboarding.
@@ -443,9 +458,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       } catch (_) {}
 
       bool isSystemArmed = _isFallDetectionActive || _isInactivityMonitorActive;
-      if (_batteryLevel <= 5 && !_isDyingGaspSent && emergencyContact != null && isSystemArmed) {
-        _triggerDyingGasp();
-      }
+      // The last SMS before the battery dies is Sylvia's (maybeDyingGasp in
+      // background_service.dart): one sender, also with the app closed.
 
       // Watchdog UI-side: si los toggles dicen "armado" pero Sylvia está
       // muerta, la UI mentiría mostrando protección inexistente. Revivir el
@@ -1235,50 +1249,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       await p.setBool(PreferencesService.keySosRetryActive, false);
       await p.remove(PreferencesService.keySosRetryNumbers);
     } catch (_) {}
-  }
-
-  Future<void> _triggerDyingGasp() async {
-    // M6: NO marcar enviado antes de enviar. Si falla (sin GPS/SMS), reintentar
-    // en el siguiente health-check; throttle de 60s para no vaciar la ya escasa
-    // batería con GPS en bucle. El flag sólo se pone tras un envío real.
-    if (DateTime.now().difference(_lastDyingGaspAttempt).inSeconds < 60) return;
-    _lastDyingGaspAttempt = DateTime.now();
-    debugPrint("🪫 DYING GASP ACTIVADO");
-
-    final prefs = PreferencesService();
-    final List<String> recipients = prefs.getContacts();
-    if (recipients.isEmpty) return;
-
-    final t = await _l10nNow();
-
-    String msg = t.smsDyingGasp;
-    if (msg.isEmpty) msg = "BATT <5%. Bye. Loc:";
-
-    try {
-      Position? pos;
-      try {
-        pos = await Geolocator.getCurrentPosition(timeLimit: const Duration(seconds: 5));
-      } catch (_) {
-        pos = await Geolocator.getLastKnownPosition();
-      }
-      // Without any fix this used to send links to 0,0 (Gulf of Guinea).
-      if (pos != null) {
-        final int fixAgeSec = DateTime.now().difference(pos.timestamp).inSeconds;
-        msg += "\n${geoLinks(pos.latitude, pos.longitude)}";
-        if (fixAgeSec > 90) msg += "\n${(fixAgeSec / 60).round()}min";
-      } else {
-        msg += "\n(No Loc)";
-      }
-
-      int sent = 0;
-      for (String number in recipients) {
-        if (await _sendSmsChunked(normalizePhoneE164(number), msg)) sent++;
-      }
-      if (sent > 0) _isDyingGaspSent = true;
-    } catch (e) {
-      debugPrint("❌ Fallo Dying Gasp: $e");
-      _logSmsDiag("UI DYING GASP FAIL: $e");
-    }
   }
 
   void cancelAlert() => cancelSOS();

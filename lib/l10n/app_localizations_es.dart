@@ -347,6 +347,57 @@ class AppLocalizationsEs extends AppLocalizations {
       'En esta versión de Android la app puede saltarse «No molestar» mientras suena su alarma, si le das acceso a «No molestar».';
 
   @override
+  String get backstopTitle => 'Oksigenia SOS dejó de vigilar';
+
+  @override
+  String get backstopBody =>
+      'Android cerró la app. Ábrela para volver a estar protegido.';
+
+  @override
+  String get keepAliveTitle => 'Que Android no la cierre';
+
+  @override
+  String get keepAliveIntro =>
+      'Algunos móviles cierran las apps en segundo plano aunque tengan la batería sin restricciones, y la vigilancia se para sin avisar.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Ajustes › Batería › Límites de uso en segundo plano › «Apps que nunca se suspenden», y añade Oksigenia SOS. En la batería de la app, «Sin restricciones».';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi y POCO: activa su «Inicio automático», pon su ahorro de batería en «Sin restricciones» y fíjala con el candado en Recientes.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei y Honor: en «Inicio de apps», gestiónala a mano con los tres interruptores encendidos, y fíjala con el candado en Recientes.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme y OnePlus: permite el inicio automático y la actividad en segundo plano, y no optimices su batería. Compruébalo tras cada actualización.';
+
+  @override
+  String get keepAliveOther =>
+      'En la batería de la app, «Sin restricciones». Si usas el ahorro extremo, añádela a las apps esenciales.';
+
+  @override
+  String get keepAliveOpenSettings => 'Abrir los ajustes';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android puede pausarla y quitarle los permisos si pasas meses sin abrirla.';
+
+  @override
+  String get keepAliveUnusedOk => 'Android no la pausará aunque no la abras.';
+
+  @override
+  String get keepAliveUnusedFix => 'Evitarlo';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android puede pausar Oksigenia si pasas meses sin abrirla. Toca para evitarlo.';
+
+  @override
   String get aboutVersion => 'Versión';
 
   @override

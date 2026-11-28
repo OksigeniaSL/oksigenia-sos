@@ -961,6 +961,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       level = _AlertLevel.warning;
       text = l10n.fullScreenIntentTitle;
       icon = Icons.warning_amber_rounded;
+    } else if (monitoring && !_sosLogic.unusedExempt) {
+      // Months without opening it and Android pauses it, permissions gone: a
+      // risk for long use, so it goes last among the warnings.
+      level = _AlertLevel.warning;
+      text = l10n.homeAlertUnusedPause;
+      icon = Icons.pause_presentation_outlined;
+      onTap = () => _sosLogic.openUnusedAppSettings();
     } else if (!monitoring) {
       level = _AlertLevel.warning;
       text = l10n.homeAlertNotArmed;

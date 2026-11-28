@@ -345,6 +345,58 @@ class AppLocalizationsPl extends AppLocalizations {
       'W tej wersji Androida aplikacja może pominąć „Nie przeszkadzać”, gdy dzwoni jej alarm, jeśli dasz jej dostęp do „Nie przeszkadzać”.';
 
   @override
+  String get backstopTitle => 'Oksigenia SOS przestała czuwać';
+
+  @override
+  String get backstopBody =>
+      'Android zamknął aplikację. Otwórz ją, aby znów być chronionym.';
+
+  @override
+  String get keepAliveTitle => 'Nie pozwól Androidowi jej zamykać';
+
+  @override
+  String get keepAliveIntro =>
+      'Niektóre telefony zamykają aplikacje w tle nawet przy baterii bez ograniczeń, a ochrona przestaje działać bez ostrzeżenia.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Ustawienia › Bateria › Limity użycia w tle › „Aplikacje nigdy nieusypiane” i dodaj Oksigenia SOS. W baterii aplikacji: „Bez ograniczeń”.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi i POCO: włącz „Autostart”, ustaw oszczędzanie baterii aplikacji na „Bez ograniczeń” i zablokuj ją kłódką w ostatnich aplikacjach.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei i Honor: w „Uruchamianiu aplikacji” zarządzaj nią ręcznie z trzema włączonymi przełącznikami i zablokuj ją kłódką w ostatnich aplikacjach.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme i OnePlus: zezwól na autostart i aktywność w tle i nie optymalizuj jej baterii. Sprawdzaj to po każdej aktualizacji.';
+
+  @override
+  String get keepAliveOther =>
+      'W baterii aplikacji: „Bez ograniczeń”. Jeśli używasz ekstremalnego oszczędzania, dodaj ją do niezbędnych aplikacji.';
+
+  @override
+  String get keepAliveOpenSettings => 'Otwórz ustawienia';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android może ją wstrzymać i odebrać jej uprawnienia, jeśli nie otworzysz jej przez kilka miesięcy.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android jej nie wstrzyma, nawet jeśli jej nie otwierasz.';
+
+  @override
+  String get keepAliveUnusedFix => 'Zapobiegnij temu';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android może wstrzymać Oksigenia, jeśli nie otworzysz jej przez kilka miesięcy. Dotknij, aby temu zapobiec.';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override

@@ -347,6 +347,58 @@ class AppLocalizationsRu extends AppLocalizations {
       'В этой версии Android приложение может обходить «Не беспокоить», пока звучит его тревога, если дать ему доступ к «Не беспокоить».';
 
   @override
+  String get backstopTitle => 'Oksigenia SOS перестала следить';
+
+  @override
+  String get backstopBody =>
+      'Android закрыл приложение. Откройте его, чтобы снова быть под защитой.';
+
+  @override
+  String get keepAliveTitle => 'Не дать Android её закрыть';
+
+  @override
+  String get keepAliveIntro =>
+      'Некоторые телефоны закрывают приложения в фоне даже без ограничений батареи, и защита прекращается без предупреждения.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Настройки › Батарея › Ограничения фонового использования › «Приложения, которые никогда не переходят в спящий режим», добавьте Oksigenia SOS. В батарее приложения — «Без ограничений».';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi и POCO: включите «Автозапуск», поставьте экономию батареи приложения на «Нет ограничений» и закрепите его замком в недавних приложениях.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei и Honor: в «Запуске приложений» управляйте им вручную, включив три переключателя, и закрепите его замком в недавних приложениях.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme и OnePlus: разрешите автозапуск и работу в фоне и не оптимизируйте его батарею. Проверяйте после каждого обновления.';
+
+  @override
+  String get keepAliveOther =>
+      'В батарее приложения — «Без ограничений». Если пользуетесь экстремальной экономией, добавьте его в основные приложения.';
+
+  @override
+  String get keepAliveOpenSettings => 'Открыть настройки';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android может приостановить его и отозвать разрешения, если вы не открываете его месяцами.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android не приостановит его, даже если вы его не открываете.';
+
+  @override
+  String get keepAliveUnusedFix => 'Предотвратить';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android может приостановить Oksigenia, если вы не открываете её месяцами. Нажмите, чтобы предотвратить.';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

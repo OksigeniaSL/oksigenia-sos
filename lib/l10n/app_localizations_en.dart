@@ -346,6 +346,58 @@ class AppLocalizationsEn extends AppLocalizations {
       'On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.';
 
   @override
+  String get backstopTitle => 'Oksigenia SOS stopped watching';
+
+  @override
+  String get backstopBody =>
+      'Android closed the app. Open it to be protected again.';
+
+  @override
+  String get keepAliveTitle => 'Keep Android from closing it';
+
+  @override
+  String get keepAliveIntro =>
+      'Some phones close background apps even with unrestricted battery, and protection stops without warning.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Oksigenia SOS. In the app\'s battery, “Unrestricted”.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi and POCO: turn on its “Autostart”, set its battery saver to “No restrictions” and lock it with the padlock in Recents.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei and Honor: in “App launch”, manage it manually with the three switches on, and lock it with the padlock in Recents.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme and OnePlus: allow auto-start and background activity, and don\'t optimise its battery. Check again after every update.';
+
+  @override
+  String get keepAliveOther =>
+      'In the app\'s battery, “Unrestricted”. If you use extreme battery saver, add it to the essential apps.';
+
+  @override
+  String get keepAliveOpenSettings => 'Open the settings';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android may pause it and remove its permissions if you don\'t open it for months.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android will not pause it, even if you don\'t open it.';
+
+  @override
+  String get keepAliveUnusedFix => 'Prevent it';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

@@ -740,6 +740,90 @@ abstract class AppLocalizations {
   /// **'On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.'**
   String get dndAccessExplain;
 
+  /// No description provided for @backstopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oksigenia SOS stopped watching'**
+  String get backstopTitle;
+
+  /// No description provided for @backstopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android closed the app. Open it to be protected again.'**
+  String get backstopBody;
+
+  /// No description provided for @keepAliveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Android from closing it'**
+  String get keepAliveTitle;
+
+  /// No description provided for @keepAliveIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones close background apps even with unrestricted battery, and protection stops without warning.'**
+  String get keepAliveIntro;
+
+  /// No description provided for @keepAliveSamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Oksigenia SOS. In the app\'s battery, “Unrestricted”.'**
+  String get keepAliveSamsung;
+
+  /// No description provided for @keepAliveXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi, Redmi and POCO: turn on its “Autostart”, set its battery saver to “No restrictions” and lock it with the padlock in Recents.'**
+  String get keepAliveXiaomi;
+
+  /// No description provided for @keepAliveHuawei.
+  ///
+  /// In en, this message translates to:
+  /// **'Huawei and Honor: in “App launch”, manage it manually with the three switches on, and lock it with the padlock in Recents.'**
+  String get keepAliveHuawei;
+
+  /// No description provided for @keepAliveOppo.
+  ///
+  /// In en, this message translates to:
+  /// **'Oppo, Realme and OnePlus: allow auto-start and background activity, and don\'t optimise its battery. Check again after every update.'**
+  String get keepAliveOppo;
+
+  /// No description provided for @keepAliveOther.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app\'s battery, “Unrestricted”. If you use extreme battery saver, add it to the essential apps.'**
+  String get keepAliveOther;
+
+  /// No description provided for @keepAliveOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the settings'**
+  String get keepAliveOpenSettings;
+
+  /// No description provided for @keepAliveUnusedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may pause it and remove its permissions if you don\'t open it for months.'**
+  String get keepAliveUnusedOff;
+
+  /// No description provided for @keepAliveUnusedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will not pause it, even if you don\'t open it.'**
+  String get keepAliveUnusedOk;
+
+  /// No description provided for @keepAliveUnusedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent it'**
+  String get keepAliveUnusedFix;
+
+  /// No description provided for @homeAlertUnusedPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.'**
+  String get homeAlertUnusedPause;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:
