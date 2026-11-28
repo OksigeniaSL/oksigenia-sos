@@ -319,6 +319,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get shareLogEmpty => 'Det finns ingen logg än.';
 
   @override
+  String get shadowModeTitle => 'Inspelningsläge (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Antecknar stötar över 4 G och hur de slutar, med sensordata, för att finjustera falldetekteringen. Låter aldrig och ändrar inte larmet. Drar lite mer batteri och upp till 25 MB. Skickas med ”Dela loggen”.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

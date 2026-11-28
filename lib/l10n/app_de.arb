@@ -95,6 +95,8 @@
     "menuShareLog": "Protokoll teilen",
     "menuShareLogSubtitle": "Um einen Fehler zu melden. Telefonnummern verborgen, Positionen auf etwa 100 m gerundet.",
     "shareLogEmpty": "Noch kein Protokoll vorhanden.",
+    "shadowModeTitle": "Aufzeichnungsmodus (Beta)",
+    "shadowModeBody": "Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Rechtliche Hinweise",
     "aboutPrivacy": "Datenschutzerklärung",

@@ -24,7 +24,11 @@ class LinearOutcome {
   /// and starts the observation.
   final bool impact;
 
-  const LinearOutcome(this.instantG, this.impact);
+  /// The G of the confirmed impact (the peak that waited for the raw stream,
+  /// or this sample); 0 without an impact.
+  final double impactG;
+
+  const LinearOutcome(this.instantG, this.impact, [this.impactG = 0]);
 }
 
 /// Raw and linear accelerometer streams → impacts, plus the horizontal-G
@@ -281,6 +285,7 @@ class ImpactDetector {
     }
 
     bool impact = false;
+    double impactG = 0;
     if (detecting) {
       // Buffer holds horizontal G for the cadence detector; impact still uses
       // full instantG (line below). Decoupling the two signals fixes Pixel 8.
@@ -295,6 +300,7 @@ class ImpactDetector {
           _pendingImpactG = 0;
         } else if (_recentRawMax >= 25.0) {
           log("SYLVIA BACKGROUND: ⚡ Impacto ${_pendingImpactG.toStringAsFixed(2)}G corroborado ${waitedMs}ms después (rawPk=${_recentRawMax.toStringAsFixed(0)}) → Smart Sentinel ${freefallInfo(nowMs)}");
+          impactG = _pendingImpactG;
           _pendingImpactG = 0;
           impact = true;
         } else if (waitedMs > 300) {
@@ -329,11 +335,12 @@ class ImpactDetector {
           } else {
             log("SYLVIA BACKGROUND: ⚡ Impacto ${instantG.toStringAsFixed(2)}G → Smart Sentinel (effX=${effX.toStringAsFixed(1)} effY=${effY.toStringAsFixed(1)} effZ=${effZ.toStringAsFixed(1)}) ${freefallInfo(nowMs)}");
           }
+          impactG = instantG;
           impact = true;
         }
       }
     }
-    return LinearOutcome(instantG, impact);
+    return LinearOutcome(instantG, impact, impactG);
   }
 }
 

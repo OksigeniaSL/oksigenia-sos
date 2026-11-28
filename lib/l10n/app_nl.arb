@@ -96,6 +96,8 @@
     "menuShareLog": "Logboek delen",
     "menuShareLogSubtitle": "Om een probleem te melden. Telefoonnummers verborgen, posities afgerond op ongeveer 100 m.",
     "shareLogEmpty": "Er is nog geen logboek.",
+    "shadowModeTitle": "Opnamemodus (bèta)",
+    "shadowModeBody": "Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen. Gaat nooit af en verandert het alarm niet. Kost iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’.",
     "aboutVersion": "Versie",
     "aboutDisclaimer": "Juridische Disclaimer",
     "aboutPrivacy": "Privacybeleid",

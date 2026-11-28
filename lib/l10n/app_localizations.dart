@@ -692,6 +692,18 @@ abstract class AppLocalizations {
   /// **'There is no log yet.'**
   String get shareLogEmpty;
 
+  /// No description provided for @shadowModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record mode (beta)'**
+  String get shadowModeTitle;
+
+  /// No description provided for @shadowModeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”.'**
+  String get shadowModeBody;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

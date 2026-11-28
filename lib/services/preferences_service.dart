@@ -194,6 +194,16 @@ class PreferencesService {
     return _prefs?.getBool(_keyInactivityMonitor) ?? false;
   }
 
+  // Record mode (lib/detector/shadow_recorder.dart): Sylvia reads it on every
+  // setMonitoring and at start. Off unless the person turns it on.
+  static const String keyShadowMode = 'shadow_mode_enabled';
+
+  bool getShadowMode() => _prefs?.getBool(keyShadowMode) ?? false;
+
+  Future<void> saveShadowMode(bool enabled) async {
+    await _prefs?.setBool(keyShadowMode, enabled);
+  }
+
   Future<void> saveInactivityState(bool isEnabled) async {
     await _prefs?.setBool(_keyInactivityMonitor, isEnabled);
     // print("💾 Memoria: Inactividad guardado como $isEnabled");

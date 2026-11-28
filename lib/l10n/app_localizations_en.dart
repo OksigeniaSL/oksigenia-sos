@@ -318,6 +318,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareLogEmpty => 'There is no log yet.';
 
   @override
+  String get shadowModeTitle => 'Record mode (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

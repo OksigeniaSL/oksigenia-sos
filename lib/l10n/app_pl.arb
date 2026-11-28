@@ -95,6 +95,8 @@
     "menuShareLog": "Udostępnij dziennik",
     "menuShareLogSubtitle": "Aby zgłosić błąd. Numery telefonów ukryte, pozycje zaokrąglone do około 100 m.",
     "shareLogEmpty": "Nie ma jeszcze dziennika.",
+    "shadowModeTitle": "Tryb zapisu (beta)",
+    "shadowModeBody": "Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków. Nigdy nie dzwoni i nie zmienia alarmu. Zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”.",
     "aboutVersion": "Wersja",
     "aboutDisclaimer": "Informacja prawna",
     "aboutPrivacy": "Polityka prywatności",

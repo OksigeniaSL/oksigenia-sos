@@ -25,6 +25,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   int _liveTrackingInterval = 30;
   int _liveTrackingShutdown = 0;
   ActivityProfile _selectedProfile = ActivityProfile.trekking;
+  bool _shadowMode = false;
 
   @override
   void initState() {
@@ -160,6 +161,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       _liveTrackingInterval = prefs.getLiveTrackingIntervalMinutes();
       _liveTrackingShutdown = prefs.getLiveTrackingShutdownMinutes();
       _selectedProfile = prefs.getActivityProfile();
+      _shadowMode = prefs.getShadowMode();
     });
   }
 
@@ -587,6 +589,32 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                     ? null
                     : () => _toggleLiveTracking(context, l10n),
               ),
+            ),
+
+            const Divider(height: 40),
+
+            // Record mode: a 4 G detector that never sounds, for the detector
+            // study (lib/detector/shadow_recorder.dart). Sylvia picks the change
+            // up on the next setMonitoring.
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.shadowModeTitle,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(l10n.shadowModeBody,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              ),
+              value: _shadowMode,
+              onChanged: (v) async {
+                setState(() => _shadowMode = v);
+                await PreferencesService().saveShadowMode(v);
+                if (!mounted) return;
+                final logic = Provider.of<SOSLogic>(context, listen: false);
+                if (logic.isFallDetectionActive || logic.isInactivityMonitorActive) {
+                  logic.reapplyMonitoringConfig();
+                }
+              },
             ),
 
             const SizedBox(height: 50),

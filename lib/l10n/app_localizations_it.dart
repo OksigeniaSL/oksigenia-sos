@@ -323,6 +323,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get shareLogEmpty => 'Non c\'è ancora un registro.';
 
   @override
+  String get shadowModeTitle => 'Modalità registrazione (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l\'allarme. Consuma un po\' più di batteria e fino a 25 MB. Si invia con «Condividi il registro».';
+
+  @override
   String get aboutVersion => 'Versione';
 
   @override

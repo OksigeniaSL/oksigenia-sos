@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import androidx.annotation.NonNull
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
@@ -97,33 +99,61 @@ class MainActivity: FlutterActivity() {
                 }
                 // "Share log": sentinel.log (and the rotated sentinel.log.1) to
                 // whatever app the person picks. The lines are already scrubbed
-                // when written (numbers masked, positions to 3 decimals). false:
-                // there is no log yet.
+                // when written (numbers masked, positions to 3 decimals). With
+                // record-mode recordings (shadow/*.csv, sensor samples only)
+                // everything goes in one zip. false: there is no log yet.
                 "shareLog" -> {
                     val dir = getExternalFilesDir(null) ?: filesDir
-                    val files = listOf(File(dir, "sentinel.log.1"), File(dir, "sentinel.log"))
+                    val logs = listOf(File(dir, "sentinel.log.1"), File(dir, "sentinel.log"))
                         .filter { it.isFile && it.length() > 0 }
-                    if (files.isEmpty()) {
+                    val recordings = (File(dir, "shadow").listFiles() ?: emptyArray())
+                        .filter { it.isFile && it.name.endsWith(".csv") }
+                        .sortedBy { it.name }
+                    if (logs.isEmpty() && recordings.isEmpty()) {
                         result.success(false)
                     } else {
-                        try {
-                            val uris = ArrayList(files.map {
-                                FileProvider.getUriForFile(this, "$packageName.logs", it)
-                            })
-                            val send = if (uris.size == 1) {
-                                Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
-                            } else {
-                                Intent(Intent.ACTION_SEND_MULTIPLE)
-                                    .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                        val title = call.argument<String>("title")
+                        // Zipping up to ~25 MB of recordings would stall the UI
+                        // thread: it runs apart, and the answer comes back on it.
+                        Thread {
+                            try {
+                                val files = if (recordings.isEmpty()) logs else {
+                                    val shareDir = File(cacheDir, "share").apply { mkdirs() }
+                                    val zip = File(shareDir, "oksigenia-sos-log.zip")
+                                    ZipOutputStream(zip.outputStream().buffered()).use { out ->
+                                        for (f in logs) {
+                                            out.putNextEntry(ZipEntry(f.name))
+                                            f.inputStream().use { it.copyTo(out) }
+                                            out.closeEntry()
+                                        }
+                                        for (f in recordings) {
+                                            out.putNextEntry(ZipEntry("shadow/" + f.name))
+                                            f.inputStream().use { it.copyTo(out) }
+                                            out.closeEntry()
+                                        }
+                                    }
+                                    listOf(zip)
+                                }
+                                val uris = ArrayList(files.map {
+                                    FileProvider.getUriForFile(this, "$packageName.logs", it)
+                                })
+                                val send = if (uris.size == 1) {
+                                    Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+                                } else {
+                                    Intent(Intent.ACTION_SEND_MULTIPLE)
+                                        .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+                                }
+                                send.type = if (files.first().name.endsWith(".zip")) "application/zip" else "text/plain"
+                                send.putExtra(Intent.EXTRA_SUBJECT, "Oksigenia SOS · sentinel.log")
+                                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                runOnUiThread {
+                                    startActivity(Intent.createChooser(send, title))
+                                    result.success(true)
+                                }
+                            } catch (e: Exception) {
+                                runOnUiThread { result.error("SHARE_FAILED", e.message, null) }
                             }
-                            send.type = "text/plain"
-                            send.putExtra(Intent.EXTRA_SUBJECT, "Oksigenia SOS · sentinel.log")
-                            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            startActivity(Intent.createChooser(send, call.argument<String>("title")))
-                            result.success(true)
-                        } catch (e: Exception) {
-                            result.error("SHARE_FAILED", e.message, null)
-                        }
+                        }.start()
                     }
                 }
                 else -> result.notImplemented()

@@ -95,6 +95,8 @@
     "menuShareLog": "Partager le journal",
     "menuShareLogSubtitle": "Pour signaler un problème. Numéros masqués, positions arrondies à environ 100 m.",
     "shareLogEmpty": "Il n'y a pas encore de journal.",
+    "shadowModeTitle": "Mode enregistrement (bêta)",
+    "shadowModeBody": "Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute. Ne sonne jamais et ne change pas l'alarme. Consomme un peu plus de batterie et jusqu'à 25 Mo. S'envoie avec « Partager le journal ».",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Mentions légales",
     "aboutPrivacy": "Politique de confidentialité",

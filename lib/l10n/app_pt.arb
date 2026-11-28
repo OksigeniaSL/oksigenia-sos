@@ -95,6 +95,8 @@
     "menuShareLog": "Compartilhar registro",
     "menuShareLogSubtitle": "Para relatar um problema. Números ocultos e posições arredondadas para cerca de 100 m.",
     "shareLogEmpty": "Ainda não há registro.",
+    "shadowModeTitle": "Modo de registro (beta)",
+    "shadowModeBody": "Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas. Nunca toca e não muda o alarme. Gasta um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”.",
     "aboutVersion": "Versão",
     "aboutDisclaimer": "Aviso Legal",
     "aboutPrivacy": "Política de Privacidade",

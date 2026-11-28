@@ -318,6 +318,13 @@ class AppLocalizationsNb extends AppLocalizations {
   String get shareLogEmpty => 'Det finnes ingen logg ennå.';
 
   @override
+  String get shadowModeTitle => 'Opptaksmodus (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen».';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override

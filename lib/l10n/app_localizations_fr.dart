@@ -316,6 +316,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get shareLogEmpty => 'Il n\'y a pas encore de journal.';
 
   @override
+  String get shadowModeTitle => 'Mode enregistrement (bêta)';
+
+  @override
+  String get shadowModeBody =>
+      'Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute. Ne sonne jamais et ne change pas l\'alarme. Consomme un peu plus de batterie et jusqu\'à 25 Mo. S\'envoie avec « Partager le journal ».';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

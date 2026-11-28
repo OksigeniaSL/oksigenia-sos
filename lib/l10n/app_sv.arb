@@ -96,6 +96,8 @@
     "menuShareLog": "Dela loggen",
     "menuShareLogSubtitle": "För att rapportera ett fel. Telefonnummer dolda, positioner avrundade till cirka 100 m.",
     "shareLogEmpty": "Det finns ingen logg än.",
+    "shadowModeTitle": "Inspelningsläge (beta)",
+    "shadowModeBody": "Antecknar stötar över 4 G och hur de slutar, med sensordata, för att finjustera falldetekteringen. Låter aldrig och ändrar inte larmet. Drar lite mer batteri och upp till 25 MB. Skickas med ”Dela loggen”.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Juridisk Friskrivning",
     "aboutPrivacy": "Sekretesspolicy",

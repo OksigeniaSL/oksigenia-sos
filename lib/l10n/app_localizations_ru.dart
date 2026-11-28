@@ -319,6 +319,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get shareLogEmpty => 'Журнала пока нет.';
 
   @override
+  String get shadowModeTitle => 'Режим записи (бета)';
+
+  @override
+  String get shadowModeBody =>
+      'Записывает толчки сильнее 4 G и то, чем они заканчиваются, вместе с данными датчика, чтобы настроить обнаружение падений. Никогда не звучит и не меняет тревогу. Расходует чуть больше заряда и до 25 МБ. Отправляется через «Поделиться журналом».';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

@@ -314,6 +314,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get shareLogEmpty => 'Noch kein Protokoll vorhanden.';
 
   @override
+  String get shadowModeTitle => 'Aufzeichnungsmodus (Beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

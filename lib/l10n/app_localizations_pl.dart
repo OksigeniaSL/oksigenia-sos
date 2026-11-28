@@ -317,6 +317,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get shareLogEmpty => 'Nie ma jeszcze dziennika.';
 
   @override
+  String get shadowModeTitle => 'Tryb zapisu (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków. Nigdy nie dzwoni i nie zmienia alarmu. Zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”.';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override

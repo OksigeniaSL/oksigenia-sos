@@ -320,6 +320,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get shareLogEmpty => 'Er is nog geen logboek.';
 
   @override
+  String get shadowModeTitle => 'Opnamemodus (bèta)';
+
+  @override
+  String get shadowModeBody =>
+      'Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen. Gaat nooit af en verandert het alarm niet. Kost iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’.';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

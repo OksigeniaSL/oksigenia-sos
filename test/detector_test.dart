@@ -11,13 +11,12 @@
 // it and the fixture is written again.
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oksigenia_sos/detector/smart_sentinel.dart';
 
-const double _g = 9.81;
-const int _dtMs = 20; // 50 Hz
+import 'support/synthetic_signal.dart';
+
 
 // name: (yellow, orange, settling, observation, cvUpper) — activity_profile.dart
 const Map<String, (double, double, int, int, double)> _profiles = {
@@ -27,76 +26,11 @@ const Map<String, (double, double, int, int, double)> _profiles = {
   'mountaineering': (6.0, 10.0, 5, 90, 1.30),
 };
 
-/// The oracle's generator, number for number.
-class _Lcg {
-  _Lcg(int seed) : _s = seed & 0x7fffffff;
-  int _s;
-  double next() {
-    _s = (_s * 1103515245 + 12345) & 0x7fffffff;
-    return _s / 0x7fffffff;
-  }
-
-  double noise(double amp) => (next() * 2.0 - 1.0) * amp;
-}
-
-typedef _Xyz = (double, double, double);
-
-(List<_Xyz>, List<_Xyz>) _generate(Map<String, dynamic> recipe) {
-  final rng = _Lcg(recipe['seed'] as int);
-  final List<_Xyz> raw = [], lin = [];
-  double phase = 0.0;
-  for (final seg in recipe['segments'] as List) {
-    final String kind = seg[0] as String;
-    final double seconds = (seg[1] as num).toDouble();
-    final double param = (seg[2] as num).toDouble();
-    final int n = (seconds * 1000 / _dtMs).round();
-    switch (kind) {
-      case 'still':
-        for (int i = 0; i < n; i++) {
-          final lx = rng.noise(0.05), ly = rng.noise(0.05), lz = rng.noise(0.05);
-          lin.add((lx, ly, lz));
-          raw.add((lx, ly, lz + _g));
-        }
-      case 'walk':
-      case 'run':
-        final double f = param;
-        final (double ax, double ay, double az) =
-            kind == 'walk' ? (2.5, 1.5, 2.0) : (7.0, 5.0, 9.0);
-        for (int i = 0; i < n; i++) {
-          phase += 2 * pi * f * (_dtMs / 1000.0) * (1.0 + rng.noise(0.08));
-          final lx = ax * sin(phase) + rng.noise(0.3);
-          final ly = ay * sin(phase + 1.0) + rng.noise(0.3);
-          final lz = az * sin(2 * phase) + rng.noise(0.3);
-          lin.add((lx, ly, lz));
-          raw.add((lx, ly, lz + _g));
-        }
-      case 'freefall':
-        for (int i = 0; i < n; i++) {
-          final lx = rng.noise(0.2), ly = rng.noise(0.2), lz = -_g + rng.noise(0.2);
-          lin.add((lx, ly, lz));
-          final rx = rng.noise(0.3), ry = rng.noise(0.3), rz = rng.noise(0.3);
-          raw.add((rx, ry, rz));
-        }
-      case 'impact':
-      case 'ghost':
-        final double mag = (param - 1.0) * _g;
-        for (int i = 0; i < n; i++) {
-          final lx = 0.6 * mag, ly = rng.noise(0.1), lz = 0.8 * mag;
-          lin.add((lx, ly, lz));
-          raw.add(kind == 'impact' ? (lx, ly, lz + _g) : (0.0, 0.0, _g));
-        }
-      default:
-        throw ArgumentError(kind);
-    }
-  }
-  return (raw, lin);
-}
-
 /// Runs one case with the service's timing and returns its events.
 List<List<Object>> _run(Map<String, dynamic> c) {
   final (yellowTh, orangeTh, settling, observationSec, cvUpper) =
       _profiles[c['profile']]!;
-  final (raw, lin) = _generate(c['recipe'] as Map<String, dynamic>);
+  final (raw, lin) = generateSignal(c['recipe'] as Map<String, dynamic>);
   final int rawDelay = (c['rawDelay'] as int?) ?? 0;
 
   final List<List<Object>> events = [];
@@ -112,7 +46,7 @@ List<List<Object>> _run(Map<String, dynamic> c) {
   int? nextTick;
 
   for (int i = 0; i < lin.length; i++) {
-    t = i * _dtMs;
+    t = i * sampleDtMs;
     // Timers due before this sample: the shield, then the observation steps.
     if (cooldownUntil != null && t >= cooldownUntil) cooldownUntil = null;
     while (nextTick != null && t >= nextTick) {

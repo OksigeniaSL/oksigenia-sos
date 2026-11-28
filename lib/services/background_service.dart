@@ -15,6 +15,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:another_telephony/telephony.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../detector/shadow_recorder.dart';
 import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
 import '../logic/alert_cause.dart';
@@ -293,6 +294,12 @@ void onStart(ServiceInstance service) async {
   bool _sentinelYellow = false;
   // Whether the sensors run at the fall-detection rate (see _startSensorListener).
   bool _sensorRateFast = true;
+  // Record mode (lib/detector/shadow_recorder.dart): a 4 G detector that never
+  // sounds, for the detector study. On when the person turns it on in settings
+  // and the profile detects impacts.
+  ShadowRecorder? _shadow;
+  bool _shadowEnabled = false;
+  String _shadowProfile = '';
   Timer? _yellowTimer;
   Timer? _shieldTimer;
 
@@ -1668,6 +1675,7 @@ void onStart(ServiceInstance service) async {
           .listen((e) {
         _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
         _detector.onRaw(e.x, e.y, e.z, nowMs());
+        _shadow?.onRaw(e.x, e.y, e.z, nowMs());
       }, onError: (err) {
         // A1: sin esto, un error de plataforma cancelaba la suscripción en
         // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
@@ -1683,6 +1691,12 @@ void onStart(ServiceInstance service) async {
       _lastUserSample = DateTime.now(); // A1: liveness para el watchdog de 5s
 
       final bool isPaused = _pausedUntil.isAfter(DateTime.now());
+      // Record mode sees the same samples; it stops while an alarm runs, in the
+      // 10 s after a cancel and during a pause, as the real detector does.
+      _shadow?.onLinear(event.x, event.y, event.z, nowMs(),
+          blocked: _isAlarmActive ||
+              isPaused ||
+              DateTime.now().difference(_lastStopTimestamp).inSeconds < 10);
       final LinearOutcome? out = _detector.onLinear(
         event.x, event.y, event.z, nowMs(),
         // The 10 s after a cancel, an alarm in course, the 3 s shield.
@@ -1729,6 +1743,57 @@ void onStart(ServiceInstance service) async {
       _rawAccSub?.cancel(); _rawAccSub = null;
     }
     _startSensorListener();
+  }
+
+  Future<void> _saveShadowRecording(ShadowRecording rec) async {
+    try {
+      Directory? base = await getExternalStorageDirectory();
+      base ??= await getApplicationDocumentsDirectory();
+      final Directory dir = Directory('${base.path}/shadow');
+      await dir.create(recursive: true);
+      // Wall-clock time of the impact, sortable, for the file name.
+      final DateTime at = DateTime.now().subtract(Duration(milliseconds: nowMs() - rec.impactAtMs));
+      String two(int v) => v.toString().padLeft(2, '0');
+      final String stamp = '${at.year}${two(at.month)}${two(at.day)}-'
+          '${two(at.hour)}${two(at.minute)}${two(at.second)}';
+      final String name = '${stamp}_${activeProfileName}_${rec.impactG.toStringAsFixed(1)}G_${rec.outcome.name}.csv';
+      await File('${dir.path}/$name').writeAsString(rec.toCsv());
+      // At most ~25 MB of recordings: the oldest go first.
+      final List<File> files = dir.listSync().whereType<File>().toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+      int total = files.fold(0, (sum, f) => sum + f.lengthSync());
+      while (total > 25 * 1024 * 1024 && files.length > 1) {
+        final File oldest = files.removeAt(0);
+        total -= oldest.lengthSync();
+        oldest.deleteSync();
+      }
+      _logSentinel("SYLVIA SHADOW: saved shadow/$name");
+    } catch (e) {
+      _logSentinel("SYLVIA SHADOW: could not save the recording: $e");
+    }
+  }
+
+  // Starts, refreshes or stops record mode for what is armed now. A new
+  // profile brings its own observation time and rhythm bound; the shadow
+  // threshold stays at 4 G.
+  void _configureShadow() {
+    final bool want = _shadowEnabled && impactDetectionArmed();
+    if (!want) {
+      if (_shadow != null) _logSentinel("SYLVIA SHADOW: record mode off");
+      _shadow = null;
+      _shadowProfile = '';
+      return;
+    }
+    if (_shadow != null && _shadowProfile == activeProfileName) return;
+    _shadowProfile = activeProfileName;
+    _shadow = ShadowRecorder(
+      log: _logSentinel,
+      onRecording: (rec) => _saveShadowRecording(rec),
+      observationSeconds: _observationSeconds,
+      settlingSeconds: _settlingSeconds,
+      cvUpperBound: _cvUpperBound,
+    )..reset(nowMs());
+    _logSentinel("SYLVIA SHADOW: record mode on ($activeProfileName, 4.0G, never sounds)");
   }
 
   void _startInactivityChecker() {
@@ -1973,6 +2038,8 @@ void onStart(ServiceInstance service) async {
         _isMonitoringImpact = savedFall;
         _isMonitoringInactivity = savedInactivity;
         _ensureSensorListener();
+        _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _configureShadow();
         if (_isMonitoringInactivity) {
           _scheduleInactivityAlarmClock();
         }
@@ -2126,6 +2193,10 @@ void onStart(ServiceInstance service) async {
           _lastMovementTime = DateTime.now();
         }
         _ensureSensorListener();
+        // Record mode is a setting of the UI isolate: read it fresh.
+        try { await prefs.reload(); } catch (_) {}
+        _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _configureShadow();
         if (changed) {
           if (_isMonitoringInactivity) {
             _scheduleInactivityAlarmClock();
@@ -2138,6 +2209,7 @@ void onStart(ServiceInstance service) async {
         _accSub = null;
         _rawAccSub?.cancel();
         _rawAccSub = null;
+        _configureShadow(); // nothing armed: record mode off too
         _cancelInactivityAlarmClock();
         // Sensor apagado: si tampoco hay live-tracking/beacon/alarma, Sylvia no
         // tiene nada que vigilar → parar y liberar el wakelock permanente

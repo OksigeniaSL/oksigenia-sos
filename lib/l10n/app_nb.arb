@@ -95,6 +95,8 @@
     "menuShareLog": "Del loggen",
     "menuShareLogSubtitle": "For å melde en feil. Telefonnumre skjult, posisjoner avrundet til omtrent 100 m.",
     "shareLogEmpty": "Det finnes ingen logg ennå.",
+    "shadowModeTitle": "Opptaksmodus (beta)",
+    "shadowModeBody": "Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen».",
     "aboutVersion": "Versjon",
     "aboutDisclaimer": "Juridisk merknad",
     "aboutPrivacy": "Personvernpolicy",
