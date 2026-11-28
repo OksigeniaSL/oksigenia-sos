@@ -126,10 +126,25 @@ class _SentScreenState extends State<SentScreen> {
                         ].join(' '),
                         style: const TextStyle(color: SosPalette.ink2, fontSize: 16, height: 1.3),
                       ),
-                      if (logic.sosFix != null) ...[
-                        const SizedBox(height: 16),
-                        _position(context, l10n, logic.sosFix!),
-                      ],
+                      const SizedBox(height: 16),
+                      if (logic.sosFix != null)
+                        _position(context, l10n, logic.sosFix!)
+                      else
+                        // Without a fix it says so, as the SMS does: the
+                        // beacon sends the position as soon as there is one.
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                              color: SosPalette.surface1, borderRadius: BorderRadius.circular(20)),
+                          child: Row(children: [
+                            const Icon(Icons.location_disabled_rounded, size: 26, color: SosPalette.amber),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(l10n.smsNoFix,
+                                  style: const TextStyle(color: SosPalette.ink, fontSize: 16, height: 1.3)),
+                            ),
+                          ]),
+                        ),
                       const SizedBox(height: 14),
                       _callButton(l10n, logic),
                       const SizedBox(height: 14),
@@ -294,7 +309,9 @@ class _SentScreenState extends State<SentScreen> {
       if (rows.isNotEmpty) rows.add(const Divider(height: 1));
       rows.add(Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Wrap(
+        child: SizedBox(
+         width: double.infinity,
+         child: Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 12,
@@ -307,6 +324,7 @@ class _SentScreenState extends State<SentScreen> {
               Text(word, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w600)),
             ]),
           ],
+        ),
         ),
       ));
     }

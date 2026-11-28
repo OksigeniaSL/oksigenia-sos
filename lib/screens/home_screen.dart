@@ -220,7 +220,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
           backgroundColor: Colors.black, // 🟢 FONDO NEGRO TOTAL
           // The bar says which activity is armed and changes it: the profile
           // card took a fifth of the screen and pushed "stop" out of sight.
-          appBar: AppBar(
+          // The sent screen has no bar: nothing there is about the profile.
+          appBar: _sosLogic.status == SOSStatus.sent ? null : AppBar(
             title: _buildProfileSelector(AppLocalizations.of(context)!),
             centerTitle: false,
             titleSpacing: 0,
