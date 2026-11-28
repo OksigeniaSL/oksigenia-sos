@@ -246,7 +246,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             PreferencesService().getActivityProfile()]!
         .impactDetectionEnabled;
 
-    return Center(
+    // From the top: centred, a gap opened between the bar and the band.
+    return Align(
+      alignment: Alignment.topCenter,
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 24),
         child: Column(
@@ -1480,7 +1482,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                 const SizedBox(height: 6),
                 FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: sosMono(18))),
                 const SizedBox(height: 2),
-                _WholeWordsText(text, style: const TextStyle(fontSize: 13, color: SosPalette.ink2)),
+                // One line, shrunk if it must: wrapped, "Searching…" broke
+                // inside the word and fell out of the tile at 200 %.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(text, maxLines: 1, style: const TextStyle(fontSize: 13, color: SosPalette.ink2)),
+                ),
               ],
             ),
           ),
