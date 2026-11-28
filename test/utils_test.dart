@@ -137,6 +137,13 @@ void main() {
       expect(line.contains('600 111'), isFalse);
       expect(line, contains('43.197,-4.857'));
     });
+
+    test('only the alarm and the SMS lines are forced to disk', () {
+      expect(logLineNeedsFlush('SYLVIA SERVICE: 🚨 EJECUTANDO PROTOCOLO DE ALARMA'), isTrue);
+      expect(logLineNeedsFlush('SYLVIA SMS: sent (1/1)'), isTrue);
+      expect(logLineNeedsFlush('SYLVIA PEAK: 2.58G (effX=-9.5 effY=3.1 effZ=11.9) rawPk=24'), isFalse);
+      expect(logLineNeedsFlush('SYLVIA RHYTHM: [fixed] crossings=0 (< 4) → NO'), isFalse);
+    });
   });
 
   group('beacon', () {

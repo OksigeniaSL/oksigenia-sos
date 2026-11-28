@@ -172,6 +172,24 @@ void main() {
     }
   });
 
+  test('inactivity only: at 5 Hz it measures movement after ~4 s', () {
+    final d = ImpactDetector(log: (_) {});
+    d.reset(0, biasAlpha: 0.98, warmupSamples: 20);
+    final firstAt = <int>[];
+    for (int t = 0; t <= 6000; t += 200) {
+      final out = d.onLinear(0.01, 0.0, 0.02, t,
+          blocked: false, detecting: false, observing: false,
+          yellowThreshold: 6.0, orangeThreshold: 10.0);
+      if (out != null) {
+        firstAt.add(t);
+        expect(out.impact, isFalse);
+        expect(out.instantG, closeTo(1.0, 0.01));
+      }
+    }
+    expect(firstAt.first, 4000);
+    expect(d.gBuffer, isEmpty, reason: 'no fall detection, no buffer');
+  });
+
   group('observation', () {
     test('warns 10 s before the end, once', () {
       final o = SentinelObservation(totalSeconds: 60, settlingSeconds: 5, log: (_) {});

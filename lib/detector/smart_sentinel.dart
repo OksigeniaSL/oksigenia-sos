@@ -45,9 +45,12 @@ class ImpactDetector {
   // during rest, so EMA bias on those axes contributes nothing in steady state — but
   // it amplifies transients (e.g. backpack reorientation after sustained walking) by
   // mismatching baseline. Keep filter only where the hardware bug demands it.
-  static const double _biasAlpha = 0.998;
+  // 0.998 per sample is a ~10 s time constant at 50 Hz; at a lower rate the
+  // caller passes a smaller one so the filter keeps about the same time.
+  double _biasAlpha = 0.998;
   double _zBias = 0.0;
   int _sensorSamples = 0;
+  int _warmupSamples = 100;
   int _streamStartMs = 0;
 
   // Peak watcher state — throttled to one log per 2s.
@@ -103,7 +106,13 @@ class ImpactDetector {
   /// Starts over, as a new subscription to both streams does. The buffer and
   /// the measured rate are kept: a resubscription in the middle of an
   /// observation (the stream watchdog) must not erase the walking it saw.
-  void reset(int nowMs) {
+  ///
+  /// The defaults are those of fall detection (~50 Hz). With only inactivity
+  /// to watch the service listens at ~5 Hz and passes [biasAlpha] and
+  /// [warmupSamples] for that rate (the same ~10 s filter and ~4 s warm-up).
+  void reset(int nowMs, {double biasAlpha = 0.998, int warmupSamples = 100}) {
+    _biasAlpha = biasAlpha;
+    _warmupSamples = warmupSamples;
     _zBias = 0.0;
     _sensorSamples = 0;
     _streamStartMs = nowMs;
@@ -237,7 +246,7 @@ class ImpactDetector {
     }
 
     // Need 100 samples (~2s) AND 4s elapsed before trusting bias-removed signal.
-    if (_sensorSamples < 100 || nowMs - _streamStartMs < 4000) {
+    if (_sensorSamples < _warmupSamples || nowMs - _streamStartMs < 4000) {
       return null;
     }
 

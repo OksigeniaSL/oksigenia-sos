@@ -295,6 +295,8 @@ void onStart(ServiceInstance service) async {
   int nowMs() => _monoClock.elapsedMilliseconds;
   final ImpactDetector _detector = ImpactDetector(log: _logSentinel);
   bool _sentinelYellow = false;
+  // Whether the sensors run at the fall-detection rate (see _startSensorListener).
+  bool _sensorRateFast = true;
   Timer? _yellowTimer;
   Timer? _shieldTimer;
 
@@ -1644,25 +1646,40 @@ void onStart(ServiceInstance service) async {
 
   void _startSensorListener() {
     if (_accSub != null) return;
-    _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores...");
+    // Fall detection needs ~50 Hz and the raw stream (it confirms impacts).
+    // With only inactivity to watch (profiles without impact detection, or
+    // falls switched off) movement is all that counts: ~5 Hz and no raw
+    // stream, a tenth of the events the service handled before.
+    final bool fast = _isMonitoringImpact && _impactDetectionEnabled;
+    _sensorRateFast = fast;
+    _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores... (${fast ? '~50 Hz' : '~5 Hz, solo inactividad'})");
     _lastRawSample = DateTime.now();
     _lastUserSample = DateTime.now();
-    _detector.reset(nowMs());
+    if (fast) {
+      _detector.reset(nowMs());
+    } else {
+      // The same ~10 s bias filter and ~4 s warm-up at a tenth of the rate.
+      _detector.reset(nowMs(), biasAlpha: 0.98, warmupSamples: 20);
+    }
 
     _rawAccSub?.cancel();
-    _rawAccSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
-        .listen((e) {
-      _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
-      _detector.onRaw(e.x, e.y, e.z, nowMs());
-    }, onError: (err) {
-      // A1: sin esto, un error de plataforma cancelaba la suscripción en
-      // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
-      // impacto futuro en "fantasma". El watchdog de 5s detecta el mutismo y
-      // resuscribe.
-      _logSentinel("SYLVIA SENSOR: ❌ stream RAW error: $err");
-    });
+    _rawAccSub = null;
+    if (fast) {
+      _rawAccSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
+          .listen((e) {
+        _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
+        _detector.onRaw(e.x, e.y, e.z, nowMs());
+      }, onError: (err) {
+        // A1: sin esto, un error de plataforma cancelaba la suscripción en
+        // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
+        // impacto futuro en "fantasma". El watchdog de 5s detecta el mutismo y
+        // resuscribe.
+        _logSentinel("SYLVIA SENSOR: ❌ stream RAW error: $err");
+      });
+    }
 
-    _accSub = userAccelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
+    _accSub = userAccelerometerEventStream(
+            samplingPeriod: fast ? SensorInterval.gameInterval : SensorInterval.normalInterval)
         .listen((event) {
       _lastUserSample = DateTime.now(); // A1: liveness para el watchdog de 5s
 
@@ -1701,6 +1718,18 @@ void onStart(ServiceInstance service) async {
     }, onError: (err) {
       _logSentinel("SYLVIA SENSOR: ❌ stream USER error: $err");
     });
+  }
+
+  // Starts the sensors, or restarts them when what is armed now needs the
+  // other rate (falls switched on or off, a profile with or without impact
+  // detection).
+  void _ensureSensorListener() {
+    final bool wantFast = _isMonitoringImpact && _impactDetectionEnabled;
+    if (_accSub != null && _sensorRateFast != wantFast) {
+      _accSub?.cancel(); _accSub = null;
+      _rawAccSub?.cancel(); _rawAccSub = null;
+    }
+    _startSensorListener();
   }
 
   void _startInactivityChecker() {
@@ -1757,7 +1786,10 @@ void onStart(ServiceInstance service) async {
           !_isAlarmActive &&
           DateTime.now().difference(_lastStopTimestamp).inSeconds > 10) {
         final int userAge = DateTime.now().difference(_lastUserSample).inSeconds;
-        final int rawAge = DateTime.now().difference(_lastRawSample).inSeconds;
+        // No raw stream at the inactivity-only rate: nothing to watch there.
+        final int rawAge = _rawAccSub == null
+            ? 0
+            : DateTime.now().difference(_lastRawSample).inSeconds;
         if (userAge > 8 || rawAge > 8) {
           _logSentinel("SYLVIA WATCHDOG: ⚠️ Sensores mudos (user=${userAge}s raw=${rawAge}s) → resuscribiendo streams");
           _accSub?.cancel(); _accSub = null;
@@ -1941,7 +1973,7 @@ void onStart(ServiceInstance service) async {
       if (savedFall || savedInactivity) {
         _isMonitoringImpact = savedFall;
         _isMonitoringInactivity = savedInactivity;
-        _startSensorListener();
+        _ensureSensorListener();
         if (_isMonitoringInactivity) {
           _scheduleInactivityAlarmClock();
         }
@@ -2094,7 +2126,7 @@ void onStart(ServiceInstance service) async {
           _activarEscudo(segundos: 4);
           _lastMovementTime = DateTime.now();
         }
-        _startSensorListener();
+        _ensureSensorListener();
         if (changed) {
           if (_isMonitoringInactivity) {
             _scheduleInactivityAlarmClock();

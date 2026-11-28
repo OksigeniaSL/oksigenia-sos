@@ -35,10 +35,19 @@ String scrubLogLine(String line) => line
     .replaceAllMapped(_barePhone, (m) => maskPhone(m[0]!))
     .replaceAllMapped(_longDecimals, (m) => m[1]!);
 
+/// Whether [line] is worth forcing to disk at once: the alarm and the SMS,
+/// what is read after an incident. The rest (peaks, rhythm checks, sample
+/// rate) is written without fsync: the file is closed after each line, so an
+/// app crash keeps it; only a sudden power loss could lose the last seconds.
+/// While running, peaks and free-fall dips are logged up to once a second, and
+/// a fsync per line kept waking the storage for nothing.
+bool logLineNeedsFlush(String line) =>
+    line.contains('🚨') || line.contains('SMS') || line.contains('SOS');
+
 /// Appends [line] to [file]. Once the file reaches [maxBytes] it becomes
 /// `<file>.1`, replacing the previous one, and a new file starts.
 Future<void> appendToRotatingLog(File file, String line,
-    {int maxBytes = sentinelLogMaxBytes}) async {
+    {int maxBytes = sentinelLogMaxBytes, bool? flush}) async {
   try {
     if (await file.exists() && await file.length() >= maxBytes) {
       final File older = File('${file.path}.1');
@@ -48,5 +57,6 @@ Future<void> appendToRotatingLog(File file, String line,
   } catch (_) {
     // A failed rotation must never cost the line that follows.
   }
-  await file.writeAsString('$line\n', mode: FileMode.append, flush: true);
+  await file.writeAsString('$line\n',
+      mode: FileMode.append, flush: flush ?? logLineNeedsFlush(line));
 }
