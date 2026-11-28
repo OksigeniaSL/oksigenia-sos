@@ -17,6 +17,8 @@ import 'package:oksigenia_sos/l10n/app_localizations.dart';
 import 'package:another_telephony/telephony.dart';
 import 'package:oksigenia_sms/oksigenia_sms.dart';
 import 'activity_profile.dart';
+import 'alert_cause.dart';
+import 'alert_cause_texts.dart';
 import '../services/preferences_service.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
@@ -30,10 +32,11 @@ import '../screens/alarm_screen.dart';
 import '../screens/sent_screen.dart';
 import '../screens/home_screen.dart';
 
+export 'alert_cause.dart';
+
 final GlobalKey<NavigatorState> oksigeniaNavigatorKey = GlobalKey<NavigatorState>();
 
 enum SOSStatus { ready, scanning, locationFixed, preAlert, sent, error }
-enum AlertCause { manual, fall, inactivity, dyingGasp }
 enum SentinelState { green, yellow, orange, red }
 
 class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
@@ -349,13 +352,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       _sentinelOrange = false;
       // M7: respetar la causa que envía Sylvia. Antes era SIEMPRE fall, así que
       // una alarma de inactividad se mostraba como "IMPACT DETECTED".
-      final String c = (event?["cause"] ?? 'fall').toString();
-      final AlertCause cause = switch (c) {
-        'inactivity' => AlertCause.inactivity,
-        'manual' => AlertCause.manual,
-        _ => AlertCause.fall,
-      };
-      _triggerPreAlert(cause, startedByService: true);
+      _triggerPreAlert(AlertCause.parse(event?["cause"]), startedByService: true);
     }));
 
     _serviceSubscriptions.add(service.on("onSosSent").listen((event) {
@@ -477,9 +474,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     // Over: Sylvia is sending or has sent, there is nothing left to cancel.
     if (remaining <= 0 || remaining > 30) return;
     final String causeName = p.getString(PreferencesService.keyAlarmCause) ?? '';
-    final AlertCause cause = AlertCause.values
-        .where((c) => c.name == causeName)
-        .firstOrNull ?? AlertCause.fall;
+    final AlertCause cause = AlertCause.parse(causeName);
     debugPrint("LOGIC: 🚨 Alarma de Sylvia en curso sin pantalla ($causeName, ${remaining}s). Mostrándola.");
     _triggerPreAlert(cause, startedByService: true, countdown: remaining);
   }
@@ -633,9 +628,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
        // es fall, no manual: una alarma zombie sin causa conocida es casi
        // seguro del servicio, y con fall el emisor es Sylvia (sin doble SMS).
        final String causeName = rawPrefs.getString(PreferencesService.keyAlarmCause) ?? '';
-       _lastTrigger = AlertCause.values
-           .where((c) => c.name == causeName)
-           .firstOrNull ?? AlertCause.fall;
+       _lastTrigger = AlertCause.parse(causeName);
 
        int startTime = rawPrefs.getInt('alarm_start_timestamp') ?? 0;
        int now = DateTime.now().millisecondsSinceEpoch;
@@ -1702,11 +1695,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         if (_status == SOSStatus.preAlert) {
           statusIcon = "alarm";
           title = "🚨 SOS";
-          content = switch (_lastTrigger) {
-            AlertCause.fall => t.alertFallDetected,
-            AlertCause.inactivity => t.alertInactivityDetected,
-            _ => t.holdToCancel,
-          };
+          content = alertTitle(t, _lastTrigger) ?? t.holdToCancel;
         } else if (isActive && isMonitoringPaused) {
           statusIcon = "paused";
           final mins = pauseRemainingSeconds ~/ 60;

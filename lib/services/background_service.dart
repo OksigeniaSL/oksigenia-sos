@@ -17,6 +17,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
+import '../logic/alert_cause.dart';
 import '../utils/beacon_fix.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
@@ -158,11 +159,6 @@ const double _beaconDistanceM = 300.0;
 const int _beaconMinIntervalSeconds = 300;
 const int _beaconMaxUpdates = 20;
 const int _beaconWindowSeconds = 14400;
-
-// The alarm causes Sylvia knows. Anything else (a missing or older value)
-// counts as a fall, the previous default.
-String _alarmCause(Object? raw) =>
-    (raw == 'inactivity' || raw == 'manual') ? raw as String : 'fall';
 
 // Variables Globales
 Timer? _zombieTimer;
@@ -1357,9 +1353,9 @@ void onStart(ServiceInstance service) async {
   // resumeCountdown: segundos restantes al reanudar una alarma que sobrevivió
   // a un respawn del servicio (Android mató el isolate a mitad de cuenta atrás).
   //
-  // cause: 'fall', 'inactivity' or 'manual' (an SOS the user started from the
-  // UI). It names the alarm in the notification and travels to the UI.
-  Future<void> _lanzarAlarma({int? resumeCountdown, String cause = 'fall'}) async {
+  // cause (lib/logic/alert_cause.dart): it names the alarm in the notification
+  // and travels to the UI by name.
+  Future<void> _lanzarAlarma({int? resumeCountdown, AlertCause cause = AlertCause.fall}) async {
     // B6: guard de reentrada. Un segundo startAlarm con la cuenta atrás ya en
     // curso la reiniciaba a 30s. Me apoyo en el timer (no en _isAlarmActive, que
     // los llamantes internos fijan ANTES de llamar aquí). Se permite reentrar
@@ -1373,11 +1369,8 @@ void onStart(ServiceInstance service) async {
     _isAlarmActive = true;
     // What the notification says about this alarm. It used to say "impact
     // detected" for an inactivity alarm and for a manual SOS too.
-    final String causeText = switch (cause) {
-      'inactivity' => _texts['alertInactivityDetected'] ?? 'INACTIVITY DETECTED!',
-      'manual' => 'SOS',
-      _ => _texts['alertFallDetected'] ?? 'IMPACT DETECTED!',
-    };
+    final String causeText = (cause.titleKey != null ? _texts[cause.titleKey!] : null) ??
+        cause.fallbackTitle;
     final String holdText = _texts['holdToCancel'] ?? 'Hold to cancel';
     // A2: calentar el GPS ya — la cuenta atrás de 30s es la ventana de warmup.
     _startGpsWarmup();
@@ -1403,7 +1396,7 @@ void onStart(ServiceInstance service) async {
         await prefs.setInt('alarm_start_timestamp', DateTime.now().millisecondsSinceEpoch);
         // With the UI closed nobody else writes it, and a respawn (or the UI,
         // when it opens) would name the alarm after the previous one.
-        await prefs.setString(PreferencesService.keyAlarmCause, cause);
+        await prefs.setString(PreferencesService.keyAlarmCause, cause.name);
       }
       await prefs.setBool('is_alarm_active', true);
     } catch (e) {
@@ -1447,7 +1440,7 @@ void onStart(ServiceInstance service) async {
       // se degrada al parar), así que es redundante.
       // M7: la causa acompaña al evento; sin ella la UI mostraba SIEMPRE "caída"
       // aunque la alarma fuese por inactividad.
-      service.invoke("onAlarmTriggered", {"cause": cause});
+      service.invoke("onAlarmTriggered", {"cause": cause.name});
     } catch (e) {
       print("SYLVIA: ❌ onAlarmTriggered: $e");
     }
@@ -1481,7 +1474,7 @@ void onStart(ServiceInstance service) async {
           title: "${_texts['alertSendingIn']} $_zombieCountdown s",
           // The countdown replaces the title one second in: the cause stays
           // readable here for the rest of the pre-alert.
-          body: cause == 'manual' ? holdText : "$causeText · $holdText",
+          body: cause.titleKey == null ? holdText : "$causeText · $holdText",
           notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
                   alarmChannelId, 'Oksigenia SOS Alarm',
@@ -1835,7 +1828,7 @@ void onStart(ServiceInstance service) async {
       if (secondsInactive > _inactivityLimitSeconds) {
         print("SYLVIA BACKGROUND: 💤 INACTIVIDAD DETECTADA ($secondsInactive s)");
         _isAlarmActive = true;
-        _lanzarAlarma(cause: 'inactivity');
+        _lanzarAlarma(cause: AlertCause.inactivity);
       }
     });
   }
@@ -1993,7 +1986,7 @@ void onStart(ServiceInstance service) async {
             ? (DateTime.now().millisecondsSinceEpoch - startMs) ~/ 1000
             : 9999;
         _logSentinel("SYLVIA BOOT: 🚨 Alarma activa detectada tras respawn (${elapsed}s transcurridos)");
-        final String savedCause = _alarmCause(prefs.getString(PreferencesService.keyAlarmCause));
+        final AlertCause savedCause = AlertCause.parse(prefs.getString(PreferencesService.keyAlarmCause));
         // A reboot since the alarm started means someone switched the phone
         // off and on: they are at it, and sending 2 s after the PIN would give
         // them no chance to cancel. Only a service killed by Android resumes.
@@ -2186,9 +2179,9 @@ void onStart(ServiceInstance service) async {
     });
 
     // The UI says why it starts the alarm (a manual SOS, or its own inactivity
-    // timer). Without a cause it is an older caller: 'fall', as before.
+    // timer). Without a cause it is an older caller: a fall, as before.
     service.on('startAlarm').listen(
-        (event) => _lanzarAlarma(cause: _alarmCause(event?['cause'])));
+        (event) => _lanzarAlarma(cause: AlertCause.parse(event?['cause'])));
 
     service.on('stopAlarm').listen((event) async {
       _logSentinel("SYLVIA SERVICE: 🛑 Recibida orden de STOP ALARM");
