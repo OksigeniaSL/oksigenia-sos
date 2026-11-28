@@ -318,7 +318,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet.';
+      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten).';
 
   @override
   String get aboutVersion => 'Version';

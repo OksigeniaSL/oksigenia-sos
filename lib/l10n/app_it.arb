@@ -98,7 +98,7 @@
     "menuShareLogSubtitle": "Per segnalare un problema. Numeri nascosti, posizioni arrotondate a circa 100 m.",
     "shareLogEmpty": "Non c'è ancora un registro.",
     "shadowModeTitle": "Modalità registrazione (beta)",
-    "shadowModeBody": "Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l'allarme. Consuma un po' più di batteria e fino a 25 MB. Si invia con «Condividi il registro».",
+    "shadowModeBody": "Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l'allarme. Consuma un po' più di batteria e fino a 25 MB. Si invia con «Condividi il registro». Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività).",
     "aboutVersion": "Versione",
     "aboutDisclaimer": "Note Legali",
     "aboutPrivacy": "Informativa Privacy",

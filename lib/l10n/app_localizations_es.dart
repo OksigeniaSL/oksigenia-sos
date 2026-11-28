@@ -323,7 +323,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas. No suena nunca ni cambia la alarma. Gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro».';
+      'Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas. No suena nunca ni cambia la alarma. Gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro». En Parapente anota el vuelo: despegue, aterrizaje y si habría preguntado (activa el Monitor de Inactividad).';
 
   @override
   String get aboutVersion => 'Versión';

@@ -15,6 +15,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:another_telephony/telephony.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../detector/flight_recorder.dart';
 import '../detector/shadow_recorder.dart';
 import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
@@ -300,6 +301,11 @@ void onStart(ServiceInstance service) async {
   ShadowRecorder? _shadow;
   bool _shadowEnabled = false;
   String _shadowProfile = '';
+  // Record mode in Paragliding (lib/detector/flight_recorder.dart): flight
+  // phases from the accelerometer, the barometer and the GPS speed.
+  FlightRecorder? _flight;
+  StreamSubscription<BarometerEvent>? _baroSub;
+  StreamSubscription<Position>? _flightGpsSub;
   Timer? _yellowTimer;
   Timer? _shieldTimer;
 
@@ -793,6 +799,8 @@ void onStart(ServiceInstance service) async {
     _logSentinel("SYLVIA SERVICE: 🌙 Nada activo ($reason) → deteniendo servicio y liberando wakelock");
     _accSub?.cancel(); _accSub = null;
     _rawAccSub?.cancel(); _rawAccSub = null;
+    _baroSub?.cancel(); _baroSub = null; // record mode in Paragliding
+    _flightGpsSub?.cancel(); _flightGpsSub = null;
     _inactivityCheckTimer?.cancel();
     _zombieTimer?.cancel();
     _yellowTimer?.cancel();
@@ -1650,13 +1658,17 @@ void onStart(ServiceInstance service) async {
   // Paragliding (step 6 of the work order) will be added here too.
   bool impactDetectionArmed() => _isMonitoringImpact && _impactDetectionEnabled;
 
+  // Record mode in Paragliding: the flight phases need the walking check, so
+  // the sensors run at the full rate there too.
+  bool flightRecordWanted() => _shadowEnabled && activeProfileName == 'paragliding';
+
   void _startSensorListener() {
     if (_accSub != null) return;
     // Fall detection needs ~50 Hz and the raw stream (it confirms impacts).
     // With only inactivity to watch (profiles without impact detection, or
     // falls switched off) movement is all that counts: ~5 Hz and no raw
     // stream, a tenth of the events the service handled before.
-    final bool fast = impactDetectionArmed();
+    final bool fast = impactDetectionArmed() || flightRecordWanted();
     _sensorRateFast = fast;
     _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores... (${fast ? '~50 Hz' : '~5 Hz, solo inactividad'})");
     _lastRawSample = DateTime.now();
@@ -1676,6 +1688,7 @@ void onStart(ServiceInstance service) async {
         _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
         _detector.onRaw(e.x, e.y, e.z, nowMs());
         _shadow?.onRaw(e.x, e.y, e.z, nowMs());
+        _flight?.onRaw(e.x, e.y, e.z, nowMs());
       }, onError: (err) {
         // A1: sin esto, un error de plataforma cancelaba la suscripción en
         // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
@@ -1693,10 +1706,11 @@ void onStart(ServiceInstance service) async {
       final bool isPaused = _pausedUntil.isAfter(DateTime.now());
       // Record mode sees the same samples; it stops while an alarm runs, in the
       // 10 s after a cancel and during a pause, as the real detector does.
-      _shadow?.onLinear(event.x, event.y, event.z, nowMs(),
-          blocked: _isAlarmActive ||
-              isPaused ||
-              DateTime.now().difference(_lastStopTimestamp).inSeconds < 10);
+      final bool recordBlocked = _isAlarmActive ||
+          isPaused ||
+          DateTime.now().difference(_lastStopTimestamp).inSeconds < 10;
+      _shadow?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
+      _flight?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
       final LinearOutcome? out = _detector.onLinear(
         event.x, event.y, event.z, nowMs(),
         // The 10 s after a cancel, an alarm in course, the 3 s shield.
@@ -1737,7 +1751,7 @@ void onStart(ServiceInstance service) async {
   // other rate (falls switched on or off, a profile with or without impact
   // detection).
   void _ensureSensorListener() {
-    final bool wantFast = impactDetectionArmed();
+    final bool wantFast = impactDetectionArmed() || flightRecordWanted();
     if (_accSub != null && _sensorRateFast != wantFast) {
       _accSub?.cancel(); _accSub = null;
       _rawAccSub?.cancel(); _rawAccSub = null;
@@ -1745,20 +1759,20 @@ void onStart(ServiceInstance service) async {
     _startSensorListener();
   }
 
-  Future<void> _saveShadowRecording(ShadowRecording rec) async {
+  // Writes one record-mode file to shadow/ and keeps the folder under ~25 MB,
+  // the oldest out first. [what] goes after the time and the profile.
+  Future<void> _saveShadowFile(String what, String content, {DateTime? at}) async {
     try {
       Directory? base = await getExternalStorageDirectory();
       base ??= await getApplicationDocumentsDirectory();
       final Directory dir = Directory('${base.path}/shadow');
       await dir.create(recursive: true);
-      // Wall-clock time of the impact, sortable, for the file name.
-      final DateTime at = DateTime.now().subtract(Duration(milliseconds: nowMs() - rec.impactAtMs));
+      final DateTime when = at ?? DateTime.now();
       String two(int v) => v.toString().padLeft(2, '0');
-      final String stamp = '${at.year}${two(at.month)}${two(at.day)}-'
-          '${two(at.hour)}${two(at.minute)}${two(at.second)}';
-      final String name = '${stamp}_${activeProfileName}_${rec.impactG.toStringAsFixed(1)}G_${rec.outcome.name}.csv';
-      await File('${dir.path}/$name').writeAsString(rec.toCsv());
-      // At most ~25 MB of recordings: the oldest go first.
+      final String stamp = '${when.year}${two(when.month)}${two(when.day)}-'
+          '${two(when.hour)}${two(when.minute)}${two(when.second)}';
+      final String name = '${stamp}_${activeProfileName}_$what.csv';
+      await File('${dir.path}/$name').writeAsString(content);
       final List<File> files = dir.listSync().whereType<File>().toList()
         ..sort((a, b) => a.path.compareTo(b.path));
       int total = files.fold(0, (sum, f) => sum + f.lengthSync());
@@ -1773,10 +1787,58 @@ void onStart(ServiceInstance service) async {
     }
   }
 
+  Future<void> _saveShadowRecording(ShadowRecording rec) => _saveShadowFile(
+      '${rec.impactG.toStringAsFixed(1)}G_${rec.outcome.name}', rec.toCsv(),
+      // Wall-clock time of the impact, for the file name.
+      at: DateTime.now().subtract(Duration(milliseconds: nowMs() - rec.impactAtMs)));
+
+  void _stopFlightRecord() {
+    _baroSub?.cancel();
+    _baroSub = null;
+    _flightGpsSub?.cancel();
+    _flightGpsSub = null;
+    if (_flight != null) _logSentinel("SYLVIA FLIGHT: record mode off");
+    _flight = null;
+  }
+
+  void _startFlightRecord() {
+    if (_flight != null) return;
+    final FlightRecorder flight = FlightRecorder(
+      log: _logSentinel,
+      onTrace: (name, csv) => _saveShadowFile(name, csv),
+    )..reset(nowMs());
+    _flight = flight;
+    _logSentinel("SYLVIA FLIGHT: record mode on (paragliding, never sounds)");
+    _baroSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval).listen(
+        (e) => _flight?.onPressure(e.pressure, nowMs()),
+        onError: (err) {
+      // No barometer: GPS speed alone tells take-off and landing.
+      _logSentinel("SYLVIA FLIGHT: no barometer ($err), GPS speed only");
+      _baroSub?.cancel();
+      _baroSub = null;
+    }, cancelOnError: true);
+    try {
+      _flightGpsSub = Geolocator.getPositionStream(
+        locationSettings: AndroidSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 0,
+          forceLocationManager: true,
+          intervalDuration: const Duration(seconds: 2),
+        ),
+      ).listen((p) => _flight?.onGps(p.speed, p.accuracy, nowMs()), onError: (_) {});
+    } catch (_) {}
+  }
+
   // Starts, refreshes or stops record mode for what is armed now. A new
   // profile brings its own observation time and rhythm bound; the shadow
   // threshold stays at 4 G.
   void _configureShadow() {
+    // Paragliding: flight phases, while the sensors run (inactivity armed).
+    if (flightRecordWanted() && _accSub != null) {
+      _startFlightRecord();
+    } else {
+      _stopFlightRecord();
+    }
     final bool want = _shadowEnabled && impactDetectionArmed();
     if (!want) {
       if (_shadow != null) _logSentinel("SYLVIA SHADOW: record mode off");
@@ -2037,8 +2099,8 @@ void onStart(ServiceInstance service) async {
       if (savedFall || savedInactivity) {
         _isMonitoringImpact = savedFall;
         _isMonitoringInactivity = savedInactivity;
-        _ensureSensorListener();
         _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _ensureSensorListener();
         _configureShadow();
         if (_isMonitoringInactivity) {
           _scheduleInactivityAlarmClock();
@@ -2097,6 +2159,7 @@ void onStart(ServiceInstance service) async {
       await _clearSosRetry('system stopped');
       _accSub?.cancel();
       _rawAccSub?.cancel();
+      _stopFlightRecord();
       _inactivityCheckTimer?.cancel();
       _zombieTimer?.cancel();
       _yellowTimer?.cancel();
@@ -2192,10 +2255,11 @@ void onStart(ServiceInstance service) async {
           _activarEscudo(segundos: 4);
           _lastMovementTime = DateTime.now();
         }
-        _ensureSensorListener();
-        // Record mode is a setting of the UI isolate: read it fresh.
+        // Record mode is a setting of the UI isolate: read it fresh, before
+        // the sensors start (Paragliding record mode needs the full rate).
         try { await prefs.reload(); } catch (_) {}
         _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _ensureSensorListener();
         _configureShadow();
         if (changed) {
           if (_isMonitoringInactivity) {

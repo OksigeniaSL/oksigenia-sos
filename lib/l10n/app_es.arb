@@ -96,7 +96,7 @@
     "menuShareLogSubtitle": "Para avisar de un fallo. Sin números de teléfono y con la posición redondeada a unos 100 m.",
     "shareLogEmpty": "Todavía no hay registro.",
     "shadowModeTitle": "Modo registro (beta)",
-    "shadowModeBody": "Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas. No suena nunca ni cambia la alarma. Gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro».",
+    "shadowModeBody": "Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas. No suena nunca ni cambia la alarma. Gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro». En Parapente anota el vuelo: despegue, aterrizaje y si habría preguntado (activa el Monitor de Inactividad).",
     "aboutVersion": "Versión",
     "aboutDisclaimer": "Aviso Legal",
     "aboutPrivacy": "Política de Privacidad",

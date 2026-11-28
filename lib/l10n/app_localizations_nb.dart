@@ -322,7 +322,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen».';
+      'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen». Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor).';
 
   @override
   String get aboutVersion => 'Versjon';
