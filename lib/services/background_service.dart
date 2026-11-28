@@ -361,10 +361,12 @@ void onStart(ServiceInstance service) async {
       
       await _audioPlayer!.setAudioContext(AudioContext(
         android: AudioContextAndroid(
-            // false: forcing the speakerphone needs MODIFY_AUDIO_SETTINGS, which
-            // the app does not have, and Android refused it on every alarm. An
-            // alarm-usage sound already plays on the speaker, also with
-            // headphones plugged in.
+            // false: an alarm-usage sound already plays on the speaker, also
+            // with headphones plugged in. audioplayers still calls setMode and
+            // setSpeakerphoneOn whenever a context is applied, whatever the
+            // values, and Android refuses both without MODIFY_AUDIO_SETTINGS:
+            // the warning in the log is harmless (the siren sounds; checked on
+            // a Pixel 7a, 28-11-2026) and not worth a permission.
             isSpeakerphoneOn: false,
             stayAwake: true,
             contentType: AndroidContentType.sonification,
