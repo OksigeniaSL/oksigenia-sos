@@ -815,7 +815,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String pauseResumesIn(Object time) {
-    return '⏸ In pausa · riprende in $time';
+    return 'In pausa · riprende in $time';
   }
 
   @override

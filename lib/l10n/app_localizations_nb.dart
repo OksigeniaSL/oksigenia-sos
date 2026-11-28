@@ -807,7 +807,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String pauseResumesIn(Object time) {
-    return '⏸ Pause · $time igjen';
+    return 'Pause · $time igjen';
   }
 
   @override

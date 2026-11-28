@@ -237,7 +237,7 @@
     "btnEnableFullScreenIntent": "Włącz",
     "pauseMonitoringSheet": "Wstrzymaj cały monitoring na… (wznowi się sam)",
     "pauseTitle": "Monitoring wstrzymany",
-    "pauseResumesIn": "⏸ Wstrzymano · pozostało {time}",
+    "pauseResumesIn": "Wstrzymano · pozostało {time}",
     "pauseResumeNow": "Wznów teraz",
     "pauseResumedMsg": "Monitoring wznowiony",
     "pauseHoldHint": "Przytrzymaj, aby wstrzymać",

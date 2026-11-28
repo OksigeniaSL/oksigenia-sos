@@ -237,7 +237,7 @@
     "btnEnableFullScreenIntent": "Activar",
     "pauseMonitoringSheet": "Pausar toda la monitorización durante… (se reanuda sola)",
     "pauseTitle": "Monitorización pausada",
-    "pauseResumesIn": "⏸ Pausado · {time} restantes",
+    "pauseResumesIn": "Pausado · {time} restantes",
     "pauseResumeNow": "Reanudar ahora",
     "pauseResumedMsg": "Monitorización reanudada",
     "pauseHoldHint": "Mantén para pausar",

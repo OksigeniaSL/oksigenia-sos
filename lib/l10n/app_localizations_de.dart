@@ -803,7 +803,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String pauseResumesIn(Object time) {
-    return '⏸ Pausiert · noch $time';
+    return 'Pausiert · noch $time';
   }
 
   @override

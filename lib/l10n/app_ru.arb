@@ -237,7 +237,7 @@
     "btnEnableFullScreenIntent": "Включить",
     "pauseMonitoringSheet": "Приостановить весь мониторинг на… (возобновится сам)",
     "pauseTitle": "Мониторинг приостановлен",
-    "pauseResumesIn": "⏸ Пауза · осталось {time}",
+    "pauseResumesIn": "Пауза · осталось {time}",
     "pauseResumeNow": "Возобновить",
     "pauseResumedMsg": "Мониторинг возобновлён",
     "pauseHoldHint": "Удерживайте для паузы",

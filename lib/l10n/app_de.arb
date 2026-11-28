@@ -237,7 +237,7 @@
     "btnEnableFullScreenIntent": "Aktivieren",
     "pauseMonitoringSheet": "Gesamte Überwachung pausieren für… (läuft danach von selbst weiter)",
     "pauseTitle": "Überwachung pausiert",
-    "pauseResumesIn": "⏸ Pausiert · noch {time}",
+    "pauseResumesIn": "Pausiert · noch {time}",
     "pauseResumeNow": "Jetzt fortsetzen",
     "pauseResumedMsg": "Überwachung fortgesetzt",
     "pauseHoldHint": "Halten zum Pausieren",

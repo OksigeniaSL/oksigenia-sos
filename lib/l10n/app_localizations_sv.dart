@@ -808,7 +808,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String pauseResumesIn(Object time) {
-    return '⏸ Pausad · återupptas om $time';
+    return 'Pausad · återupptas om $time';
   }
 
   @override

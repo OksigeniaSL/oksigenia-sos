@@ -809,7 +809,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String pauseResumesIn(Object time) {
-    return '⏸ Pausado · $time restantes';
+    return 'Pausado · $time restantes';
   }
 
   @override

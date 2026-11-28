@@ -237,7 +237,7 @@
     "btnEnableFullScreenIntent": "Aktiver",
     "pauseMonitoringSheet": "Sett all overvåking på pause i… (fortsetter av seg selv)",
     "pauseTitle": "Overvåking på pause",
-    "pauseResumesIn": "⏸ Pause · {time} igjen",
+    "pauseResumesIn": "Pause · {time} igjen",
     "pauseResumeNow": "Gjenoppta nå",
     "pauseResumedMsg": "Overvåking gjenopptatt",
     "pauseHoldHint": "Hold for å pause",

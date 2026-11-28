@@ -218,9 +218,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       builder: (context, child) {
         return Scaffold(
           backgroundColor: Colors.black, // 🟢 FONDO NEGRO TOTAL
+          // The bar says which activity is armed and changes it: the profile
+          // card took a fifth of the screen and pushed "stop" out of sight.
           appBar: AppBar(
-            title: Text(AppLocalizations.of(context)!.appTitle),
-            centerTitle: true,
+            title: _buildProfileSelector(AppLocalizations.of(context)!),
+            centerTitle: false,
+            titleSpacing: 0,
             elevation: 0,
             backgroundColor: Colors.black, // 🟢 ENCABEZADO NEGRO
             iconTheme: const IconThemeData(color: Colors.white), // Icono menú blanco
@@ -245,22 +248,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
 
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: 100),
+        padding: const EdgeInsets.only(bottom: 24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
 
-            const SizedBox(height: 10),
+            const SizedBox(height: 4),
 
-            // ACTIVITY PROFILE HERO — the screen's primary anchor. Tells the
-            // user at a glance what mode is armed and what it does. Replaces
-            // the old three-pill header so the most important configuration
-            // can't blend in with auxiliary state.
-            _buildProfileHero(l10n),
-
-            // ALERT BANNER — single conditional row covering permissions,
-            // monitoring-off (NO ARMED), and sentinel state. Silent when all
-            // is well; loud only when something needs attention.
+            // The status band first, and under it what to fix (DESIGN.md §4).
             _buildAlertBanner(l10n),
 
             // LIVE TRACKING CARD — arriba para separarlo del Stop y el SOS
@@ -537,11 +532,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               },
               Icons.timer_outlined,
               subtitle: l10n.toggleInactivitySub(_durationShort(_sosLogic.currentInactivityLimit)),
+              footer: _buildTelemetryPanel(l10n),
             ),
-            _buildTelemetryPanel(l10n),
 
-            // HOLD TO STOP — separación generosa respecto a los interruptores
-            const SizedBox(height: 30),
+            // HOLD TO STOP
+            const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               // Same screen-reader treatment as the SOS button.
@@ -649,7 +644,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     );
   }
 
-  Widget _buildQuickToggle(BuildContext context, String label, bool value, Function(bool) onChanged, IconData icon, {String? subtitle, String? unavailable}) {
+  Widget _buildQuickToggle(BuildContext context, String label, bool value, Function(bool) onChanged, IconData icon,
+      {String? subtitle, String? unavailable, Widget? footer}) {
     final l10n = AppLocalizations.of(context)!;
     // Above 150 % the 30 dp side margins left the title so little room that
     // "Inactividad" broke mid-word; give that room back to the text.
@@ -688,7 +684,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       child: Container(
         margin: EdgeInsets.symmetric(horizontal: side, vertical: 4),
         decoration: BoxDecoration(color: SosPalette.surface1, borderRadius: BorderRadius.circular(14)),
-        child: SwitchListTile(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          SwitchListTile(
           title: _WholeWordsText(label, style: const TextStyle(fontWeight: FontWeight.w700, color: SosPalette.ink, fontSize: 17)),
           subtitle: effectiveSubtitle != null
               ? Text(
@@ -757,6 +754,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             onChanged(newValue);
           },
         ),
+          if (footer != null) footer,
+        ]),
       ),
     );
   }
@@ -1033,93 +1032,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     }
   }
 
-  // Compact one-line summary of what the profile actually does, shown under the
-  // hero label so the user can verify behavior at a glance — the missing-signal
-  // that caused the wrong-profile incident on 2026-05-13.
-  String _profileSummary(AppLocalizations l10n, ActivityProfile p) {
-    final cfg = activityProfileConfigs[p]!;
-    final String gps = cfg.gpsIntervalSeconds < 60
-        ? "${cfg.gpsIntervalSeconds} s"
-        : "${cfg.gpsIntervalSeconds ~/ 60} min";
-
-    if (!cfg.impactDetectionEnabled) {
-      return l10n.homeSummaryNoImpact(gps);
-    }
-    return l10n.homeSummaryWithImpact(
-      cfg.yellowThreshold.toInt(),
-      cfg.observationSeconds,
-      gps,
-    );
-  }
-
-  Widget _buildProfileHero(AppLocalizations l10n) {
+  Widget _buildProfileSelector(AppLocalizations l10n) {
     final ActivityProfile current = PreferencesService().getActivityProfile();
-    const Color accent = SosPalette.ink;
-    final bool hasImpact = activityProfileConfigs[current]!.impactDetectionEnabled;
-    // Above 150 % the decorative icon gives its width to the profile name.
-    final bool largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => _showProfilePicker(l10n),
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: BoxDecoration(
-              color: SosPalette.surface1,
-              borderRadius: BorderRadius.circular(14),
-            ),
+    final String name = _profileLabel(l10n, current);
+    return Semantics(
+      button: true,
+      label: '${l10n.activityProfileTitle}: $name',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: () => _showProfilePicker(l10n),
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                if (!largeText) ...[
-                  Icon(_profileIcon(current), size: 32, color: SosPalette.ink2),
-                  const SizedBox(width: 14),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Not upper-cased: capitals are wider, and at 200 %
-                      // "SENDERISMO" no longer fitted and broke mid-word.
-                      _WholeWordsText(
-                        _profileLabel(l10n, current),
-                        style: TextStyle(
-                          color: accent,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          if (!hasImpact) ...[
-                            const Icon(Icons.warning_amber_rounded,
-                                size: 14, color: SosPalette.amber),
-                            const SizedBox(width: 4),
-                          ],
-                          Expanded(
-                            child: Text(
-                              _profileSummary(l10n, current),
-                              style: TextStyle(
-                                color: hasImpact
-                                    ? SosPalette.ink2
-                                    : SosPalette.amber,
-                                fontSize: 14,
-                                fontWeight: hasImpact
-                                    ? FontWeight.w400
-                                    : FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                Icon(_profileIcon(current), size: 24, color: SosPalette.ink),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: SosPalette.ink, fontSize: 19, fontWeight: FontWeight.w700)),
                 ),
-                const Icon(Icons.expand_more_rounded, size: 26, color: SosPalette.ink2),
+                const Icon(Icons.expand_more_rounded, size: 24, color: SosPalette.ink2),
               ],
             ),
           ),
@@ -1352,55 +1290,38 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     );
   }
 
+  // How long without moving, against the limit: a thin bar inside the
+  // inactivity switch, the figures in mono.
   Widget _buildTelemetryPanel(AppLocalizations l10n) {
     if (!_sosLogic.isInactivityMonitorActive) return const SizedBox.shrink();
-
     final elapsed = _sosLogic.inactivityElapsedSeconds;
     final limit = _sosLogic.currentInactivityLimit;
     final progress = (elapsed / limit).clamp(0.0, 1.0);
-
-    String fmt(int s) {
-      if (s < 60) return "$s ${l10n.timerSeconds}";
-      if (s < 3600) return "${s ~/ 60} min";
-      return "${s ~/ 3600} h";
-    }
-
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: SosPalette.surface1,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Wrap, not Row: with a large font the time goes under the title
-          // instead of running off the card.
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              spacing: 8,
-              children: [
-                Text(l10n.inactivityTitle,
-                    style: const TextStyle(color: SosPalette.ink2, fontSize: 14)),
-                Text("${fmt(elapsed)} / ${fmt(limit)}", style: sosMono(14)),
-              ],
+    return Semantics(
+      label: l10n.inactivityTitle,
+      value: '${_durationShort(elapsed)} / ${_durationShort(limit)}',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(2),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 4,
+                  backgroundColor: SosPalette.surface2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                      progress > 0.8 ? SosPalette.amber : SosPalette.ink2),
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: SosPalette.surface2,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                  progress > 0.8 ? SosPalette.amber : SosPalette.ink2),
-            ),
-          ),
-        ],
+            const SizedBox(width: 10),
+            Text('${_durationShort(elapsed)} / ${_durationShort(limit)}',
+                style: sosMono(13, color: SosPalette.ink2)),
+          ],
+        ),
       ),
     );
   }
@@ -1559,9 +1480,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                 const SizedBox(height: 6),
                 FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: sosMono(18))),
                 const SizedBox(height: 2),
-                Text(text,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 13, color: SosPalette.ink2)),
+                _WholeWordsText(text, style: const TextStyle(fontSize: 13, color: SosPalette.ink2)),
               ],
             ),
           ),

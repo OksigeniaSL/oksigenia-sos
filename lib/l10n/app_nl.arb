@@ -237,7 +237,7 @@
     "btnEnableFullScreenIntent": "Inschakelen",
     "pauseMonitoringSheet": "Alle bewaking pauzeren voor… (hervat vanzelf)",
     "pauseTitle": "Bewaking gepauzeerd",
-    "pauseResumesIn": "⏸ Gepauzeerd · hervat in {time}",
+    "pauseResumesIn": "Gepauzeerd · hervat in {time}",
     "pauseResumeNow": "Nu hervatten",
     "pauseResumedMsg": "Bewaking hervat",
     "pauseHoldHint": "Houd ingedrukt om te pauzeren",

@@ -1547,7 +1547,7 @@ abstract class AppLocalizations {
   /// No description provided for @pauseResumesIn.
   ///
   /// In en, this message translates to:
-  /// **'⏸ Paused · {time} remaining'**
+  /// **'Paused · {time} remaining'**
   String pauseResumesIn(Object time);
 
   /// No description provided for @pauseResumeNow.
