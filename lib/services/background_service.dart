@@ -297,6 +297,9 @@ void onStart(ServiceInstance service) async {
   bool _sentinelYellow = false;
   // When the impact under observation happened: a fall alarm's SMS says it.
   DateTime _lastImpactAt = DateTime.fromMillisecondsSinceEpoch(0);
+  // The post-SOS beacon is following the person, so the inactivity watch waits
+  // (decision 7, see the 5 s checker).
+  bool _beaconHoldsInactivity = false;
   // Whether the sensors run at the fall-detection rate (see _startSensorListener).
   bool _sensorRateFast = true;
   // Record mode (lib/detector/shadow_recorder.dart): a 4 G detector that never
@@ -2146,6 +2149,33 @@ void onStart(ServiceInstance service) async {
 
       if (DateTime.now().difference(_lastStopTimestamp).inSeconds < 10) return;
       if (!_isMonitoringInactivity || _isAlarmActive) return;
+
+      // Decision 7 (28-11-2026): after an SOS the beacon follows the person
+      // for 4 h. With inactivity armed, someone who stayed still got a full
+      // new SOS every hour, siren and countdown included, and each one
+      // restarted the beacon. While the beacon runs it is the watch: the
+      // inactivity clock stays at zero and the backstop is off; when the
+      // beacon ends, normal watching starts over. (The beacon tick above has
+      // just reloaded prefs, so this is the current value.)
+      bool beaconOn = false;
+      try {
+        beaconOn = (await SharedPreferences.getInstance()).getBool('beacon_active') ?? false;
+      } catch (_) {}
+      if (beaconOn) {
+        _lastMovementTime = DateTime.now();
+        if (!_beaconHoldsInactivity) {
+          _beaconHoldsInactivity = true;
+          _cancelInactivityAlarmClock();
+          _logSentinel("SYLVIA SERVICE: beacon running after the SOS: no new inactivity SOS while it lasts");
+        }
+        return;
+      }
+      if (_beaconHoldsInactivity) {
+        _beaconHoldsInactivity = false;
+        _lastMovementTime = DateTime.now();
+        _scheduleInactivityAlarmClock();
+        _logSentinel("SYLVIA SERVICE: beacon over: the inactivity watch starts over");
+      }
 
       final secondsInactive = DateTime.now().difference(_lastMovementTime).inSeconds;
       if (secondsInactive > _inactivityLimitSeconds) {
