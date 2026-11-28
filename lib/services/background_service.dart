@@ -1109,8 +1109,22 @@ void onStart(ServiceInstance service) async {
               at: p.timestamp,
               stale: posIsStale),
       batteryPct: batteryLevel,
+      test: prefs.getBool(PreferencesService.keySosEventTest) ?? false,
     );
     return (msgBody, sosPos);
+  }
+
+  // The 30 s test limit ends with its first SOS (decision 3): back to 1 h, in
+  // prefs and in the UI, with the backstop re-armed for it.
+  Future<void> _endInactivityTest() async {
+    const int normal = 3600;
+    _inactivityLimitSeconds = normal;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('inactivity_time', normal);
+    } catch (_) {}
+    service.invoke('inactivityLimitChanged', {'seconds': normal});
+    _logSentinel("SYLVIA SERVICE: test inactivity limit over: back to ${normal ~/ 60} min");
   }
 
   // Devuelve cuántos SMS salieron de verdad; 0 = el SOS NO se envió y el
@@ -1169,7 +1183,16 @@ void onStart(ServiceInstance service) async {
     }
     if (pending.isNotEmpty) await _queueSosRetry(pending);
 
-    if (sentCount > 0) {
+    // A test SOS (decision 3) arms no beacon, and the test limit goes back to
+    // 1 h right away, so no real emergency ever leaves marked as a test.
+    bool isTest = false;
+    try {
+      isTest = (await SharedPreferences.getInstance())
+              .getBool(PreferencesService.keySosEventTest) ?? false;
+    } catch (_) {}
+    if (isTest) await _endInactivityTest();
+
+    if (sentCount > 0 && !isTest) {
       if (sosPos != null) {
         await _activateBeacon(sosPos);
       } else {
@@ -1570,6 +1593,9 @@ void onStart(ServiceInstance service) async {
           AlertCause.manual => now,
         };
         await prefs.setInt(PreferencesService.keySosEventMs, eventAt.millisecondsSinceEpoch);
+        await prefs.setBool(PreferencesService.keySosEventTest,
+            cause == AlertCause.inactivity &&
+                _inactivityLimitSeconds <= PreferencesService.testInactivitySeconds);
       }
       await prefs.setBool('is_alarm_active', true);
     } catch (e) {

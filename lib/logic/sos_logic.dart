@@ -357,6 +357,15 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
     }));
 
+    // Sylvia ended the 30 s test limit after its SOS (decision 3).
+    _serviceSubscriptions.add(service.on("inactivityLimitChanged").listen((event) async {
+      final dynamic seconds = event?['seconds'];
+      if (seconds is! int) return;
+      _currentInactivityLimit = seconds;
+      await PreferencesService().saveInactivityTime(seconds);
+      notifyListeners();
+    }));
+
     _serviceSubscriptions.add(service.on("onLiveTrackingSent").listen((_) async {
       if (_isLiveTrackingActive) {
         _liveTrackingNextSend = DateTime.now().add(Duration(minutes: _liveTrackingIntervalMinutes));
@@ -1473,12 +1482,14 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     // now.
     final AlertCause cause = _status == SOSStatus.preAlert ? _lastTrigger : AlertCause.manual;
     DateTime eventAt = DateTime.now();
+    bool isTest = false;
     if (cause != AlertCause.manual) {
       try {
         final raw = await SharedPreferences.getInstance();
         await raw.reload();
         final int ms = raw.getInt(PreferencesService.keySosEventMs) ?? 0;
         if (ms > 0) eventAt = DateTime.fromMillisecondsSinceEpoch(ms);
+        isTest = raw.getBool(PreferencesService.keySosEventTest) ?? false;
       } catch (_) {}
     }
     final Position? p = sosPos;
@@ -1493,6 +1504,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           : SmsFix(lat: p.latitude, lon: p.longitude, accuracyM: p.accuracy,
               altitudeM: p.altitude, at: p.timestamp, stale: posIsStale),
       batteryPct: batteryLevel,
+      test: isTest,
     );
 
     // #13: qué contactos caen por encima del límite de SMS de Android (ver
@@ -1543,7 +1555,12 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
       // Smart Beacon: arm post-SOS position-update protocol. Sylvia (service)
       // polls these flags in _beaconTick from the inactivity checker loop.
-      if (sosPos != null) {
+      // Not after a test SOS (decision 3), which also ends the test limit.
+      if (isTest) {
+        _currentInactivityLimit = 3600;
+        await PreferencesService().saveInactivityTime(3600);
+      }
+      if (sosPos != null && !isTest) {
         final now = DateTime.now().millisecondsSinceEpoch;
         await sharedPrefs.setBool('beacon_active', true);
         await sharedPrefs.setDouble('beacon_origin_lat', sosPos.latitude);

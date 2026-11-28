@@ -42,6 +42,15 @@ class PreferencesService {
   // a retry hours later still says the right time.
   static const String keySosEventMs = 'sos_event_ms';
 
+  // The alarm in course came from the 30 s test inactivity limit (decision 3):
+  // its SMS says it is a test and arms no beacon. Kept with the alarm, not
+  // worked out from the limit, which goes back to 1 h right after the send: a
+  // retry of a test must never become a real SOS.
+  static const String keySosEventTest = 'sos_event_test';
+
+  /// The 30 s test limit of the inactivity monitor.
+  static const int testInactivitySeconds = 30;
+
   // Wall-clock time of the last boot, written by OksigeniaBootReceiver (Kotlin,
   // as "flutter.last_boot_wall_ms"). Tells a reboot from a service killed by
   // Android when an interrupted alarm comes back.
