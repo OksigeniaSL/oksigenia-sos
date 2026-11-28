@@ -105,6 +105,19 @@ class OksigeniaDevice {
     }
   }
 
+  /// Battery percent and whether it is charging, as the status bar shows
+  /// them; null when Android does not say.
+  static Future<({int percent, bool charging})?> battery() async {
+    try {
+      final m = await _channel.invokeMapMethod<Object?, Object?>('battery');
+      final int percent = (m?['percent'] as int?) ?? -1;
+      if (m == null || percent < 0) return null;
+      return (percent: percent, charging: (m['charging'] as bool?) ?? false);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<KeepAliveState?> keepAlive() async {
     try {
       final m = await _channel.invokeMapMethod<Object?, Object?>('keepAlive');

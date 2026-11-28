@@ -4,7 +4,9 @@ import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
+import android.os.BatteryManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Build
@@ -27,6 +29,10 @@ import io.flutter.plugin.common.MethodChannel
  * - openDndSettings / openDndAccessSettings: the system screens.
  * - keepAlive: the brand, and whether Android may pause the app when it is not
  *   used (Android 11+: it then takes away the permissions and stops alarms).
+ * - battery: level and charging from the sticky ACTION_BATTERY_CHANGED, what the
+ *   status bar shows. battery_plus asks the fuel gauge property instead, which
+ *   some phones do not report and which `dumpsys battery set` does not reach,
+ *   so the last-SMS rule could not be tested.
  * - openUnusedAppSettings / openBrandBatterySettings: the screens that keep it
  *   alive, the brand's own when it has one (26-11 study, B4-6), else the app's
  *   details. No permission.
@@ -119,6 +125,25 @@ class OksigeniaDevicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             "openDndSettings" -> result.success(open(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS) ||
                 open(Settings.ACTION_SOUND_SETTINGS))
             "openDndAccessSettings" -> result.success(open(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            "battery" -> {
+                val i = try {
+                    context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                } catch (_: Exception) { null }
+                if (i == null) {
+                    result.success(null)
+                } else {
+                    val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                    val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
+                    val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+                    val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+                    result.success(mapOf(
+                        "percent" to if (level >= 0 && scale > 0) level * 100 / scale else -1,
+                        "charging" to (plugged != 0 ||
+                            status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                            status == BatteryManager.BATTERY_STATUS_FULL),
+                    ))
+                }
+            }
             "keepAlive" -> {
                 // Exempt from "pause app activity if unused" (hibernation and
                 // the auto-revoke of permissions). Before Android 11 there is none.

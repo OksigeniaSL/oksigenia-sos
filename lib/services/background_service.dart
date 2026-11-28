@@ -691,7 +691,10 @@ void onStart(ServiceInstance service) async {
     lastBatteryCheck = now;
     dyingGaspBusy = true;
     try {
-      final int level = await _battery.batteryLevel;
+      // As the status bar shows it (the sticky battery intent): battery_plus
+      // reads a fuel-gauge property some phones do not report.
+      final battery = await OksigeniaDevice.battery();
+      final int level = battery?.percent ?? await _battery.batteryLevel;
       final prefs = await SharedPreferences.getInstance();
       final bool sentAlready = prefs.getBool(PreferencesService.keyDyingGaspSent) ?? false;
       if (level > 20) {
@@ -699,8 +702,12 @@ void onStart(ServiceInstance service) async {
         return;
       }
       if (level > 8 || sentAlready) return;
-      final BatteryState state = await _battery.batteryState;
-      if (state == BatteryState.charging || state == BatteryState.full) return;
+      if (battery != null) {
+        if (battery.charging) return;
+      } else {
+        final BatteryState state = await _battery.batteryState;
+        if (state == BatteryState.charging || state == BatteryState.full) return;
+      }
 
       await prefs.reload();
       final List<String> recipients = prefs.getStringList(PreferencesService.keyContacts) ?? [];
