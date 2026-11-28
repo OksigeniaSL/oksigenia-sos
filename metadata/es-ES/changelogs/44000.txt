@@ -1,0 +1,9 @@
+v4.4.0 — Gasta menos batería, se hace notar en silencio total y trae un modo registro para las pruebas de campo
+
+- Batería: en segundo plano la app ya no mantiene el GPS ni un segundo sensor de movimiento, y con solo el aviso por inactividad escucha diez veces menos. Medido: del 22 % al 16 % de un núcleo con caídas armadas, 1,9 % con solo inactividad.
+- «No molestar» en silencio total: la portada avisa, la linterna parpadea durante la alarma y, en Android 14 y anteriores, la alarma lo salta si lo permites.
+- Modo registro (beta, apagado por defecto): anota los golpes de más de 4 G y, en Parapente, las fases del vuelo, para ajustar la detección de caídas. Nunca suena. «Compartir registro» lo envía.
+- Consejos y un botón para la marca de tu móvil, para que no cierre la app, y un aviso si Android puede pausarla tras meses sin abrirla.
+- El último SMS antes de quedarse sin batería sale al 8 %, también con la app cerrada. Tras un reinicio durante una alarma, la cuenta atrás vuelve entera.
+- Una franja dice qué te está protegiendo, con palabras claras.
+- Un permiso nuevo, que solo se usa si lo concedes: el acceso a «No molestar» (Android 14 y anteriores).
