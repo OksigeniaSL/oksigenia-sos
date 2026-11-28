@@ -756,7 +756,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       _audioPlayer = AudioPlayer();
       await _audioPlayer!.setAudioContext(AudioContext(
          android: AudioContextAndroid(
-             isSpeakerphoneOn: true, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
+             isSpeakerphoneOn: false, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
          ),
          iOS: AudioContextIOS(category: AVAudioSessionCategory.playback)
       ));
@@ -1554,7 +1554,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         _audioPlayer = AudioPlayer();
         await _audioPlayer!.setAudioContext(AudioContext(
            android: AudioContextAndroid(
-               isSpeakerphoneOn: true, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
+               isSpeakerphoneOn: false, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
            ),
            iOS: AudioContextIOS(category: AVAudioSessionCategory.playback)
         ));

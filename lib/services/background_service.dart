@@ -360,7 +360,11 @@ void onStart(ServiceInstance service) async {
       
       await _audioPlayer!.setAudioContext(AudioContext(
         android: AudioContextAndroid(
-            isSpeakerphoneOn: true,
+            // false: forcing the speakerphone needs MODIFY_AUDIO_SETTINGS, which
+            // the app does not have, and Android refused it on every alarm. An
+            // alarm-usage sound already plays on the speaker, also with
+            // headphones plugged in.
+            isSpeakerphoneOn: false,
             stayAwake: true,
             contentType: AndroidContentType.sonification,
             usageType: AndroidUsageType.alarm,
