@@ -25,6 +25,7 @@ import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
 import '../utils/geo_links.dart';
 import '../utils/sms_budget.dart';
+import '../utils/sos_message.dart';
 import '../utils/sms_splitter.dart';
 import '../utils/sms_text.dart';
 import '../utils/sos_sms.dart';
@@ -239,6 +240,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'statusSendRetrying': l10n.statusSendRetrying,
         'statusReady': l10n.statusReady,
         'smsHelpMessage': l10n.smsHelpMessage,
+        ..._smsTexts(l10n).toMap(),
         'smsDyingGasp': l10n.smsDyingGasp,
         'pauseTitle': l10n.pauseTitle,
         // Sylvia fills in {time} on every refresh of the pause notification.
@@ -1403,10 +1405,21 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   // Nota del SOS cuando el usuario no ha escrito la suya: el mensaje de ayuda en
   // el idioma de la app.
-  Future<String> _defaultSosNote() async {
-    final t = await _l10nNow();
-    return t.smsHelpMessage.isEmpty ? "HELP!" : t.smsHelpMessage;
-  }
+  // The SMS sentences in the app's language, with "{time}" and "{pct}" left
+  // for composeSosSms to fill. Sylvia gets them through _serviceTexts.
+  SmsTexts _smsTexts(AppLocalizations l) => SmsTexts(
+        causeFall: l.smsCauseFall('{time}'),
+        causeInactivity: l.smsCauseInactivity('{time}'),
+        causeManual: l.smsCauseManual('{time}'),
+        oldFix: l.smsOldFix('{time}'),
+        noFix: l.smsNoFix,
+        whatToDo: l.smsWhatToDo,
+        whatToDoNoFix: l.smsWhatToDoNoFix,
+        testHeader: l.smsTestHeader,
+        batteryLow: l.smsBatteryLow('{pct}'),
+        lastPosition: l.smsLastPosition('{time}'),
+        noPosition: l.smsNoPosition,
+      );
 
   /// #13: recalcula si el SOS cabe en el límite de SMS de Android (contactos ×
   /// partes del peor SOS posible). Barato, pero se espacia 15 s salvo [force].
@@ -1415,8 +1428,11 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     _smsBudgetCheckedAt = DateTime.now();
     final prefs = PreferencesService();
     final String custom = prefs.getSosMessage();
-    final String note = custom.isNotEmpty ? custom : await _defaultSosNote();
-    _smsBudget = await sosSmsBudget(contacts: prefs.getContacts().length, note: note);
+    // Only the person's own note: the cause line and what to do replaced the
+    // old default "HELP!" note (decision 4).
+    final String note = custom;
+    _smsBudget = await sosSmsBudget(
+        contacts: prefs.getContacts().length, note: note, texts: _smsTexts(await _l10nNow()));
   }
 
   Future<void> sendSOS() async {
@@ -1437,46 +1453,47 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     int batteryLevel = 0;
     try { batteryLevel = await _battery.batteryLevel; } catch (_) {}
 
-    // Nota (personalizada o de ayuda), colocada tras el enlace de Maps para que
-    // las coordenadas viajen en el primer SMS.
-    final String note = customNote.isNotEmpty ? customNote : await _defaultSosNote();
-
-    // #12: sin emojis en el cuerpo (fuerzan UCS-2 → más piezas). Ver sms_splitter.
-    // Mismo formato que worstCaseSosBody (sms_budget.dart): si cambia, cambiar ambos.
-    String msgBody = sosSmsHeader;
-
     Position? sosPos;
+    bool posIsStale = false;
     try {
-      try {
-        // 15 s like Sylvia: 5 s from cold almost always ended in lastKnown.
-        final LocationSettings locationSettings = AndroidSettings(
-            accuracy: LocationAccuracy.high,
-            forceLocationManager: true,
-            timeLimit: const Duration(seconds: 15));
-        sosPos = await Geolocator.getCurrentPosition(locationSettings: locationSettings);
-      } catch (_) {
-        sosPos = await Geolocator.getLastKnownPosition();
-      }
-      if (sosPos != null) {
-        _setStatus(SOSStatus.locationFixed);
-        // An old fix presented as the current position misleads a rescue:
-        // say how old it is, as Sylvia does.
-        final int fixAgeSec = DateTime.now().difference(sosPos.timestamp).inSeconds;
-        // La nota del usuario justo bajo la cabecera (se lee primero); después
-        // el bloque de ubicación (geo: + Google + OSM) y la línea técnica.
-        msgBody += "\n$note";
-        msgBody += "\n${geoLinks(sosPos.latitude, sosPos.longitude)}";
-        msgBody += "\n${sosTechLine(batteryPct: batteryLevel, altitudeM: sosPos.altitude, accuracyM: sosPos.accuracy, fixAgeSeconds: fixAgeSec)}";
-      } else {
-        msgBody += "\n$note";
-        msgBody += "\n(GPS Error/Timeout)";
-        msgBody += "\nBat: $batteryLevel% (No Loc)";
-      }
-    } catch (e) {
-      msgBody += "\n$note";
-      msgBody += "\n(GPS Error/Timeout)";
-      msgBody += "\nBat: $batteryLevel% (No Loc)";
+      // 15 s like Sylvia: 5 s from cold almost always ended in lastKnown.
+      final LocationSettings locationSettings = AndroidSettings(
+          accuracy: LocationAccuracy.high,
+          forceLocationManager: true,
+          timeLimit: const Duration(seconds: 15));
+      sosPos = await Geolocator.getCurrentPosition(locationSettings: locationSettings);
+    } catch (_) {
+      try { sosPos = await Geolocator.getLastKnownPosition(); } catch (_) {}
+      posIsStale = sosPos != null;
     }
+    if (sosPos != null) _setStatus(SOSStatus.locationFixed);
+
+    // The same SMS Sylvia sends (decision 4): an SOS from the alarm screen
+    // keeps the alarm's cause and time; one from the button is a manual SOS,
+    // now.
+    final AlertCause cause = _status == SOSStatus.preAlert ? _lastTrigger : AlertCause.manual;
+    DateTime eventAt = DateTime.now();
+    if (cause != AlertCause.manual) {
+      try {
+        final raw = await SharedPreferences.getInstance();
+        await raw.reload();
+        final int ms = raw.getInt(PreferencesService.keySosEventMs) ?? 0;
+        if (ms > 0) eventAt = DateTime.fromMillisecondsSinceEpoch(ms);
+      } catch (_) {}
+    }
+    final Position? p = sosPos;
+    final String msgBody = composeSosSms(
+      t: _smsTexts(await _l10nNow()),
+      cause: cause,
+      eventAt: eventAt,
+      now: DateTime.now(),
+      note: customNote,
+      fix: p == null
+          ? null
+          : SmsFix(lat: p.latitude, lon: p.longitude, accuracyM: p.accuracy,
+              altitudeM: p.altitude, at: p.timestamp, stale: posIsStale),
+      batteryPct: batteryLevel,
+    );
 
     // #13: qué contactos caen por encima del límite de SMS de Android (ver
     // _enviarSMSZombie en Sylvia).

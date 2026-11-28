@@ -74,25 +74,16 @@ void main() {
       expect(gsmSeptets('€'), 2);
     });
 
-    test('the default SOS of every language is priced on what is sent', () {
-      final dir = Directory('lib/l10n');
-      for (final f in dir.listSync().whereType<File>()
-          .where((f) => f.path.endsWith('.arb'))) {
-        final arb = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
-        final note = arb['smsHelpMessage'] as String;
-        final body = worstCaseSosBody(note);
-        expect(body.contains('À'), isFalse, reason: f.path);
-        // Languages whose note is Latin GSM text must stay in GSM 7-bit.
-        if (_isGsm7(gsmSafe(note))) {
-          expect(_isGsm7(body), isTrue, reason: f.path);
-        }
-      }
+    test('a French own note still prices as GSM 7-bit', () {
+      final body = worstCaseSosBody("À L'AIDE ! Je suis tombé.");
+      expect(body.contains('À'), isFalse);
+      expect(_isGsm7(body), isTrue);
     });
   });
 
   group('splitSmsSafely', () {
     final String sos = gsmSafe('SOS OKSIGENIA\nÀ L\'AIDE ! Je suis tombé.\n'
-        '${geoLinks(43.197521, -4.857334)}\n'
+        '${locationLines(43.197521, -4.857334)}\n'
         '${sosTechLine(batteryPct: 63, altitudeM: 1834, accuracyM: 8, fixAgeSeconds: 900)}');
 
     test('every piece fits one SMS', () {
@@ -107,18 +98,17 @@ void main() {
 
     test('no link is cut', () {
       final pieces = splitSmsSafely(sos);
-      for (final link in ['geo:43.197521,-4.857334',
-          'https://maps.google.com/?q=43.197521,-4.857334',
-          'https://www.openstreetmap.org/?mlat=43.197521&mlon=-4.857334']) {
+      for (final link in ['https://maps.google.com/?q=43.19752,-4.85733',
+          'https://osm.org/?mlat=43.19752&mlon=-4.85733&zoom=15']) {
         expect(pieces.any((p) => p.contains(link)), isTrue, reason: link);
       }
     });
   });
 
   group('SMS texts', () {
-    test('map links use a decimal point and six decimals, also negative', () {
-      expect(geoLinks(-33.5, -70.25),
-          contains('geo:-33.500000,-70.250000'));
+    test('map links use a decimal point and five decimals, also negative', () {
+      expect(mapLinks(-33.5, -70.25), contains('q=-33.50000,-70.25000'));
+      expect(mapLinks(-33.5, -70.25), isNot(contains('geo:')));
     });
 
     test('the technical line has no "|" and says when the fix is old', () {

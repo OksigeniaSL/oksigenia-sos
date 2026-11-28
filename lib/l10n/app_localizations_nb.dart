@@ -415,6 +415,54 @@ class AppLocalizationsNb extends AppLocalizations {
   String get gpsNoPermission => 'Ingen tillatelse';
 
   @override
+  String smsCauseFall(String time) {
+    return 'Mulig fall kl. $time, alarmen ble ikke avbrutt.';
+  }
+
+  @override
+  String smsCauseInactivity(String time) {
+    return 'Ingen bevegelse siden kl. $time, alarmen ble ikke avbrutt.';
+  }
+
+  @override
+  String smsCauseManual(String time) {
+    return 'Jeg trykket på SOS kl. $time.';
+  }
+
+  @override
+  String smsOldFix(String time) {
+    return 'Posisjon fra kl. $time, ikke aktuell:';
+  }
+
+  @override
+  String get smsNoFix =>
+      'Ingen GPS-posisjon ennå: den kommer så snart jeg har en.';
+
+  @override
+  String get smsWhatToDo =>
+      'Ring meg. Svarer jeg ikke, ring nødnummeret og oppgi disse koordinatene.';
+
+  @override
+  String get smsWhatToDoNoFix => 'Ring meg. Svarer jeg ikke, ring nødnummeret.';
+
+  @override
+  String get smsTestHeader =>
+      'TEST av Oksigenia SOS, IKKE en nødsituasjon: ikke ring noen. Et ekte varsel ser slik ut:';
+
+  @override
+  String smsBatteryLow(String pct) {
+    return 'OKSIGENIA: batteriet på $pct%, telefonen min slår seg snart av og slutter å passe på meg. Ikke et SOS.';
+  }
+
+  @override
+  String smsLastPosition(String time) {
+    return 'Siste posisjon $time:';
+  }
+
+  @override
+  String get smsNoPosition => 'Ingen GPS-posisjon.';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override

@@ -413,6 +413,55 @@ class AppLocalizationsFr extends AppLocalizations {
   String get gpsNoPermission => 'Sans autorisation';
 
   @override
+  String smsCauseFall(String time) {
+    return 'Chute possible à $time, alarme non annulée.';
+  }
+
+  @override
+  String smsCauseInactivity(String time) {
+    return 'Immobile depuis $time, alarme non annulée.';
+  }
+
+  @override
+  String smsCauseManual(String time) {
+    return 'J\'ai appuyé sur SOS à $time.';
+  }
+
+  @override
+  String smsOldFix(String time) {
+    return 'Position de $time, pas actuelle :';
+  }
+
+  @override
+  String get smsNoFix =>
+      'Pas encore de position GPS : elle suivra dès que je l\'aurai.';
+
+  @override
+  String get smsWhatToDo =>
+      'Appelle-moi. Si je ne réponds pas, appelle les secours et donne ces coordonnées.';
+
+  @override
+  String get smsWhatToDoNoFix =>
+      'Appelle-moi. Si je ne réponds pas, appelle les secours.';
+
+  @override
+  String get smsTestHeader =>
+      'TEST d\'Oksigenia SOS, PAS une urgence : n\'appelle personne. Une vraie alerte ressemble à ceci :';
+
+  @override
+  String smsBatteryLow(String pct) {
+    return 'OKSIGENIA : batterie à $pct%, mon téléphone va bientôt s\'éteindre et ne me surveillera plus. Ce n\'est pas un SOS.';
+  }
+
+  @override
+  String smsLastPosition(String time) {
+    return 'Dernière position $time :';
+  }
+
+  @override
+  String get smsNoPosition => 'Pas de position GPS.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

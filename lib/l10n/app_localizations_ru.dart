@@ -416,6 +416,54 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gpsNoPermission => 'Нет разрешения';
 
   @override
+  String smsCauseFall(String time) {
+    return 'Возможное падение в $time, тревога не отменена.';
+  }
+
+  @override
+  String smsCauseInactivity(String time) {
+    return 'Без движения с $time, тревога не отменена.';
+  }
+
+  @override
+  String smsCauseManual(String time) {
+    return 'SOS нажат в $time.';
+  }
+
+  @override
+  String smsOldFix(String time) {
+    return 'Позиция на $time, не текущая:';
+  }
+
+  @override
+  String get smsNoFix => 'Пока нет GPS-позиции: придёт, как только появится.';
+
+  @override
+  String get smsWhatToDo =>
+      'Позвони мне. Если не отвечу, звони в экстренные службы и назови эти координаты.';
+
+  @override
+  String get smsWhatToDoNoFix =>
+      'Позвони мне. Если не отвечу, звони в экстренные службы.';
+
+  @override
+  String get smsTestHeader =>
+      'ТЕСТ Oksigenia SOS, это НЕ тревога: никому не звони. Настоящая тревога выглядит так:';
+
+  @override
+  String smsBatteryLow(String pct) {
+    return 'OKSIGENIA: заряд $pct%, мой телефон скоро выключится и перестанет следить за мной. Это не SOS.';
+  }
+
+  @override
+  String smsLastPosition(String time) {
+    return 'Последняя позиция $time:';
+  }
+
+  @override
+  String get smsNoPosition => 'Нет GPS-позиции.';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

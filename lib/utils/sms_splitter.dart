@@ -131,21 +131,41 @@ List<String> splitSmsSafely(String message) {
   return pieces.isEmpty ? [message] : pieces;
 }
 
-// Capital letters with a grave accent are not in the GSM 03.38 default table
-// (only the lower-case ones are). With one of them the radio switches the whole
-// text to UCS-2 (67 characters per part); parts counted as GSM (152) then fail,
-// and in French the default note «À L'AIDE !» did exactly that.
-const Map<String, String> _nonGsmCapitals = {
+// Latin letters the GSM 03.38 default table lacks, mapped to the closest one it
+// has. With a single one of them the radio switches the whole text to UCS-2,
+// which fits 67 characters per part instead of 153: an SOS of two parts became
+// five, against Android's per-app SMS limit, and parts counted as GSM failed
+// (in French the default note «À L'AIDE !» did exactly that). The table keeps
+// what GSM-7 has: é è à ì ò ù ä ö ü ñ å æ ø ß Ä Ö Ü Ñ Å Æ Ø É Ç. So Spanish,
+// Portuguese, French, Italian, the Nordic languages and Polish all stay in
+// GSM-7; Cyrillic cannot, and stays as it is.
+const Map<String, String> _toGsm = {
+  // Capitals with a grave accent (only the lower-case ones are in the table).
   'À': 'A', 'È': 'E', 'Ì': 'I', 'Ò': 'O', 'Ù': 'U',
+  // Acute, circumflex, tilde, diaeresis, cedilla and ring the table lacks.
+  'á': 'a', 'í': 'i', 'ó': 'o', 'ú': 'u', 'ý': 'y',
+  'Á': 'A', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ý': 'Y',
+  'â': 'a', 'ê': 'e', 'î': 'i', 'ô': 'o', 'û': 'u',
+  'Â': 'A', 'Ê': 'E', 'Î': 'I', 'Ô': 'O', 'Û': 'U',
+  'ã': 'a', 'õ': 'o', 'Ã': 'A', 'Õ': 'O',
+  'ë': 'e', 'ï': 'i', 'ÿ': 'y', 'Ë': 'E', 'Ï': 'I',
+  'ç': 'c',
+  // Polish.
+  'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ś': 's', 'ź': 'z', 'ż': 'z',
+  'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z',
+  // Typography the keyboard brings in.
+  '’': "'", '‘': "'", '“': '"', '”': '"', '«': '"', '»': '"', '–': '-', '—': '-',
+  '…': '...', '±': '+/-', '\u00A0': ' ', '\u202F': ' ',
 };
 
-/// [text] with the characters that silently break GSM-7 replaced by their base
-/// letter. Apply it to every SMS body before counting parts or sending.
+/// [text] with the characters that silently break GSM-7 replaced by the
+/// closest ones it has. Apply it to every SMS body before counting parts or
+/// sending. Text that cannot be GSM-7 anyway (Cyrillic) passes untouched.
 String gsmSafe(String text) {
-  if (!text.runes.any((r) => r >= 0xC0 && r <= 0xD9)) return text;
+  if (!text.runes.any((r) => r > 0x7E)) return text;
   final b = StringBuffer();
   for (final ch in text.split('')) {
-    b.write(_nonGsmCapitals[ch] ?? ch);
+    b.write(_toGsm[ch] ?? ch);
   }
   return b.toString();
 }

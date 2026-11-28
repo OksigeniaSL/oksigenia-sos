@@ -854,6 +854,72 @@ abstract class AppLocalizations {
   /// **'No permission'**
   String get gpsNoPermission;
 
+  /// No description provided for @smsCauseFall.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible fall at {time}, alarm not cancelled.'**
+  String smsCauseFall(String time);
+
+  /// No description provided for @smsCauseInactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'No movement since {time}, alarm not cancelled.'**
+  String smsCauseInactivity(String time);
+
+  /// No description provided for @smsCauseManual.
+  ///
+  /// In en, this message translates to:
+  /// **'I pressed SOS at {time}.'**
+  String smsCauseManual(String time);
+
+  /// No description provided for @smsOldFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Position from {time}, not current:'**
+  String smsOldFix(String time);
+
+  /// No description provided for @smsNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS position yet: it will follow as soon as I have one.'**
+  String get smsNoFix;
+
+  /// No description provided for @smsWhatToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Call me. If I don\'t answer, call emergency services and give these coordinates.'**
+  String get smsWhatToDo;
+
+  /// No description provided for @smsWhatToDoNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Call me. If I don\'t answer, call emergency services.'**
+  String get smsWhatToDoNoFix;
+
+  /// No description provided for @smsTestHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'TEST of Oksigenia SOS, NOT an emergency: do not call anyone. A real alert looks like this:'**
+  String get smsTestHeader;
+
+  /// No description provided for @smsBatteryLow.
+  ///
+  /// In en, this message translates to:
+  /// **'OKSIGENIA: battery at {pct}%, my phone will switch off soon and stop watching over me. Not an SOS.'**
+  String smsBatteryLow(String pct);
+
+  /// No description provided for @smsLastPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Last position {time}:'**
+  String smsLastPosition(String time);
+
+  /// No description provided for @smsNoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS position.'**
+  String get smsNoPosition;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

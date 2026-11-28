@@ -30,6 +30,7 @@ import '../utils/inactivity_backstop.dart';
 import '../utils/sms_budget.dart';
 import '../utils/sms_splitter.dart';
 import '../utils/sms_text.dart';
+import '../utils/sos_message.dart';
 import '../utils/sos_sms.dart';
 import 'preferences_service.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
@@ -294,6 +295,8 @@ void onStart(ServiceInstance service) async {
   int nowMs() => _monoClock.elapsedMilliseconds;
   final ImpactDetector _detector = ImpactDetector(log: _logSentinel);
   bool _sentinelYellow = false;
+  // When the impact under observation happened: a fall alarm's SMS says it.
+  DateTime _lastImpactAt = DateTime.fromMillisecondsSinceEpoch(0);
   // Whether the sensors run at the fall-detection rate (see _startSensorListener).
   bool _sensorRateFast = true;
   // Record mode (lib/detector/shadow_recorder.dart): a 4 G detector that never
@@ -714,9 +717,8 @@ void onStart(ServiceInstance service) async {
       if (recipients.isEmpty) return;
       _logSentinel("SYLVIA BATTERY: 🪫 $level% → last SMS before the battery dies");
 
-      String msg = _texts['smsDyingGasp'] ?? 'BATT <5%. Bye. Loc:';
-      if (msg.isEmpty) msg = 'BATT <5%. Bye. Loc:';
       Position? pos;
+      bool posIsStale = false;
       try {
         pos = await Geolocator.getCurrentPosition(
             locationSettings: const LocationSettings(
@@ -728,15 +730,19 @@ void onStart(ServiceInstance service) async {
         pos = (crumb != null && (last == null || crumb.timestamp.isAfter(last.timestamp)))
             ? crumb
             : last;
+        posIsStale = pos != null;
       }
-      // Without any fix this used to send links to 0,0 (Gulf of Guinea).
-      if (pos != null) {
-        final int fixAgeSec = DateTime.now().difference(pos.timestamp).inSeconds;
-        msg += "\n${geoLinks(pos.latitude, pos.longitude)}";
-        if (fixAgeSec > 90) msg += "\n${(fixAgeSec / 60).round()}min";
-      } else {
-        msg += "\n(No Loc)";
-      }
+      // It says it is not an SOS, and where the phone last was and when.
+      final Position? p = pos;
+      final String msg = composeBatterySms(
+        t: SmsTexts.fromMap(_texts),
+        batteryPct: level,
+        now: DateTime.now(),
+        fix: p == null
+            ? null
+            : SmsFix(lat: p.latitude, lon: p.longitude, accuracyM: p.accuracy,
+                at: p.timestamp, stale: posIsStale),
+      );
 
       int sent = 0;
       for (final String number in recipients) {
@@ -794,7 +800,7 @@ void onStart(ServiceInstance service) async {
         // A last-known position says how old it is, as in the SOS: sent as
         // "live" it could be hours old.
         final int fixAgeSec = DateTime.now().difference(pos.timestamp).inSeconds;
-        msgBody += "\n${geoLinks(pos.latitude, pos.longitude)}";
+        msgBody += "\n${locationLines(pos.latitude, pos.longitude)}";
         msgBody += "\n\n🔋Bat: $batteryLevel%$smsFieldSeparator📡Alt: ${pos.altitude.toStringAsFixed(0)}m$smsFieldSeparator🎯${smsFixQuality(pos.accuracy, fixAgeSec, stale: posIsStale)}";
       } else {
         msgBody += "\n(No GPS)\n\n🔋Bat: $batteryLevel%";
@@ -1042,17 +1048,6 @@ void onStart(ServiceInstance service) async {
   // The SOS text with the best position available now. Shared by the first
   // send and by every retry, so a retry carries a fresh fix, not the old one.
   Future<(String, Position?)> _composeSosBody() async {
-    // Nota (personalizada o de ayuda): se compone aquí pero se coloca DESPUÉS
-    // del enlace de Maps, para que las coordenadas viajen en el primer SMS.
-    final String note = _customMessage.isNotEmpty
-        ? _customMessage
-        : (_texts['smsHelpMessage'] ?? 'HELP! SOS!');
-
-    // #12: sin emojis en el cuerpo del SMS — fuerzan UCS-2 (67 chars/SMS) y
-    // multiplican las piezas; en texto plano el SMS es GSM (152). Ver sms_splitter.
-    // Mismo formato que worstCaseSosBody (sms_budget.dart): si cambia, cambiar ambos.
-    String msgBody = sosSmsHeader;
-
     int batteryLevel = 0;
     try {
       batteryLevel = await _battery.batteryLevel;
@@ -1085,28 +1080,36 @@ void onStart(ServiceInstance service) async {
           posIsStale = sosPos != null;
         }
       }
-      if (sosPos != null) {
-        final int fixAgeSec = DateTime.now().difference(sosPos.timestamp).inSeconds;
-        // La nota del usuario justo bajo la cabecera (se lee primero); después
-        // el bloque de ubicación (geo: + Google + OSM) y la línea técnica. Un
-        // fix de hace minutos presentado como "posición actual" es peligroso en
-        // un rescate: si viene del lastKnown o es viejo, la línea dice de
-        // cuándo es.
-        msgBody += "\n$note";
-        msgBody += "\n${geoLinks(sosPos.latitude, sosPos.longitude)}";
-        msgBody += "\n${sosTechLine(batteryPct: batteryLevel, altitudeM: sosPos.altitude, accuracyM: sosPos.accuracy, fixAgeSeconds: fixAgeSec, stale: posIsStale)}";
-      } else {
-        msgBody += "\n$note";
-        msgBody += "\n(GPS Error/Timeout)";
-        msgBody += "\nBat: $batteryLevel% (No Loc)";
-      }
     } catch (e) {
       print("SYLVIA ERROR: GPS Falló ($e). Enviando sin loc.");
-      msgBody += "\n$note";
-      msgBody += "\n(GPS Error/Timeout)";
-      msgBody += "\nBat: $batteryLevel% (No Loc)";
     }
 
+    // What the contact reads (decision 4): the cause and when it happened, the
+    // person's own note, the position in words and links, and what to do. The
+    // cause and the time come from prefs, so a retry hours later or a respawn
+    // still says the right ones.
+    final prefs = await SharedPreferences.getInstance();
+    final AlertCause cause = AlertCause.parse(prefs.getString(PreferencesService.keyAlarmCause));
+    final int eventMs = prefs.getInt(PreferencesService.keySosEventMs) ?? 0;
+    final DateTime now = DateTime.now();
+    final Position? p = sosPos;
+    final String msgBody = composeSosSms(
+      t: SmsTexts.fromMap(_texts),
+      cause: cause,
+      eventAt: eventMs > 0 ? DateTime.fromMillisecondsSinceEpoch(eventMs) : now,
+      now: now,
+      note: _customMessage,
+      fix: p == null
+          ? null
+          : SmsFix(
+              lat: p.latitude,
+              lon: p.longitude,
+              accuracyM: p.accuracy,
+              altitudeM: p.altitude,
+              at: p.timestamp,
+              stale: posIsStale),
+      batteryPct: batteryLevel,
+    );
     return (msgBody, sosPos);
   }
 
@@ -1403,7 +1406,7 @@ void onStart(ServiceInstance service) async {
         final header = _texts['smsBeaconHeader'] ??
             'OKSIGENIA SOS - follow-up (NOT a new alarm):';
         final int originAge = DateTime.now().difference(origin.timestamp).inSeconds;
-        String msg = "$header\n${geoLinks(origin.latitude, origin.longitude)}";
+        String msg = "$header\n${locationLines(origin.latitude, origin.longitude)}";
         msg += "\n${smsFixQuality(origin.accuracy, originAge, stale: fpIsStale)}";
         if (_recipients.isEmpty) {
           _recipients = p.getStringList(PreferencesService.keyContacts) ?? [];
@@ -1473,7 +1476,7 @@ void onStart(ServiceInstance service) async {
           'OKSIGENIA SOS - follow-up (NOT a new alarm):';
       final distSuffix = _texts['smsBeaconDistance'] ?? 'from the SOS point.';
       String msg = "$header\n${totalDist.toStringAsFixed(0)} m $distSuffix";
-      msg += "\n${geoLinks(moved.latitude, moved.longitude)}";
+      msg += "\n${locationLines(moved.latitude, moved.longitude)}";
       // How far to trust it. Plain text and "/" as in the SOS: GSM-7 only.
       msg += "\n${smsFixQuality(moved.accuracy, DateTime.now().difference(moved.timestamp).inSeconds)}";
 
@@ -1558,6 +1561,15 @@ void onStart(ServiceInstance service) async {
         // With the UI closed nobody else writes it, and a respawn (or the UI,
         // when it opens) would name the alarm after the previous one.
         await prefs.setString(PreferencesService.keyAlarmCause, cause.name);
+        // What the SMS will give as the time: the impact (if it was within the
+        // last few minutes), the last movement, or now for a manual SOS.
+        final DateTime now = DateTime.now();
+        final DateTime eventAt = switch (cause) {
+          AlertCause.fall => now.difference(_lastImpactAt).inMinutes < 10 ? _lastImpactAt : now,
+          AlertCause.inactivity => _lastMovementTime,
+          AlertCause.manual => now,
+        };
+        await prefs.setInt(PreferencesService.keySosEventMs, eventAt.millisecondsSinceEpoch);
       }
       await prefs.setBool('is_alarm_active', true);
     } catch (e) {
@@ -1754,6 +1766,7 @@ void onStart(ServiceInstance service) async {
   // every 2 s; the service paints the widget, tells the UI and raises the alarm.
   void _enterYellowState() {
     if (_sentinelYellow || _isAlarmActive) return;
+    _lastImpactAt = DateTime.now();
     final SentinelObservation observation = SentinelObservation(
       totalSeconds: _observationSeconds,
       settlingSeconds: _settlingSeconds,

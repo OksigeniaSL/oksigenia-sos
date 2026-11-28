@@ -36,6 +36,12 @@ class PreferencesService {
   // by whoever starts it, read by both isolates after a respawn.
   static const String keyAlarmCause = 'alarm_cause';
 
+  // When what the alarm is about happened (epoch ms): the impact of a fall,
+  // the last movement before an inactivity alarm, the press of a manual SOS.
+  // The SMS says it ("Possible fall at 14:32"); kept in prefs so a respawn or
+  // a retry hours later still says the right time.
+  static const String keySosEventMs = 'sos_event_ms';
+
   // Wall-clock time of the last boot, written by OksigeniaBootReceiver (Kotlin,
   // as "flutter.last_boot_wall_ms"). Tells a reboot from a service killed by
   // Android when an interrupted alarm comes back.

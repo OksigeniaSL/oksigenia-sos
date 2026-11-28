@@ -1,20 +1,32 @@
 import 'package:oksigenia_sms/oksigenia_sms.dart';
 
-import 'geo_links.dart';
+import '../logic/alert_cause.dart';
 import 'sms_splitter.dart';
-import 'sms_text.dart';
+import 'sos_message.dart';
 
-/// First line of every SOS SMS. The SOS builders in background_service.dart
-/// and sos_logic.dart use it, and so does [worstCaseSosBody].
-const String sosSmsHeader = 'SOS OKSIGENIA';
+export 'sos_message.dart' show sosSmsHeader;
 
-/// The longest SOS body the builders can produce for [note]: worst-case
-/// coordinates, altitude, accuracy and fix age. Lets the app price an SOS in
-/// SMS parts before any GPS fix exists. Keep it in step with the builders.
-/// Passed through [gsmSafe], as every SMS is before it is sent.
-String worstCaseSosBody(String note) =>
-    gsmSafe('$sosSmsHeader\n$note\n${geoLinks(-89.999999, -179.999999)}'
-        '\n${sosTechLine(batteryPct: 100, altitudeM: -9999, accuracyM: 9999, fixAgeSeconds: 999 * 60)}');
+/// The longest SOS the composer can produce with [note] in the language of
+/// [t]: every cause, a current fix and an old one, worst-case coordinates and
+/// accuracy. Lets the app price an SOS in SMS parts before any GPS fix
+/// exists. Passed through [gsmSafe], as every SMS is before it is sent.
+String worstCaseSosBody(String note, [SmsTexts t = SmsTexts.english]) {
+  final DateTime now = DateTime(2026, 1, 1, 23, 59);
+  final fixes = [
+    SmsFix(lat: -89.999999, lon: -179.999999, accuracyM: 9999, altitudeM: -9999, at: now),
+    SmsFix(lat: -89.999999, lon: -179.999999, accuracyM: 9999,
+        at: now.subtract(const Duration(hours: 2)), stale: true),
+  ];
+  String longest = '';
+  for (final cause in AlertCause.values) {
+    for (final fix in fixes) {
+      final String body = gsmSafe(composeSosSms(
+          t: t, cause: cause, eventAt: now, now: now, note: note, fix: fix, batteryPct: 100));
+      if (body.length > longest.length) longest = body;
+    }
+  }
+  return longest;
+}
 
 /// How one SOS fits Android's per-app SMS rate limit (issue #13).
 ///
@@ -44,10 +56,11 @@ class SmsBudget {
 Future<SmsBudget?> sosSmsBudget({
   required int contacts,
   required String note,
+  SmsTexts texts = SmsTexts.english,
 }) async {
   try {
     final limit = await OksigeniaSms.rateLimit();
-    final parts = await OksigeniaSms.partCount(worstCaseSosBody(note));
+    final parts = await OksigeniaSms.partCount(worstCaseSosBody(note, texts));
     return SmsBudget(contacts: contacts, partsPerContact: parts, limit: limit);
   } catch (_) {
     return null;
