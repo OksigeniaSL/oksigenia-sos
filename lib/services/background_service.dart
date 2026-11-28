@@ -733,8 +733,11 @@ void onStart(ServiceInstance service) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.reload();
-      if (prefs.getBool('beacon_active') ?? false) return true;
-      if (prefs.getBool(PreferencesService.keySosRetryActive) ?? false) return true;
+      // The same list the Kotlin watchdog and boot receiver read: stopping
+      // while any of these is true would only have Android start it again.
+      for (final key in PreferencesService.armedKeys) {
+        if (prefs.getBool(key) ?? false) return true;
+      }
     } catch (_) {
       return true; // si no se pueden leer prefs, pecar de seguir viva
     }

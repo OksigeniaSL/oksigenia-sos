@@ -45,19 +45,10 @@ class OksigeniaBootReceiver : BroadcastReceiver() {
                 System.currentTimeMillis() - SystemClock.elapsedRealtime()
             ).apply()
         }
-        val fall = prefs.getBoolean("flutter.fall_detection_enabled", false)
-        val inactivity = prefs.getBoolean("flutter.inactivity_monitor_enabled", false)
-        val liveTracking = prefs.getBoolean("flutter.live_tracking_enabled", false)
-        val beacon = prefs.getBoolean("flutter.beacon_active", false)
-        val alarm = prefs.getBoolean("flutter.is_alarm_active", false)
-        // An SOS that could not reach every contact yet (no coverage) is retried
-        // by the service: it must come back for it too.
-        val sosRetry = prefs.getBoolean("flutter.sos_retry_active", false)
-
-        if (!(fall || inactivity || liveTracking || beacon || alarm || sosRetry)) {
-            // Nothing to watch → do not start the service → no wakelock in vain.
-            return
-        }
+        // The same list as the watchdog (OksigeniaWatchdog.ARMED_KEYS): monitoring,
+        // live tracking, the beacon, an alarm in course or an SOS still being
+        // retried. Nothing armed → do not start the service → no wakelock in vain.
+        if (!OksigeniaWatchdog.somethingArmed(context)) return
 
         try {
             val serviceIntent = Intent().apply {

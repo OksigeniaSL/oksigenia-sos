@@ -67,8 +67,22 @@ class PreferencesService {
     }
   }
 
-  // SOS RETRY QUEUE (shared by both isolates and OksigeniaBootReceiver.kt,
-  // which reads the bool as "flutter.sos_retry_active")
+  // What keeps Sylvia alive: any of these true. Kotlin has the same list in
+  // OksigeniaWatchdog.ARMED_KEYS (with the "flutter." prefix), which the
+  // watchdog and the boot receiver use to bring the service back; Sylvia
+  // checks it before stopping when idle. test/armed_keys_test.dart fails if
+  // the two lists differ: a new kind of watch goes in both.
+  static const List<String> armedKeys = [
+    _keyFallDetection,
+    _keyInactivityMonitor,
+    _keyLiveTrackingEnabled,
+    'beacon_active',
+    'is_alarm_active',
+    keySosRetryActive,
+  ];
+
+  // SOS RETRY QUEUE (shared by both isolates and OksigeniaWatchdog.kt, which
+  // reads the bool as "flutter.sos_retry_active")
   static const String keySosRetryActive = 'sos_retry_active';
   static const String keySosRetryNumbers = 'sos_retry_numbers';
   static const String keySosRetryNext = 'sos_retry_next_ms';
