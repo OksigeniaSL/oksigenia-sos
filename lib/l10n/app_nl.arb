@@ -137,7 +137,7 @@
     "sentYourPosition": "Je positie",
     "sentPositionFrom": "Je positie om {time}",
     "sentCoordinatesCopied": "Coördinaten gekopieerd",
-    "sentCall112": "112 bellen",
+    "sentCallNumber": "{number} bellen",
     "welcomeDialogTitle": "Je contact inlichten",
     "welcomeDialogBody": "{number} een sms sturen die uitlegt wat er binnenkomt als er een alarm afgaat, en wat te doen?",
     "welcomeSend": "Versturen",

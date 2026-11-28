@@ -475,7 +475,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sentCoordinatesCopied => 'Koordinater kopierade';
 
   @override
-  String get sentCall112 => 'Ring 112';
+  String sentCallNumber(String number) {
+    return 'Ring $number';
+  }
 
   @override
   String get welcomeDialogTitle => 'Meddela din kontakt';

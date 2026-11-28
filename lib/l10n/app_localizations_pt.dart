@@ -470,7 +470,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sentCoordinatesCopied => 'Coordenadas copiadas';
 
   @override
-  String get sentCall112 => 'Ligar para o 112';
+  String sentCallNumber(String number) {
+    return 'Ligar para o $number';
+  }
 
   @override
   String get welcomeDialogTitle => 'Avisar seu contato';

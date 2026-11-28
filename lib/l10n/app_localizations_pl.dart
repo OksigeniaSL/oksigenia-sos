@@ -474,7 +474,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sentCoordinatesCopied => 'Skopiowano współrzędne';
 
   @override
-  String get sentCall112 => 'Zadzwoń pod 112';
+  String sentCallNumber(String number) {
+    return 'Zadzwoń pod $number';
+  }
 
   @override
   String get welcomeDialogTitle => 'Powiadom swój kontakt';

@@ -69,6 +69,9 @@ flutter:
     - assets/sounds/
     - assets/images/
     - assets/fonts/SosMono-OFL.txt
+    # Country outlines (Natural Earth, public domain; tool/country_shapes.py),
+    # for the emergency number to offer after an SOS.
+    - assets/geo/countries.bin
   # JetBrains Mono (OFL 1.1), a subset of Latin, digits and signs at weight 750,
   # for the figures that are read aloud: coordinates, countdowns, ±m, battery.
   fonts:

@@ -481,7 +481,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sentCoordinatesCopied => 'Coordinate copiate';
 
   @override
-  String get sentCall112 => 'Chiama il 112';
+  String sentCallNumber(String number) {
+    return 'Chiama il $number';
+  }
 
   @override
   String get welcomeDialogTitle => 'Avvisare il tuo contatto';

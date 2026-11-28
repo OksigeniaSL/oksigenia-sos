@@ -267,8 +267,9 @@ class _SentScreenState extends State<SentScreen> {
     );
   }
 
-  /// The dialler with 112 typed: nothing is called without the person, and
-  /// no permission is needed. Red, as only the SOS is.
+  /// The dialler with the emergency number of where the SOS was sent from
+  /// typed (112 near a border or without a position): nothing is called
+  /// without the person, and no permission is needed. Red, as only the SOS is.
   Widget _callButton(AppLocalizations l10n, SOSLogic logic) => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 72),
         child: ElevatedButton.icon(
@@ -277,7 +278,7 @@ class _SentScreenState extends State<SentScreen> {
             logic.callEmergency();
           },
           icon: const Icon(Icons.call_rounded, size: 26),
-          label: Text(l10n.sentCall112, textAlign: TextAlign.center),
+          label: Text(l10n.sentCallNumber(logic.emergencyNumber), textAlign: TextAlign.center),
           style: ElevatedButton.styleFrom(
             backgroundColor: SosPalette.sos,
             foregroundColor: SosPalette.ink,

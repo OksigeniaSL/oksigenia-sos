@@ -25,6 +25,7 @@ import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
 import '../utils/sms_budget.dart';
 import '../utils/sos_message.dart';
+import '../utils/emergency_number.dart';
 import '../utils/sms_splitter.dart';
 import '../utils/sos_sms.dart';
 import '../screens/settings_screen.dart';
@@ -840,11 +841,28 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? _retryNextAt;
   DateTime? get retryNextAt => _retryNextAt;
 
+  // The number for where the SOS was sent from (lib/utils/emergency_number.dart):
+  // the country's own well inside it, 112 near a border, at sea or without a
+  // position.
+  String _emergencyNumber = defaultEmergencyNumber;
+  String get emergencyNumber => _emergencyNumber;
+  static CountryShapes? _countryShapes;
+
+  Future<String> _emergencyNumberFor(SmsFix? fix) async {
+    if (fix == null) return defaultEmergencyNumber;
+    try {
+      _countryShapes ??= CountryShapes.parse(
+          (await rootBundle.load('assets/geo/countries.bin')).buffer.asUint8List());
+      return emergencyNumberAt(_countryShapes!, fix.lat, fix.lon);
+    } catch (_) {
+      return defaultEmergencyNumber;
+    }
+  }
+
   Future<void> callEmergency() async {
-    // ACTION_DIAL: the dialer opens with 112 typed, nothing is called without
-    // the person, and no permission is needed. 112 reaches the emergency
-    // services from a mobile in almost every country.
-    try { await launchUrl(Uri(scheme: 'tel', path: '112')); } catch (_) {}
+    // ACTION_DIAL: the dialer opens with the number typed, nothing is called
+    // without the person, and no permission is needed.
+    try { await launchUrl(Uri(scheme: 'tel', path: _emergencyNumber)); } catch (_) {}
   }
 
   Future<void> refreshSentSummary() async {
@@ -868,6 +886,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
               altitudeM: p.getDouble(PreferencesService.keySosFixAlt),
               at: DateTime.fromMillisecondsSinceEpoch(fixMs));
       _sosFix = fix;
+      _emergencyNumber = await _emergencyNumberFor(fix);
       // Who is still waiting, and when the next try is, for the sent screen.
       _retryNumbers = queued
           ? List<String>.from(p.getStringList(PreferencesService.keySosRetryNumbers) ?? const [])

@@ -136,7 +136,7 @@
     "sentYourPosition": "Sua posição",
     "sentPositionFrom": "Sua posição às {time}",
     "sentCoordinatesCopied": "Coordenadas copiadas",
-    "sentCall112": "Ligar para o 112",
+    "sentCallNumber": "Ligar para o {number}",
     "welcomeDialogTitle": "Avisar seu contato",
     "welcomeDialogBody": "Mandar para {number} um SMS que explica o que vai receber se um alarme disparar e o que fazer?",
     "welcomeSend": "Enviar",

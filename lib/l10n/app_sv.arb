@@ -137,7 +137,7 @@
     "sentYourPosition": "Din position",
     "sentPositionFrom": "Din position kl. {time}",
     "sentCoordinatesCopied": "Koordinater kopierade",
-    "sentCall112": "Ring 112",
+    "sentCallNumber": "Ring {number}",
     "welcomeDialogTitle": "Meddela din kontakt",
     "welcomeDialogBody": "Skicka ett sms till {number} som förklarar vad som kommer om ett larm går och vad man ska göra?",
     "welcomeSend": "Skicka",

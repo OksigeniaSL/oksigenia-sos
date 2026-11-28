@@ -938,11 +938,11 @@ abstract class AppLocalizations {
   /// **'Coordinates copied'**
   String get sentCoordinatesCopied;
 
-  /// No description provided for @sentCall112.
+  /// No description provided for @sentCallNumber.
   ///
   /// In en, this message translates to:
-  /// **'Call 112'**
-  String get sentCall112;
+  /// **'Call {number}'**
+  String sentCallNumber(String number);
 
   /// No description provided for @welcomeDialogTitle.
   ///
