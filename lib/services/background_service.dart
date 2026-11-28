@@ -2295,12 +2295,21 @@ void onStart(ServiceInstance service) async {
             : 9999;
         _logSentinel("SYLVIA BOOT: 🚨 Alarma activa detectada tras respawn (${elapsed}s transcurridos)");
         final String savedCause = _alarmCause(prefs.getString(PreferencesService.keyAlarmCause));
-        if (elapsed <= 120) {
+        // A reboot since the alarm started means someone switched the phone
+        // off and on: they are at it, and sending 2 s after the PIN would give
+        // them no chance to cancel. Only a service killed by Android resumes.
+        final int bootMs = prefs.getInt(PreferencesService.keyLastBootWallMs) ?? 0;
+        final bool rebootedSince = startMs > 0 && bootMs > startMs;
+        if (rebootedSince) {
+          _logSentinel("SYLVIA BOOT: reboot since the alarm started → full countdown");
+        }
+        if (elapsed <= 120 && !rebootedSince) {
           _lanzarAlarma(resumeCountdown: (30 - elapsed).clamp(2, 30), cause: savedCause);
         } else {
-          // The countdown was interrupted long ago (phone switched off, battery
-          // gone): sending 2 s after power-on would give nobody a chance to
-          // cancel a false alarm. Start a full, audible 30 s countdown instead;
+          // The countdown was interrupted long ago or by a reboot (phone
+          // switched off, battery gone): sending 2 s after power-on would give
+          // nobody a chance to cancel a false alarm. Start a full, audible 30 s
+          // countdown instead;
           // _lanzarAlarma rewrites alarm_start_timestamp so the UI shows it too.
           _lanzarAlarma(cause: savedCause);
         }

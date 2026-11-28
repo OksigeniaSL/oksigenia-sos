@@ -36,6 +36,11 @@ class PreferencesService {
   // by whoever starts it, read by both isolates after a respawn.
   static const String keyAlarmCause = 'alarm_cause';
 
+  // Wall-clock time of the last boot, written by OksigeniaBootReceiver (Kotlin,
+  // as "flutter.last_boot_wall_ms"). Tells a reboot from a service killed by
+  // Android when an interrupted alarm comes back.
+  static const String keyLastBootWallMs = 'last_boot_wall_ms';
+
   // The texts Sylvia shows and sends (notifications, SMS), as JSON, in the
   // language the UI last gave it. Sylvia saves them on setConfig and reads them
   // back when it starts alone (boot, watchdog): without them it spoke English.
