@@ -243,6 +243,14 @@ class HoldButton extends StatefulWidget {
   final VoidCallback onConfirmed;
   final Color fill;
   final Duration duration;
+  final double minHeight;
+  final Color background;
+  final Color borderColor;
+  final double borderWidth;
+  final Color ink;
+  final Color hintColor;
+  final double labelSize;
+  final double radius;
 
   const HoldButton({
     super.key,
@@ -252,6 +260,14 @@ class HoldButton extends StatefulWidget {
     this.icon,
     this.fill = SosPalette.surface2,
     this.duration = const Duration(milliseconds: 1500),
+    this.minHeight = 64,
+    this.background = Colors.transparent,
+    this.borderColor = SosPalette.ink3,
+    this.borderWidth = 1.5,
+    this.ink = SosPalette.ink,
+    this.hintColor = SosPalette.ink2,
+    this.labelSize = 17,
+    this.radius = 20,
   });
 
   @override
@@ -275,6 +291,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final BorderRadius r = BorderRadius.circular(widget.radius);
     return Semantics(
       container: true,
       button: true,
@@ -290,7 +307,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
         },
         onPointerCancel: (_) => _c.reverse(),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: r,
           child: AnimatedBuilder(
             animation: _c,
             builder: (context, child) => Stack(
@@ -298,8 +315,9 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                 Positioned.fill(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      border: Border.all(color: SosPalette.ink3, width: 1.5),
-                      borderRadius: BorderRadius.circular(20),
+                      color: widget.background,
+                      border: Border.all(color: widget.borderColor, width: widget.borderWidth),
+                      borderRadius: r,
                     ),
                   ),
                 ),
@@ -311,8 +329,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: widget.fill,
-                          border: const BorderDirectional(
-                              end: BorderSide(color: SosPalette.ink, width: 2)),
+                          border: BorderDirectional(end: BorderSide(color: widget.ink, width: 2)),
                         ),
                       ),
                     ),
@@ -321,7 +338,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
               ],
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 64),
+              constraints: BoxConstraints(minHeight: widget.minHeight),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Column(
@@ -331,21 +348,24 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (widget.icon != null) ...[
-                          Icon(widget.icon, size: 20, color: SosPalette.ink),
+                          Icon(widget.icon, size: widget.labelSize + 3, color: widget.ink),
                           const SizedBox(width: 8),
                         ],
                         Flexible(
                           child: Text(widget.label,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                  color: SosPalette.ink, fontSize: 17, fontWeight: FontWeight.w700, height: 1.2)),
+                              style: TextStyle(
+                                  color: widget.ink,
+                                  fontSize: widget.labelSize,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15)),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(widget.hint,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: SosPalette.ink2, fontSize: 13)),
+                        style: TextStyle(color: widget.hintColor, fontSize: 14, fontWeight: FontWeight.w600)),
                   ],
                 ),
               ),

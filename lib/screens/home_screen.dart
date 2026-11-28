@@ -314,11 +314,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                         onTap: () => _showGpsHelp(l10n),
                         icon: Icon(Icons.my_location_rounded, size: 22,
                             color: _sosLogic.gpsAccuracy > 0 ? SosPalette.ink2 : SosPalette.ink3),
-                        // «--» did not tell searching from no permission.
-                        value: _sosLogic.gpsAccuracy > 0 ? "±${_sosLogic.gpsAccuracy.toStringAsFixed(0)} m" : "—",
-                        text: _sosLogic.gpsAccuracy > 0
-                            ? "GPS"
+                        // The name is always GPS; the state goes where the
+                        // figure goes: searching or no permission in words.
+                        value: _sosLogic.gpsAccuracy > 0
+                            ? "±${_sosLogic.gpsAccuracy.toStringAsFixed(0)} m"
                             : (_sosLogic.locationPermissionOk ? l10n.gpsSearching : l10n.gpsNoPermission),
+                        valueIsWord: _sosLogic.gpsAccuracy <= 0,
+                        text: "GPS",
                       ),
                     ),
                   ],
@@ -676,10 +678,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
 
     String? effectiveSubtitle = subtitle;
     if (isPaused) {
-      final remaining = _sosLogic.pauseRemainingSeconds;
-      final mins = remaining ~/ 60;
-      final secs = (remaining % 60).toString().padLeft(2, '0');
-      effectiveSubtitle = l10n.pauseResumesIn("${mins}m ${secs}s");
+      // One colour per state, and the band already says when it comes back.
+      effectiveSubtitle = l10n.bandPaused;
     }
 
     return GestureDetector(
@@ -1461,7 +1461,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   // "80%" or "--"; they now get a sentence, and the tap action when there is
   // one.
   Widget _statusIndicator({required String a11yLabel, VoidCallback? onTap, required Widget icon,
-      required String value, required String text}) {
+      required String value, required String text, bool valueIsWord = false}) {
     return Semantics(
       container: true,
       button: onTap != null,
@@ -1481,7 +1481,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               children: [
                 icon,
                 const SizedBox(height: 6),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: sosMono(18))),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(value,
+                      maxLines: 1,
+                      style: valueIsWord
+                          ? const TextStyle(color: SosPalette.ink2, fontSize: 16, fontWeight: FontWeight.w500)
+                          : sosMono(18)),
+                ),
                 const SizedBox(height: 2),
                 // One line, shrunk if it must: wrapped, "Searching…" broke
                 // inside the word and fell out of the tile at 200 %.

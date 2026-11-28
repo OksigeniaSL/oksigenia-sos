@@ -296,7 +296,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get donateClose => 'Закрыть';
 
   @override
-  String get alertSendingIn => 'Тревога через...';
+  String get alertSendingIn => 'Сообщу вашим контактам через';
 
   @override
   String get alertCancel => 'Отмена';
@@ -601,6 +601,41 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get tileBattery => 'Батарея';
+
+  @override
+  String get alarmQuestion => 'Вы в порядке?';
+
+  @override
+  String get alarmWhatFall => 'Сильный удар, затем неподвижность.';
+
+  @override
+  String alarmWhatInactivity(String time) {
+    return 'Вы не двигались $time.';
+  }
+
+  @override
+  String get alarmWhatManual => 'Вы попросили о помощи.';
+
+  @override
+  String get alarmIfNoAnswer =>
+      'Если вы не ответите, я сообщу вашим контактам через';
+
+  @override
+  String get alarmHelpNow => 'Позвать на помощь';
+
+  @override
+  String get alarmImOk => 'Я в порядке';
+
+  @override
+  String get alarmSoundsUntil => 'Звонит и вибрирует, пока вы не ответите';
+
+  @override
+  String get sentToYourContact => 'Вашему контакту.';
+
+  @override
+  String sentToAllContacts(String total) {
+    return 'Всем вашим контактам ($total).';
+  }
 
   @override
   String get aboutVersion => 'Версия';

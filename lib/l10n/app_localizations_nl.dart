@@ -278,7 +278,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ina2h => '⏱️ 2 uur (Lange pauze)';
 
   @override
-  String get testModeWarning => 'Testmodus aan: Alarm gaat af in 30s.';
+  String get testModeWarning => 'Testmodus: het alarm gaat over 30 s af.';
 
   @override
   String get toastHoldToSOS => 'Houd knop ingedrukt voor SOS';
@@ -297,7 +297,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get donateClose => 'Sluiten';
 
   @override
-  String get alertSendingIn => 'Alarm verzenden over...';
+  String get alertSendingIn => 'Ik waarschuw je contacten over';
 
   @override
   String get alertCancel => 'Annuleren';
@@ -602,6 +602,41 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get tileBattery => 'Batterij';
+
+  @override
+  String get alarmQuestion => 'Gaat het goed?';
+
+  @override
+  String get alarmWhatFall => 'Een harde klap, daarna geen beweging.';
+
+  @override
+  String alarmWhatInactivity(String time) {
+    return 'Je hebt $time niet bewogen.';
+  }
+
+  @override
+  String get alarmWhatManual => 'Je hebt om hulp gevraagd.';
+
+  @override
+  String get alarmIfNoAnswer =>
+      'Als je niet reageert, waarschuw ik je contacten over';
+
+  @override
+  String get alarmHelpNow => 'Nu hulp vragen';
+
+  @override
+  String get alarmImOk => 'Het gaat goed';
+
+  @override
+  String get alarmSoundsUntil => 'Gaat af en trilt tot je reageert';
+
+  @override
+  String get sentToYourContact => 'Naar je contact.';
+
+  @override
+  String sentToAllContacts(String total) {
+    return 'Naar je $total contacten.';
+  }
 
   @override
   String get aboutVersion => 'Versie';

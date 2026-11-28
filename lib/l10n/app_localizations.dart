@@ -617,7 +617,7 @@ abstract class AppLocalizations {
   /// No description provided for @testModeWarning.
   ///
   /// In en, this message translates to:
-  /// **'Test mode on: Alert will trigger in 30s.'**
+  /// **'Test mode: the alarm goes off in 30 s.'**
   String get testModeWarning;
 
   /// No description provided for @toastHoldToSOS.
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertSendingIn.
   ///
   /// In en, this message translates to:
-  /// **'Sending alert in...'**
+  /// **'Alerting your contacts in'**
   String get alertSendingIn;
 
   /// No description provided for @alertCancel.
@@ -1159,6 +1159,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Battery'**
   String get tileBattery;
+
+  /// No description provided for @alarmQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you OK?'**
+  String get alarmQuestion;
+
+  /// No description provided for @alarmWhatFall.
+  ///
+  /// In en, this message translates to:
+  /// **'A hard knock, then no movement.'**
+  String get alarmWhatFall;
+
+  /// No description provided for @alarmWhatInactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t moved for {time}.'**
+  String alarmWhatInactivity(String time);
+
+  /// No description provided for @alarmWhatManual.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for help.'**
+  String get alarmWhatManual;
+
+  /// No description provided for @alarmIfNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t answer, I\'ll alert your contacts in'**
+  String get alarmIfNoAnswer;
+
+  /// No description provided for @alarmHelpNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help now'**
+  String get alarmHelpNow;
+
+  /// No description provided for @alarmImOk.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m OK'**
+  String get alarmImOk;
+
+  /// No description provided for @alarmSoundsUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'It rings and vibrates until you answer'**
+  String get alarmSoundsUntil;
+
+  /// No description provided for @sentToYourContact.
+  ///
+  /// In en, this message translates to:
+  /// **'To your contact.'**
+  String get sentToYourContact;
+
+  /// No description provided for @sentToAllContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'To your {total} contacts.'**
+  String sentToAllContacts(String total);
 
   /// No description provided for @aboutVersion.
   ///

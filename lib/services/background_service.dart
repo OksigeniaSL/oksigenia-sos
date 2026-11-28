@@ -128,7 +128,7 @@ Map<String, String> _texts = {
   'alertInactivityDetected': 'INACTIVITY DETECTED!',
   'alertInactivityBody': 'No movement detected. Are you okay?',
   'holdToCancel': 'Hold to cancel',
-  'alertSendingIn': 'Sending alert in...',
+  'alertSendingIn': 'Alerting your contacts in',
   'statusSent': 'Alert sent successfully.',
   'statusSendFailed': '⚠️ SOS NOT SENT',
   'statusSendFailedBody': 'No SMS could be sent. Check signal and contacts, then retry.',
@@ -2670,6 +2670,9 @@ void onStart(ServiceInstance service) async {
                   channelId, 'Oksigenia SOS - Active Monitor',
                   icon: iconName,
                   color: stateColor,
+                  // A foreground service's notification may be painted
+                  // whole in its colour (Jujol, to try on the Pixel).
+                  colorized: true,
                   ongoing: true,
                   importance: Importance.high,
                   priority: Priority.high,

@@ -273,7 +273,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ina2h => '⏱️ 2 Std.';
 
   @override
-  String get testModeWarning => 'Testmodus: 30s.';
+  String get testModeWarning => 'Testmodus: Der Alarm geht in 30 s los.';
 
   @override
   String get toastHoldToSOS => 'Gedrückt halten';
@@ -291,7 +291,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get donateClose => 'Schließen';
 
   @override
-  String get alertSendingIn => 'Warnung wird gesendet...';
+  String get alertSendingIn => 'Ich benachrichtige deine Kontakte in';
 
   @override
   String get alertCancel => 'Abbrechen';
@@ -597,6 +597,41 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tileBattery => 'Akku';
+
+  @override
+  String get alarmQuestion => 'Alles in Ordnung?';
+
+  @override
+  String get alarmWhatFall => 'Ein harter Stoß, danach keine Bewegung.';
+
+  @override
+  String alarmWhatInactivity(String time) {
+    return 'Du hast dich seit $time nicht bewegt.';
+  }
+
+  @override
+  String get alarmWhatManual => 'Du hast um Hilfe gebeten.';
+
+  @override
+  String get alarmIfNoAnswer =>
+      'Wenn du nicht antwortest, benachrichtige ich deine Kontakte in';
+
+  @override
+  String get alarmHelpNow => 'Jetzt Hilfe holen';
+
+  @override
+  String get alarmImOk => 'Mir geht\'s gut';
+
+  @override
+  String get alarmSoundsUntil => 'Klingelt und vibriert, bis du antwortest';
+
+  @override
+  String get sentToYourContact => 'An deinen Kontakt.';
+
+  @override
+  String sentToAllContacts(String total) {
+    return 'An deine $total Kontakte.';
+  }
 
   @override
   String get aboutVersion => 'Version';

@@ -120,10 +120,17 @@ class _SentScreenState extends State<SentScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        [
-                          if (logic.sentTotal > 0) l10n.sentReachedOf('${logic.sentCount}', '${logic.sentTotal}'),
-                          if (logic.retryPendingCount > 0) l10n.sentRetryingRest,
-                        ].join(' '),
+                        // "To your contact." / "To your 3 contacts."; "To 2
+                        // of 3" only when someone is missing.
+                        logic.sentTotal > 0 && logic.sentCount >= logic.sentTotal
+                            ? (logic.sentTotal == 1
+                                ? l10n.sentToYourContact
+                                : l10n.sentToAllContacts('${logic.sentTotal}'))
+                            : [
+                                if (logic.sentTotal > 0)
+                                  l10n.sentReachedOf('${logic.sentCount}', '${logic.sentTotal}'),
+                                if (logic.retryPendingCount > 0) l10n.sentRetryingRest,
+                              ].join(' '),
                         style: const TextStyle(color: SosPalette.ink2, fontSize: 16, height: 1.3),
                       ),
                       const SizedBox(height: 16),

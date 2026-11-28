@@ -212,10 +212,11 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   // the widget say it.
   String activeModesText(AppLocalizations t) => [
         if (fallDetectionEffective) t.modeFalls,
-        if (_isInactivityMonitorActive) t.modeInactivity(_durationShort(_currentInactivityLimit)),
+        if (_isInactivityMonitorActive) t.modeInactivity(durationShort(_currentInactivityLimit)),
       ].join(" · ");
 
-  static String _durationShort(int seconds) {
+  /// "1 h", "30 min", "30 s".
+  static String durationShort(int seconds) {
     if (seconds < 60) return "$seconds s";
     if (seconds < 3600) return "${seconds ~/ 60} min";
     final int h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60;
@@ -1495,6 +1496,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     final String note = custom;
     _smsBudget = await sosSmsBudget(
         contacts: prefs.getContacts().length, note: note, texts: _smsTexts(await _l10nNow()));
+  }
+
+  /// "Get help now" on the alarm screen: no waiting for the countdown. The UI
+  /// sends, as when a manual countdown ends; Sylvia's alarm is stopped first,
+  /// and Sylvia drops its own send when the alarm is no longer active, so the
+  /// SMS never leaves twice.
+  Future<void> sendNow() async {
+    _preAlertTimer?.cancel();
+    try { FlutterBackgroundService().invoke("stopAlarm"); } catch (_) {}
+    await sendSOS();
   }
 
   Future<void> sendSOS() async {

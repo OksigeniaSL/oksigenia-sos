@@ -4,7 +4,8 @@ import 'package:oksigenia_sos/theme/sos_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
-import 'package:oksigenia_sos/logic/alert_cause_texts.dart';
+import 'package:oksigenia_sos/logic/alert_cause.dart';
+import 'package:oksigenia_sos/widgets/status_band.dart';
 import 'package:vibration/vibration.dart';
 
 class AlarmScreen extends StatefulWidget {
@@ -16,64 +17,41 @@ class AlarmScreen extends StatefulWidget {
 
 class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin {
   late AnimationController _countdownController;
-  late AnimationController _holdController;
-  
+
   VoidCallback? _statusListener;
   late SOSLogic _logic;
-  // TalkBack sends one long-press action, never a held finger: without this a
-  // screen-reader user could not cancel a false alarm.
-  bool _a11yHold = false;
 
   @override
   void initState() {
     super.initState();
-    
+
     _logic = context.read<SOSLogic>();
-    
-    double totalSeconds = 30.0; 
+
+    double totalSeconds = 30.0;
     double remaining = _logic.currentCountdownSeconds.toDouble();
     double startValue = (remaining / totalSeconds).clamp(0.0, 1.0);
 
     _countdownController = AnimationController(
       vsync: this,
       duration: Duration(seconds: totalSeconds.toInt()),
-    )..reverse(from: startValue); 
+    )..reverse(from: startValue);
 
-    _holdController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2), 
-    );
-
-    // Cancelar
-    _holdController.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        debugPrint("ALARM SCREEN: Botón completado. Cancelando...");
-        _a11yHold = false;
-        _triggerSuccessHaptic();
-        _logic.cancelSOS();
-      }
-    });
-
-    // Cerrar automáticamente si se envía o se cancela. scanning y error NO
-    // cierran: la pantalla los renderiza ("Enviando…" / fallo con reintento).
+    // Close when it is sent or cancelled. scanning and error do NOT close:
+    // the screen renders them ("Sending…" / failure with retry).
     _statusListener = () {
       if (!mounted) return;
       final currentStatus = _logic.status;
-
       if (currentStatus == SOSStatus.sent || currentStatus == SOSStatus.ready) {
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        }
+        if (Navigator.canPop(context)) Navigator.pop(context);
       }
     };
-    
     _logic.addListener(_statusListener!);
   }
 
   Future<void> _triggerSuccessHaptic() async {
     try {
       if (await Vibration.hasVibrator() ?? false) {
-        Vibration.vibrate(pattern: [0, 50, 50, 50]); 
+        Vibration.vibrate(pattern: [0, 50, 50, 50]);
       }
     } catch (e) {
       debugPrint("Error vibración: $e");
@@ -82,263 +60,193 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
 
   @override
   void dispose() {
-    if (_statusListener != null) {
-      _logic.removeListener(_statusListener!);
-    }
+    if (_statusListener != null) _logic.removeListener(_statusListener!);
     _countdownController.dispose();
-    _holdController.dispose();
     super.dispose();
   }
 
+  IconData _causeIcon(AlertCause c) => switch (c) {
+        AlertCause.fall => Icons.personal_injury_rounded,
+        AlertCause.inactivity => Icons.timer_outlined,
+        AlertCause.manual => Icons.sos_rounded,
+      };
+
+  /// The alarm asks the same question as the landing check will (DESIGN.md
+  /// §4): what happened at the top, the countdown in amber mono with its ring,
+  /// and at the bottom, where the thumb is, "Get help now" and "I'm OK", both
+  /// held for a second so a brush in the pocket neither cancels nor sends.
   @override
   Widget build(BuildContext context) {
     final logic = context.watch<SOSLogic>();
     final l10n = AppLocalizations.of(context)!;
-    
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final Color bgColor = isDark ? Colors.black : const Color(0xFFB71C1C);
-    final Color textColor = Colors.white;
 
     final bool isSending = logic.status == SOSStatus.scanning;
     final bool isError = logic.status == SOSStatus.error;
+    final AlertCause cause = logic.lastTrigger;
 
-    String titleText = alertTitle(l10n, logic.lastTrigger) ?? "SOS";
-    String bodyText = alertBody(l10n, logic.lastTrigger) ?? l10n.alertSendingIn;
-
-    if (isError) {
-      titleText = l10n.alarmSendFailed;
-      bodyText = l10n.statusSendFailedBody;
-    } else if (isSending) {
-      bodyText = l10n.alarmSendingNow;
-    }
+    final String question = isError ? l10n.alarmSendFailed : l10n.alarmQuestion;
+    final String what = isError
+        ? l10n.statusSendFailedBody
+        : isSending
+            ? l10n.alarmSendingNow
+            : switch (cause) {
+                AlertCause.fall => l10n.alarmWhatFall,
+                AlertCause.inactivity =>
+                  l10n.alarmWhatInactivity(SOSLogic.durationShort(logic.currentInactivityLimit)),
+                AlertCause.manual => l10n.alarmWhatManual,
+              };
 
     final mq = MediaQuery.of(context);
-    // Short screens (360×640 and similar): with the cancel control pinned at
-    // the bottom, the full-size countdown ended up hidden behind it.
+    // Short screens (360×640 and similar) get smaller pieces; the font scale
+    // is capped on this one screen and the top scrolls, while the two buttons
+    // stay pinned at the bottom, outside the scroll, so a shaky hold is never
+    // taken for a drag.
     final bool compact = mq.size.height < 700;
-    final double ring = compact ? 120 : 180;
-    final double holdRing = compact ? 110 : 150;
-    final double holdButton = compact ? 60 : 80;
-    // With a large system font (360×640 at 150-200 %) the cancel control ended
-    // up off screen, and the screen could not scroll: no way to stop a false
-    // alarm. The scale is capped on this one screen, the content scrolls, and
-    // the cancel control stays pinned at the bottom, outside the scroll, so a
-    // shaky hold is never taken for a drag.
+    final double ring = compact ? 130 : 180;
     return MediaQuery(
       data: mq.copyWith(textScaler: mq.textScaler.clamp(maxScaleFactor: 1.3)),
       child: Scaffold(
-      backgroundColor: bgColor,
-      body: PopScope(
-        canPop: false,
-        child: SafeArea(
-          child: Column(
-            children: [
-              Expanded(
-                child: Center(
+        backgroundColor: SosPalette.black,
+        body: PopScope(
+          canPop: false,
+          child: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
                   child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                  SizedBox(height: compact ? 8 : 20),
-                  Icon(Icons.warning_amber_rounded, size: compact ? 40 : 60, color: textColor),
-                  SizedBox(height: compact ? 6 : 15),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
-                      titleText,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: compact ? 22 : 26,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 30),
-                    child: Text(
-                      bodyText,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: textColor.withOpacity(0.8),
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: compact ? 12 : 30),
-
-                  // RELOJ — o spinner de envío / icono de fallo según estado
-                  if (isError)
-                    Icon(Icons.sms_failed_rounded, size: compact ? 72 : 120, color: textColor)
-                  else if (isSending)
-                    SizedBox(
-                      width: ring,
-                      height: ring,
-                      child: const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 12,
-                          backgroundColor: Colors.white12,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      ),
-                    )
-                  else
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // The seconds are read from the number; the ring's
-                        // percentage only confused screen readers.
-                        ExcludeSemantics(
-                         child: SizedBox(
-                          width: ring,
-                          height: ring,
-                          child: AnimatedBuilder(
-                            animation: _countdownController,
-                            builder: (context, child) {
-                              return CircularProgressIndicator(
-                                value: _countdownController.value,
-                                strokeWidth: 12,
-                                backgroundColor: Colors.white12,
-                                valueColor: const AlwaysStoppedAnimation<Color>(SosPalette.amber),
-                              );
-                            },
+                        Icon(isError ? Icons.sms_failed_rounded : _causeIcon(cause),
+                            size: compact ? 44 : 60, color: isError ? SosPalette.sosText : SosPalette.ink),
+                        SizedBox(height: compact ? 8 : 14),
+                        Text(question,
+                            style: TextStyle(
+                                color: SosPalette.ink,
+                                fontSize: compact ? 30 : 36,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1)),
+                        const SizedBox(height: 8),
+                        Text(what, style: const TextStyle(color: SosPalette.ink2, fontSize: 17, height: 1.3)),
+                        SizedBox(height: compact ? 16 : 28),
+                        if (isError)
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton.icon(
+                              onPressed: () => logic.sendSOS(),
+                              icon: const Icon(Icons.refresh_rounded),
+                              label: Text(l10n.btnRetry),
+                            ),
+                          )
+                        else if (isSending)
+                          Center(
+                            child: SizedBox(
+                              width: ring,
+                              height: ring,
+                              child: const Padding(
+                                padding: EdgeInsets.all(20),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 10,
+                                  backgroundColor: Colors.white12,
+                                  valueColor: AlwaysStoppedAnimation<Color>(SosPalette.ink),
+                                ),
+                              ),
+                            ),
+                          )
+                        else ...[
+                          Text(l10n.alarmIfNoAnswer,
+                              style: const TextStyle(color: SosPalette.ink2, fontSize: 16, height: 1.3)),
+                          const SizedBox(height: 12),
+                          Center(
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // The seconds are read from the number; the
+                                // ring's percentage only confused screen readers.
+                                ExcludeSemantics(
+                                  child: SizedBox(
+                                    width: ring,
+                                    height: ring,
+                                    child: AnimatedBuilder(
+                                      animation: _countdownController,
+                                      builder: (context, child) => CircularProgressIndicator(
+                                        value: _countdownController.value,
+                                        strokeWidth: 12,
+                                        backgroundColor: Colors.white12,
+                                        valueColor: const AlwaysStoppedAnimation<Color>(SosPalette.amber),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Text('${logic.currentCountdownSeconds}',
+                                    style: sosMono(compact ? 56 : 72, color: SosPalette.amber, height: 1.0)),
+                              ],
+                            ),
                           ),
-                         ),
-                        ),
-                        // TEXTO DIRECTO DE LA LÓGICA
-                        // The countdown in the figures' mono, amber (DESIGN.md §3).
-                        Text(
-                          '${logic.currentCountdownSeconds}',
-                          style: sosMono(compact ? 56 : 72, color: SosPalette.amber, height: 1.0),
-                        ),
-                      ],
-                    ),
-
-                  SizedBox(height: compact ? 16 : 40),
-
-                  if (isError) ...[
-                    ElevatedButton.icon(
-                      onPressed: () => logic.sendSOS(),
-                      icon: const Icon(Icons.refresh),
-                      label: Text(l10n.btnRetry),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFFB71C1C),
-                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    const SizedBox(height: 30),
-                  ],
-
+                        ],
                       ],
                     ),
                   ),
                 ),
-              ),
-                  // BOTÓN DE SEGURIDAD
-                  Semantics(
-                    container: true,
-                    button: true,
-                    liveRegion: true,
-                    label: l10n.alertCancel,
-                    value: _a11yHold ? l10n.a11yAlarmCancelCountdown : null,
-                    hint: l10n.a11yAlarmCancelHint,
-                    onLongPressHint: l10n.a11yAlarmCancelLongPress,
-                    onLongPress: () {
-                      setState(() => _a11yHold = true);
-                      _holdController.forward();
-                    },
-                    onTap: _a11yHold
-                        ? () {
-                            setState(() => _a11yHold = false);
-                            _holdController.reverse();
-                          }
-                        : null,
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanDown: (_) {
-                      debugPrint("ALARM SCREEN: Botón presionado");
-                      if (_a11yHold) setState(() => _a11yHold = false);
-                      _holdController.forward();
-                    },
-                    onPanEnd: (_) {
-                      if (_holdController.status != AnimationStatus.completed) {
-                        debugPrint("ALARM SCREEN: Botón soltado antes de tiempo");
-                        _holdController.reverse();
-                      }
-                    },
-                    onPanCancel: () {
-                      debugPrint("ALARM SCREEN: Gesto cancelado");
-                      _holdController.reverse();
-                    },
-                    
-                    child: Container(
-                      width: 200,
-                      color: Colors.transparent,
-                      child: Column(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!isSending && !isError) ...[
+                        HoldButton(
+                          label: l10n.alarmHelpNow,
+                          hint: l10n.holdHint,
+                          minHeight: compact ? 84 : 104,
+                          radius: 26,
+                          borderColor: SosPalette.sosText,
+                          borderWidth: 2.5,
+                          labelSize: 22,
+                          fill: SosPalette.sosText.withValues(alpha: 0.30),
+                          duration: const Duration(seconds: 1),
+                          onConfirmed: () => logic.sendNow(),
+                        ),
+                        const SizedBox(height: 14),
+                      ],
+                      HoldButton(
+                        label: l10n.alarmImOk,
+                        hint: l10n.holdHint,
+                        minHeight: compact ? 120 : 168,
+                        radius: 26,
+                        background: SosPalette.green,
+                        borderColor: SosPalette.green,
+                        ink: SosPalette.onGreen,
+                        hintColor: SosPalette.onGreen,
+                        labelSize: 30,
+                        fill: SosPalette.onGreen.withValues(alpha: 0.22),
+                        duration: const Duration(seconds: 1),
+                        onConfirmed: () {
+                          _triggerSuccessHaptic();
+                          logic.cancelSOS();
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              SizedBox(
-                                width: holdRing,
-                                height: holdRing,
-                                child: AnimatedBuilder(
-                                  animation: _holdController,
-                                  builder: (context, child) {
-                                    return CircularProgressIndicator(
-                                      value: _holdController.value,
-                                      strokeWidth: 10,
-                                      backgroundColor: Colors.white10,
-                                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-                                    );
-                                  },
-                                ),
-                              ),
-                              Container(
-                                width: holdButton,
-                                height: holdButton,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.3), 
-                                      blurRadius: 15, 
-                                      spreadRadius: 2
-                                    )
-                                  ]
-                                ),
-                                child: Center(
-                                  child: Icon(Icons.stop_rounded, color: bgColor, size: compact ? 38 : 50),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 15),
-                          Text(
-                            l10n.alertCancel,
-                            style: TextStyle(color: textColor, fontWeight: FontWeight.bold),
-                          ),
-                          Text(
-                            "(${l10n.holdToCancel})",
-                            style: TextStyle(color: textColor.withOpacity(0.7), fontSize: 12),
+                          const Icon(Icons.volume_up_rounded, size: 16, color: SosPalette.ink2),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(l10n.alarmSoundsUntil,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(color: SosPalette.ink2, fontSize: 13)),
                           ),
                         ],
                       ),
-                    ),
-                  )),
-              const SizedBox(height: 20),
-            ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }

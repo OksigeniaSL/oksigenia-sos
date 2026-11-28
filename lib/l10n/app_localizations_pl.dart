@@ -275,7 +275,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ina2h => '⏱️ 2 godziny (Długa przerwa)';
 
   @override
-  String get testModeWarning => 'Tryb testowy aktywny: alarm zadziała za 30 s.';
+  String get testModeWarning => 'Tryb testowy: alarm włączy się za 30 s.';
 
   @override
   String get toastHoldToSOS => 'Przytrzymaj przycisk SOS';
@@ -294,7 +294,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get donateClose => 'Zamknij';
 
   @override
-  String get alertSendingIn => 'Wysyłam alert za...';
+  String get alertSendingIn => 'Powiadomię Twoje kontakty za';
 
   @override
   String get alertCancel => 'Anuluj';
@@ -600,6 +600,41 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get tileBattery => 'Bateria';
+
+  @override
+  String get alarmQuestion => 'Wszystko w porządku?';
+
+  @override
+  String get alarmWhatFall => 'Mocne uderzenie, potem bez ruchu.';
+
+  @override
+  String alarmWhatInactivity(String time) {
+    return 'Nie ruszasz się od $time.';
+  }
+
+  @override
+  String get alarmWhatManual => 'Poprosiłeś o pomoc.';
+
+  @override
+  String get alarmIfNoAnswer =>
+      'Jeśli nie odpowiesz, powiadomię Twoje kontakty za';
+
+  @override
+  String get alarmHelpNow => 'Wezwij pomoc teraz';
+
+  @override
+  String get alarmImOk => 'Nic mi nie jest';
+
+  @override
+  String get alarmSoundsUntil => 'Dzwoni i wibruje, dopóki nie odpowiesz';
+
+  @override
+  String get sentToYourContact => 'Do Twojego kontaktu.';
+
+  @override
+  String sentToAllContacts(String total) {
+    return 'Do wszystkich kontaktów ($total).';
+  }
 
   @override
   String get aboutVersion => 'Wersja';

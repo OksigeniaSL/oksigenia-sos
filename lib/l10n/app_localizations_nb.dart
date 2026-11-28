@@ -276,7 +276,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get ina2h => '⏱️ 2 timer (lang pause)';
 
   @override
-  String get testModeWarning => 'Testmodus på: varsel utløses om 30 s.';
+  String get testModeWarning => 'Testmodus: alarmen går om 30 s.';
 
   @override
   String get toastHoldToSOS => 'Hold knappen for SOS';
@@ -295,7 +295,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get donateClose => 'Lukk';
 
   @override
-  String get alertSendingIn => 'Sender varsel om...';
+  String get alertSendingIn => 'Jeg varsler kontaktene dine om';
 
   @override
   String get alertCancel => 'Avbryt';
@@ -600,6 +600,41 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get tileBattery => 'Batteri';
+
+  @override
+  String get alarmQuestion => 'Går det bra?';
+
+  @override
+  String get alarmWhatFall => 'Et hardt støt, så stille.';
+
+  @override
+  String alarmWhatInactivity(String time) {
+    return 'Du har ikke beveget deg på $time.';
+  }
+
+  @override
+  String get alarmWhatManual => 'Du har bedt om hjelp.';
+
+  @override
+  String get alarmIfNoAnswer =>
+      'Hvis du ikke svarer, varsler jeg kontaktene dine om';
+
+  @override
+  String get alarmHelpNow => 'Be om hjelp nå';
+
+  @override
+  String get alarmImOk => 'Jeg har det bra';
+
+  @override
+  String get alarmSoundsUntil => 'Ringer og vibrerer til du svarer';
+
+  @override
+  String get sentToYourContact => 'Til kontakten din.';
+
+  @override
+  String sentToAllContacts(String total) {
+    return 'Til de $total kontaktene dine.';
+  }
 
   @override
   String get aboutVersion => 'Versjon';
