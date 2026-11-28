@@ -1637,13 +1637,19 @@ void onStart(ServiceInstance service) async {
     });
   }
 
+  // Whether fall (impact) detection is armed: the switch on and a profile that
+  // detects impacts. The one place that decides it; the sensor rate, the
+  // detector and the observation all ask here. The flight phase of
+  // Paragliding (step 6 of the work order) will be added here too.
+  bool impactDetectionArmed() => _isMonitoringImpact && _impactDetectionEnabled;
+
   void _startSensorListener() {
     if (_accSub != null) return;
     // Fall detection needs ~50 Hz and the raw stream (it confirms impacts).
     // With only inactivity to watch (profiles without impact detection, or
     // falls switched off) movement is all that counts: ~5 Hz and no raw
     // stream, a tenth of the events the service handled before.
-    final bool fast = _isMonitoringImpact && _impactDetectionEnabled;
+    final bool fast = impactDetectionArmed();
     _sensorRateFast = fast;
     _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores... (${fast ? '~50 Hz' : '~5 Hz, solo inactividad'})");
     _lastRawSample = DateTime.now();
@@ -1683,7 +1689,7 @@ void onStart(ServiceInstance service) async {
         blocked: DateTime.now().difference(_lastStopTimestamp).inSeconds < 10 ||
             _isAlarmActive ||
             _sensorCooldown,
-        detecting: _isMonitoringImpact && _impactDetectionEnabled && !isPaused,
+        detecting: impactDetectionArmed() && !isPaused,
         observing: _sentinelYellow || _isAlarmActive,
         yellowThreshold: _yellowThreshold,
         orangeThreshold: _orangeThreshold,
@@ -1717,7 +1723,7 @@ void onStart(ServiceInstance service) async {
   // other rate (falls switched on or off, a profile with or without impact
   // detection).
   void _ensureSensorListener() {
-    final bool wantFast = _isMonitoringImpact && _impactDetectionEnabled;
+    final bool wantFast = impactDetectionArmed();
     if (_accSub != null && _sensorRateFast != wantFast) {
       _accSub?.cancel(); _accSub = null;
       _rawAccSub?.cancel(); _rawAccSub = null;
@@ -2098,7 +2104,7 @@ void onStart(ServiceInstance service) async {
       // Fall detection switched off (or a profile without it) in the middle of
       // a yellow observation: the buffer stops filling, so the observation
       // could only end in a full alarm with detection off.
-      if (_sentinelYellow && (!_isMonitoringImpact || !_impactDetectionEnabled)) {
+      if (_sentinelYellow && !impactDetectionArmed()) {
         _returnToGreen();
       }
 
