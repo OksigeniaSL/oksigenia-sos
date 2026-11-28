@@ -1,0 +1,306 @@
+{
+ "_about": "Written by oksigenia-hq agents/sos/herramientas/detector-oraculo/oraculo.py: synthetic signal recipes and what the detector must do with them (events in ms from the first sample).",
+ "cases": [
+  {
+   "name": "fall, then still: alarm after the observation",
+   "profile": "trekking",
+   "recipe": {
+    "seed": 11,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      20,
+      1.9
+     ],
+     [
+      "freefall",
+      0.4,
+      0
+     ],
+     [
+      "impact",
+      0.06,
+      8.0
+     ],
+     [
+      "still",
+      75,
+      0
+     ]
+    ]
+   },
+   "expected": [
+    [
+     "yellow",
+     26400
+    ],
+    [
+     "alarm",
+     86400
+    ]
+   ]
+  },
+  {
+   "name": "fall, then walks away: back to green",
+   "profile": "trekking",
+   "recipe": {
+    "seed": 12,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      10,
+      1.9
+     ],
+     [
+      "freefall",
+      0.4,
+      0
+     ],
+     [
+      "impact",
+      0.06,
+      8.0
+     ],
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      30,
+      1.9
+     ]
+    ]
+   },
+   "expected": [
+    [
+     "yellow",
+     16400
+    ],
+    [
+     "green",
+     28400
+    ]
+   ]
+  },
+  {
+   "name": "7 G with Trail/MTB (8 G): nothing",
+   "profile": "trailMtb",
+   "recipe": {
+    "seed": 13,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      10,
+      1.9
+     ],
+     [
+      "freefall",
+      0.4,
+      0
+     ],
+     [
+      "impact",
+      0.06,
+      7.0
+     ],
+     [
+      "still",
+      70,
+      0
+     ]
+    ]
+   },
+   "expected": []
+  },
+  {
+   "name": "linear spike without raw: a ghost, no observation",
+   "profile": "trekking",
+   "recipe": {
+    "seed": 14,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      5,
+      1.9
+     ],
+     [
+      "ghost",
+      0.06,
+      9.0
+     ],
+     [
+      "still",
+      70,
+      0
+     ]
+    ]
+   },
+   "expected": [
+    [
+     "ghost",
+     11320
+    ]
+   ]
+  },
+  {
+   "name": "raw arrives late: the impact waits and is confirmed",
+   "profile": "trekking",
+   "rawDelay": 3,
+   "recipe": {
+    "seed": 15,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      8,
+      1.9
+     ],
+     [
+      "freefall",
+      0.4,
+      0
+     ],
+     [
+      "impact",
+      0.06,
+      8.0
+     ],
+     [
+      "still",
+      70,
+      0
+     ]
+    ]
+   },
+   "expected": [
+    [
+     "yellow",
+     14460
+    ],
+    [
+     "alarm",
+     74460
+    ]
+   ]
+  },
+  {
+   "name": "Running: fall while running, keeps running",
+   "profile": "running",
+   "recipe": {
+    "seed": 16,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "run",
+      20,
+      2.8
+     ],
+     [
+      "freefall",
+      0.3,
+      0
+     ],
+     [
+      "impact",
+      0.06,
+      12.0
+     ],
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "run",
+      30,
+      2.8
+     ]
+    ]
+   },
+   "expected": [
+    [
+     "yellow",
+     26300
+    ],
+    [
+     "green",
+     38300
+    ]
+   ]
+  },
+  {
+   "name": "Mountaineering: 90 s observation",
+   "profile": "mountaineering",
+   "recipe": {
+    "seed": 17,
+    "segments": [
+     [
+      "still",
+      6,
+      0
+     ],
+     [
+      "walk",
+      10,
+      1.6
+     ],
+     [
+      "freefall",
+      0.4,
+      0
+     ],
+     [
+      "impact",
+      0.06,
+      7.0
+     ],
+     [
+      "still",
+      100,
+      0
+     ]
+    ]
+   },
+   "expected": [
+    [
+     "yellow",
+     16400
+    ],
+    [
+     "alarm",
+     106400
+    ]
+   ]
+  }
+ ]
+}

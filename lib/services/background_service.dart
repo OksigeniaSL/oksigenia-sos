@@ -15,6 +15,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:another_telephony/telephony.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
 import '../utils/beacon_fix.dart';
 import '../utils/phone_utils.dart';
@@ -287,13 +288,13 @@ void onStart(ServiceInstance service) async {
   double _cvUpperBound = 1.30;
   bool _impactDetectionEnabled = true;
   double _lastG = 1.0;
-  final List<double> _gBuffer = [];
-  // Effective sample rate of the userAccelerometer stream. Android negotiates
-  // SensorInterval.gameInterval (~50Hz target) but actually delivers anywhere
-  // from 50–200Hz. Updated once per second from inside the listener.
-  double _measuredHz = 50.0;
+  // Smart Sentinel (lib/detector/smart_sentinel.dart): the horizontal-G buffer
+  // and the measured sample rate live in it. Its clock is monotonic: a change
+  // of the wall clock must not move the warm-up or the raw-peak window.
+  final Stopwatch _monoClock = Stopwatch()..start();
+  int nowMs() => _monoClock.elapsedMilliseconds;
+  final ImpactDetector _detector = ImpactDetector(log: _logSentinel);
   bool _sentinelYellow = false;
-  int _yellowCountdown = 60;
   Timer? _yellowTimer;
   Timer? _shieldTimer;
 
@@ -1583,180 +1584,55 @@ void onStart(ServiceInstance service) async {
     final bool wasYellow = _sentinelYellow;
     _sentinelYellow = false;
     _yellowTimer?.cancel();
-    _yellowCountdown = _observationSeconds;
-    _gBuffer.clear();
+    _detector.clearBuffer();
     _writeWidgetState('green');
     if (wasYellow) service.invoke("sentinelGreen");
   }
 
-  // Cadence-CV "is the user alive and walking" check.
-  // Operates on horizontal-G buffer (effX² + effY², Z removed). Resting value
-  // ~1.0; walking peaks oscillate above. Z is excluded because the Pixel 8
-  // bias filter distorts vertical signal during gait — see _startSensorListener.
-  // 2-second analysis window for stable cadence stats:
-  //   - >= 4 crossings of 1.12 (above hand-tremor noise; real walking peaks ~1.3-1.5G)
-  //   - frequency >= 1.0 Hz (slow walking with heavy load is ~1-1.3Hz; pendulum still <1Hz)
-  //   - CV of inter-crossing intervals in [0.05, 1.30]
-  //       <0.05 = too regular = mechanical/pendulum
-  //       >1.30 = chaotic/random (pure vibration, vehicle on rough road)
-  //   Empirical CV from real-life logs (Pixel 7+8, phone in back pocket, walking
-  //   + stairs): median ~1.1, range 0.81–1.71. Original 0.85 cap was tuned for
-  //   trunk-mounted wearables (Bourke 2007). Smartphones in pockets see fabric
-  //   damping + secondary microimpacts that legitimately raise CV.
-  // Window length is fixed at ~2s of *real* samples — uses _measuredHz updated
-  // by the sensor listener so timing math doesn't depend on Android delivering
-  // exactly 50Hz on every device.
-  List<int> _crossingsOver(List<double> samples, double threshold) {
-    final List<int> idx = [];
-    bool above = samples[0] > threshold;
-    for (int i = 1; i < samples.length; i++) {
-      final bool curr = samples[i] > threshold;
-      if (curr != above) {
-        idx.add(i);
-        above = curr;
-      }
-    }
-    return idx;
-  }
-
-  bool _isRhythmicMovement() {
-    final int targetWindowSamples = (_measuredHz * 2).round().clamp(50, 400);
-    if (_gBuffer.length < targetWindowSamples) return false;
-    final recent = _gBuffer.length > targetWindowSamples
-        ? _gBuffer.sublist(_gBuffer.length - targetWindowSamples)
-        : List<double>.from(_gBuffer);
-
-    // Window stats. Mean is also the adaptive crossing threshold below.
-    final double meanH = recent.reduce((a, b) => a + b) / recent.length;
-    final double varH = recent
-            .map((v) => (v - meanH) * (v - meanH))
-            .reduce((a, b) => a + b) /
-        recent.length;
-    final double stdH = sqrt(varH);
-    double minH = recent[0];
-    double maxH = recent[0];
-    for (final v in recent) {
-      if (v < minH) minH = v;
-      if (v > maxH) maxH = v;
-    }
-    final String stats =
-        "mean=${meanH.toStringAsFixed(2)} std=${stdH.toStringAsFixed(2)} min=${minH.toStringAsFixed(2)} max=${maxH.toStringAsFixed(2)}";
-
-    // Primary detector: crossings over fixed 1.12 — walking baseline.
-    // Adaptive fallback: when running keeps horizontalG persistently above
-    // 1.12 (mean >1.5 = clearly elevated regime), recompute crossings over
-    // the moving mean to catch the cadence still embedded in the high-G
-    // oscillation. Validated against P8 logs 2026-04-30 and 2026-05-15.
-    const double rhythmThreshold = 1.12;
-    List<int> crossingIdx = _crossingsOver(recent, rhythmThreshold);
-    bool usingAdaptive = false;
-
-    if (crossingIdx.length < 4 && meanH > 1.5) {
-      final adaptiveIdx = _crossingsOver(recent, meanH);
-      if (adaptiveIdx.length >= 4) {
-        crossingIdx = adaptiveIdx;
-        usingAdaptive = true;
-      }
-    }
-    final String mode = usingAdaptive ? "[adapt]" : "[fixed]";
-
-    final int crossings = crossingIdx.length;
-    if (crossings < 4) {
-      _logSentinel("SYLVIA RHYTHM: $mode crossings=$crossings (< 4) $stats → NO");
-      return false;
-    }
-
-    final double timeWindowSec = recent.length / _measuredHz;
-    final double cycles = crossings / 2.0;
-    final double freqHz = cycles / timeWindowSec;
-
-    final List<double> intervals = [];
-    for (int i = 1; i < crossingIdx.length; i++) {
-      intervals.add((crossingIdx[i] - crossingIdx[i - 1]).toDouble());
-    }
-    final double mean = intervals.reduce((a, b) => a + b) / intervals.length;
-    final double variance = intervals
-            .map((v) => (v - mean) * (v - mean))
-            .reduce((a, b) => a + b) /
-        intervals.length;
-    final double cv = mean > 0 ? sqrt(variance) / mean : 0;
-
-    if (freqHz < 1.0) {
-      _logSentinel("SYLVIA RHYTHM: $mode cross=$crossings f=${freqHz.toStringAsFixed(2)}Hz cv=${cv.toStringAsFixed(2)} $stats → NO (freq<1.0)");
-      return false;
-    }
-    if (cv < 0.05 || cv > _cvUpperBound) {
-      _logSentinel("SYLVIA RHYTHM: $mode cross=$crossings f=${freqHz.toStringAsFixed(2)}Hz cv=${cv.toStringAsFixed(2)} $stats → NO (cv out of range)");
-      return false;
-    }
-
-    _logSentinel("SYLVIA RHYTHM: $mode cross=$crossings f=${freqHz.toStringAsFixed(2)}Hz cv=${cv.toStringAsFixed(2)} $stats → YES");
-    return true;
-  }
-
+  // The observation after an impact: SentinelObservation decides, one step
+  // every 2 s; the service paints the widget, tells the UI and raises the alarm.
   void _enterYellowState() {
     if (_sentinelYellow || _isAlarmActive) return;
-    _yellowCountdown = _observationSeconds;
-    _logSentinel("SYLVIA SERVICE: 🟡 Impacto detectado. Análisis Smart Sentinel ($_yellowCountdown s)...");
+    final SentinelObservation observation = SentinelObservation(
+      totalSeconds: _observationSeconds,
+      settlingSeconds: _settlingSeconds,
+      log: _logSentinel,
+    );
+    _logSentinel("SYLVIA SERVICE: 🟡 Impacto detectado. Análisis Smart Sentinel (${observation.countdown} s)...");
     _sentinelYellow = true;
     _writeWidgetState('yellow');
     service.invoke("sentinelYellow");
 
-    // Phased post-impact analysis (Bourke/Kangas/Musci-style):
-    // 1. Settling window (per Musci 2021): movement ignored — could be tumbling,
-    //    rolling, failed recovery attempts, secondary impacts.
-    // 2. Sustained rhythm check (post-settling): cancellation requires 3 consecutive
-    //    2s checks of rhythmic movement (= 6s of cadence-CV-validated gait).
-    // 3. Imminent-alert (last 10s): emit sentinelOrange so UI can warn the user.
-    final int totalObservation = _observationSeconds;
-    final int settlingSeconds = _settlingSeconds;
-    const int sustainedRhythmChecks = 3;
-    const int orangeWarningSeconds = 10;
-    int rhythmStreak = 0;
-    bool orangeEmitted = false;
-
     _yellowTimer?.cancel();
     _yellowTimer = Timer.periodic(const Duration(seconds: 2), (timer) {
-      _yellowCountdown -= 2;
-      final int elapsed = totalObservation - _yellowCountdown;
-
-      if (!orangeEmitted && _yellowCountdown <= orangeWarningSeconds && _yellowCountdown > 0) {
-        orangeEmitted = true;
-        _logSentinel("SYLVIA SERVICE: 🟠 Alerta inminente (${_yellowCountdown}s restantes)");
+      final ObservationStep step = observation.step(() => isRhythmicMovement(
+          _detector.gBuffer, _detector.measuredHz, _cvUpperBound, _logSentinel));
+      if (observation.orangeNow) {
         _writeWidgetState('orange');
         service.invoke("sentinelOrange");
       }
 
-      if (elapsed >= settlingSeconds) {
-        if (_isRhythmicMovement()) {
-          rhythmStreak++;
-          _logSentinel("SYLVIA SERVICE: 🟡 Ritmo detectado ($rhythmStreak/$sustainedRhythmChecks)");
-          if (rhythmStreak >= sustainedRhythmChecks) {
-            _logSentinel("SYLVIA SERVICE: ✅ Movimiento rítmico sostenido (${sustainedRhythmChecks * 2}s). Falso positivo.");
-            _returnToGreen();
-            timer.cancel();
-            return;
-          }
-        } else {
-          rhythmStreak = 0;
-        }
-      }
-
-      if (_yellowCountdown <= 0) {
-        timer.cancel();
-        if (!_isAlarmActive) {
-          _logSentinel("SYLVIA SERVICE: 🔴 Sin movimiento sostenido tras ${totalObservation}s. ACTIVANDO ALARMA.");
-          // Limpieza manual en vez de _returnToGreen(): ese método emite
-          // sentinelGreen y escribe el widget en verde — UI y widget dirían
-          // "todo bien" un instante antes del rojo.
-          _isAlarmActive = true;
-          _sentinelYellow = false;
-          _yellowCountdown = _observationSeconds;
-          _gBuffer.clear();
-          _lanzarAlarma();
-        } else {
+      switch (step) {
+        case ObservationStep.watching:
+          return;
+        case ObservationStep.walkedAway:
           _returnToGreen();
-        }
+          timer.cancel();
+          return;
+        case ObservationStep.expired:
+          timer.cancel();
+          if (!_isAlarmActive) {
+            _logSentinel("SYLVIA SERVICE: 🔴 Sin movimiento sostenido tras ${observation.totalSeconds}s. ACTIVANDO ALARMA.");
+            // Limpieza manual en vez de _returnToGreen(): ese método emite
+            // sentinelGreen y escribe el widget en verde — UI y widget dirían
+            // "todo bien" un instante antes del rojo.
+            _isAlarmActive = true;
+            _sentinelYellow = false;
+            _detector.clearBuffer();
+            _lanzarAlarma();
+          } else {
+            _returnToGreen();
+          }
       }
     });
   }
@@ -1766,128 +1642,18 @@ void onStart(ServiceInstance service) async {
     _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores...");
     _lastRawSample = DateTime.now();
     _lastUserSample = DateTime.now();
-
-    // Z-only bias tracker. The Pixel 8 z-axis reports a stuck constant (~197 m/s²) that
-    // would otherwise dominate magnitude. X and Y on healthy sensors oscillate around 0
-    // during rest, so EMA bias on those axes contributes nothing in steady state — but
-    // it amplifies transients (e.g. backpack reorientation after sustained walking) by
-    // mismatching baseline. Keep filter only where the hardware bug demands it.
-    double zBias = 0.0;
-    int sensorSamples = 0;
-    const double biasAlpha = 0.998;
-    final DateTime sensorStreamStart = DateTime.now();
-    // Peak watcher state — throttled to one log per 2s.
-    DateTime lastPeakLog = DateTime.fromMillisecondsSinceEpoch(0);
-    double currentPeakG = 0;
-    double currentPeakX = 0, currentPeakY = 0, currentPeakZ = 0;
-    // Sample-rate measurement: count packets per 1s window, then publish to
-    // _measuredHz so _isRhythmicMovement() can compute frequency correctly
-    // regardless of what Android negotiated.
-    DateTime hzWindowStart = DateTime.now();
-    int hzWindowSamples = 0;
-    DateTime lastHzLog = DateTime.fromMillisecondsSinceEpoch(0);
-
-    // --- Instrumentación de caída libre (SOLO logging — no gatea nada) ---
-    // Una caída real lleva ~0.3-0.5s de G≈0 antes del impacto (Bourke 2007);
-    // apoyar una mochila en un mueble es un descenso controlado sin caída
-    // libre (falsas alarmas documentadas 2026-06-09 y 2026-06-10). La firma
-    // se mide en el acelerómetro RAW (con gravedad: |a|≈9.81 en reposo, →0
-    // cayendo) — el stream lineal del detector no la ve. Si los datos de
-    // campo confirman la separación, se calibrará un gate del amarillo.
-    DateTime lastFreefallEnd = DateTime.fromMillisecondsSinceEpoch(0);
-    int lastFreefallMs = 0;
-    DateTime freefallStart = DateTime.fromMillisecondsSinceEpoch(0);
-    double freefallMinA = 99;
-    bool inFreefall = false;
-    // Salud del stream raw: si el bug de z-atascado del P8 afecta también al
-    // raw, rawMag se clava en ~197 y la instrumentación quedaría muerta en
-    // silencio. Se publica en el log HZ cada 30s para verificarlo en campo.
-    double lastRawMag = 0;
-    // Throttle: el running tiene fase aérea por zancada (~100ms, 3/s) — sin
-    // esto, una carrera generaría miles de escrituras con flush.
-    DateTime lastFfLogTime = DateTime.fromMillisecondsSinceEpoch(0);
-    int ffSuppressed = 0;
-    int ffSupMaxMs = 0;
-    double ffSupMinA = 99;
-
-    // Pico raw reciente (~400ms): corrobora la magnitud de los impactos del
-    // stream lineal. Sospecha empírica 2026-06-10: dos caídas casi idénticas
-    // al cojín dieron effZ=49 y effZ=164 — el bias EMA del Z atascado tarda
-    // ~7s en converger tras un volteo y puede fabricar G fantasma. El raw del
-    // P8 está sano y no tiene ese problema: si lineal dice 21G y raw dice
-    // ~60 m/s², el impacto es artefacto del filtro.
-    double recentRawMax = 0;
-    // An impact the raw stream has not confirmed yet. The linear sample is
-    // processed before the raw one of the same instant (seen on a Pixel 7a), so
-    // judging it at once discarded real impacts as "phantoms": in the field
-    // logs both such discards were real, and one (6.30 G) was lost. It waits
-    // up to 300 ms for the raw peak instead.
-    double pendingImpactG = 0;
-    DateTime pendingImpactAt = DateTime.fromMillisecondsSinceEpoch(0);
-    DateTime recentRawMaxAt = DateTime.fromMillisecondsSinceEpoch(0);
-
-    String freefallInfo() {
-      final String raw = "rawPk=${recentRawMax.toStringAsFixed(0)}";
-      // Un dip EN CURSO es el caso de la caída real (el impacto interrumpe la
-      // caída libre, y el cierre llega por otro stream sin orden garantizado):
-      // hay que reportarlo, no decir "none".
-      if (inFreefall) {
-        final int ms = DateTime.now().difference(freefallStart).inMilliseconds;
-        return "freefall=ONGOING ${ms}ms minA=${freefallMinA.toStringAsFixed(1)} $raw";
-      }
-      final int agoMs = DateTime.now().difference(lastFreefallEnd).inMilliseconds;
-      return (lastFreefallMs > 0 && agoMs < 3000)
-          ? "freefall=${lastFreefallMs}ms@-${agoMs}ms $raw"
-          : "freefall=none $raw";
-    }
+    _detector.reset(nowMs());
 
     _rawAccSub?.cancel();
     _rawAccSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
         .listen((e) {
       _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
-      final double rawMag = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-      lastRawMag = rawMag;
-      if (rawMag >= recentRawMax ||
-          DateTime.now().difference(recentRawMaxAt).inMilliseconds > 400) {
-        recentRawMax = rawMag;
-        recentRawMaxAt = DateTime.now();
-      }
-      if (rawMag < 4.0) {
-        if (!inFreefall) {
-          inFreefall = true;
-          freefallStart = DateTime.now();
-          freefallMinA = rawMag;
-        } else if (rawMag < freefallMinA) {
-          freefallMinA = rawMag;
-        }
-      } else if (inFreefall) {
-        inFreefall = false;
-        final int ms = DateTime.now().difference(freefallStart).inMilliseconds;
-        if (ms >= 60) {
-          final DateTime now = DateTime.now();
-          lastFreefallEnd = now;
-          lastFreefallMs = ms;
-          if (now.difference(lastFfLogTime).inSeconds >= 2) {
-            final String extra = ffSuppressed > 0
-                ? " (+$ffSuppressed dips, max=${ffSupMaxMs}ms, minA=${ffSupMinA.toStringAsFixed(1)})"
-                : "";
-            _logSentinel("SYLVIA FREEFALL: ${ms}ms minA=${freefallMinA.toStringAsFixed(1)} m/s²$extra");
-            lastFfLogTime = now;
-            ffSuppressed = 0;
-            ffSupMaxMs = 0;
-            ffSupMinA = 99;
-          } else {
-            ffSuppressed++;
-            if (ms > ffSupMaxMs) ffSupMaxMs = ms;
-            if (freefallMinA < ffSupMinA) ffSupMinA = freefallMinA;
-          }
-        }
-      }
+      _detector.onRaw(e.x, e.y, e.z, nowMs());
     }, onError: (err) {
       // A1: sin esto, un error de plataforma cancelaba la suscripción en
-      // silencio y la corroboración raw (recentRawMax) quedaba congelada,
-      // convirtiendo TODO impacto futuro en "fantasma". El watchdog de 5s
-      // detecta el mutismo y resuscribe.
+      // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
+      // impacto futuro en "fantasma". El watchdog de 5s detecta el mutismo y
+      // resuscribe.
       _logSentinel("SYLVIA SENSOR: ❌ stream RAW error: $err");
     });
 
@@ -1895,132 +1661,24 @@ void onStart(ServiceInstance service) async {
         .listen((event) {
       _lastUserSample = DateTime.now(); // A1: liveness para el watchdog de 5s
 
-      if (DateTime.now().difference(_lastStopTimestamp).inSeconds < 10 ||
-          _isAlarmActive ||
-          _sensorCooldown) {
-        // Reinicia la ventana de medición de Hz: si no, la primera ventana al
-        // salir del bloqueo abarca el hueco y publica un Hz absurdamente bajo
-        // que distorsiona la frecuencia del detector de ritmo.
-        hzWindowStart = DateTime.now();
-        hzWindowSamples = 0;
-        return;
-      }
-
-      sensorSamples++;
-      if (sensorSamples == 1) {
-        zBias = event.z;
-      } else {
-        zBias = biasAlpha * zBias + (1 - biasAlpha) * event.z;
-      }
-
-      hzWindowSamples++;
-      final int hzWindowElapsedMs =
-          DateTime.now().difference(hzWindowStart).inMilliseconds;
-      if (hzWindowElapsedMs >= 1000) {
-        _measuredHz = hzWindowSamples * 1000.0 / hzWindowElapsedMs;
-        hzWindowStart = DateTime.now();
-        hzWindowSamples = 0;
-        if (DateTime.now().difference(lastHzLog).inSeconds >= 30) {
-          // raw≈9.8 en reposo = stream raw sano; raw≈197 = bug z-atascado del
-          // P8 también en el raw → la instrumentación freefall no puede operar.
-          _logSentinel("SYLVIA HZ: ${_measuredHz.toStringAsFixed(1)} Hz raw=${lastRawMag.toStringAsFixed(1)}");
-          lastHzLog = DateTime.now();
-        }
-      }
-
-      // Need 100 samples (~2s) AND 4s elapsed before trusting bias-removed signal.
-      if (sensorSamples < 100 ||
-          DateTime.now().difference(sensorStreamStart).inMilliseconds < 4000) {
-        return;
-      }
-
-      final double effX = event.x;
-      final double effY = event.y;
-      final double effZ = event.z - zBias;
-      // Full magnitude (with bias-corrected Z) drives impact detection.
-      final double userMagnitude = sqrt(effX * effX + effY * effY + effZ * effZ);
-      final double instantG = 1.0 + userMagnitude / 9.81;
-      // Horizontal-only magnitude drives cadence detection. The Pixel 8 z-axis
-      // bias filter introduces asymmetric damping when Z varies during real
-      // walking (steps), distorting magnitude and inflating the inter-crossing
-      // CV. Walking-in-pocket signal is dominated by lateral sway + fore/aft
-      // pitch (XY plane); Z amplitude is heavily damped by fabric anyway.
-      // Removing Z from cadence yields a much more uniform CV across devices.
-      final double horizontalMagnitude = sqrt(effX * effX + effY * effY);
-      final double horizontalG = 1.0 + horizontalMagnitude / 9.81;
-
       final bool isPaused = _pausedUntil.isAfter(DateTime.now());
-
-      // Peak watcher: track significant motion peaks (above 2.5G) and log the highest
-      // every 2s so we can see what "normal use" looks like vs. what triggers the alarm.
-      if (instantG > 2.5 && !_sentinelYellow) {
-        if (instantG > currentPeakG) {
-          currentPeakG = instantG;
-          currentPeakX = effX;
-          currentPeakY = effY;
-          currentPeakZ = effZ;
-        }
-        if (DateTime.now().difference(lastPeakLog).inSeconds >= 2) {
-          _logSentinel("SYLVIA PEAK: ${currentPeakG.toStringAsFixed(2)}G (effX=${currentPeakX.toStringAsFixed(1)} effY=${currentPeakY.toStringAsFixed(1)} effZ=${currentPeakZ.toStringAsFixed(1)}) rawPk=${recentRawMax.toStringAsFixed(0)}");
-          lastPeakLog = DateTime.now();
-          currentPeakG = 0;
-        }
+      final LinearOutcome? out = _detector.onLinear(
+        event.x, event.y, event.z, nowMs(),
+        // The 10 s after a cancel, an alarm in course, the 3 s shield.
+        blocked: DateTime.now().difference(_lastStopTimestamp).inSeconds < 10 ||
+            _isAlarmActive ||
+            _sensorCooldown,
+        detecting: _isMonitoringImpact && _impactDetectionEnabled && !isPaused,
+        observing: _sentinelYellow || _isAlarmActive,
+        yellowThreshold: _yellowThreshold,
+        orangeThreshold: _orangeThreshold,
+      );
+      if (out == null) return; // blocked or warming up
+      if (out.impact) {
+        _activarEscudo(segundos: 3);
+        _enterYellowState();
       }
-
-      if (_isMonitoringImpact && _impactDetectionEnabled && !isPaused) {
-        // Buffer holds horizontal G for the cadence detector; impact still uses
-        // full instantG (line below). Decoupling the two signals fixes Pixel 8.
-        _gBuffer.add(horizontalG);
-        // Keep ~3s of margin even at 200Hz (some Pixels deliver that with
-        // gameInterval); _isRhythmicMovement only uses last 2s of real samples.
-        if (_gBuffer.length > 600) _gBuffer.removeAt(0);
-
-        if (pendingImpactG > 0) {
-          final int waitedMs = DateTime.now().difference(pendingImpactAt).inMilliseconds;
-          if (_sentinelYellow || _isAlarmActive) {
-            pendingImpactG = 0;
-          } else if (recentRawMax >= 25.0) {
-            _logSentinel("SYLVIA BACKGROUND: ⚡ Impacto ${pendingImpactG.toStringAsFixed(2)}G corroborado ${waitedMs}ms después (rawPk=${recentRawMax.toStringAsFixed(0)}) → Smart Sentinel ${freefallInfo()}");
-            pendingImpactG = 0;
-            _activarEscudo(segundos: 3);
-            _enterYellowState();
-          } else if (waitedMs > 300) {
-            _logSentinel("SYLVIA BACKGROUND: 👻 Impacto ${pendingImpactG.toStringAsFixed(2)}G DESCARTADO — rawPk=${recentRawMax.toStringAsFixed(0)} < 25 m/s² tras ${waitedMs}ms, fantasma del stream lineal ${freefallInfo()}");
-            pendingImpactG = 0;
-          }
-        }
-
-        if (instantG > _yellowThreshold && !_sentinelYellow && !_isAlarmActive) {
-          // Corroboración física: el stream lineal fabrica impactos fantasma
-          // durante volteos/caída libre — medido 2026-06-10: "17.5G" con
-          // rawPk=2, el móvil aún EN EL AIRE. Un impacto real tiene que
-          // haberse visto también en el acelerómetro raw (impactos reales
-          // contra colchón midieron rawPk=119-167; reposo=9.8; caída libre≈0).
-          final bool rawCorroborated = recentRawMax >= 25.0;
-          final bool isOrange = _orangeThreshold > 0 && instantG >= _orangeThreshold;
-
-          if (!rawCorroborated) {
-            // Not yet: give the raw stream up to 300 ms (see pendingImpactG).
-            if (pendingImpactG == 0) pendingImpactAt = DateTime.now();
-            if (instantG > pendingImpactG) pendingImpactG = instantG;
-          } else {
-            pendingImpactG = 0;
-            // Decisión de diseño 2026-06-10: NINGÚN impacto dispara la alarma
-            // directamente — siempre vigilancia primero. El antiguo
-            // orange-direct saltaba el amarillo; ahora un impacto crítico
-            // entra en la misma ventana de observación (se conserva el log
-            // 🟠 para el análisis de campo). La pre-alerta de 30s y el
-            // monitor de inactividad siguen siendo las redes de seguridad.
-            if (isOrange) {
-              _logSentinel("SYLVIA BACKGROUND: 🟠 Impacto crítico ${instantG.toStringAsFixed(2)}G ≥ ${_orangeThreshold}G → VIGILANCIA (effX=${effX.toStringAsFixed(1)} effY=${effY.toStringAsFixed(1)} effZ=${effZ.toStringAsFixed(1)}) ${freefallInfo()}");
-            } else {
-              _logSentinel("SYLVIA BACKGROUND: ⚡ Impacto ${instantG.toStringAsFixed(2)}G → Smart Sentinel (effX=${effX.toStringAsFixed(1)} effY=${effY.toStringAsFixed(1)} effZ=${effZ.toStringAsFixed(1)}) ${freefallInfo()}");
-            }
-            _activarEscudo(segundos: 3);
-            _enterYellowState();
-          }
-        }
-      }
+      final double instantG = out.instantG;
 
       // Movement, as the inactivity monitor has always measured it. It also
       // tells the breadcrumb that the phone may be somewhere new.
