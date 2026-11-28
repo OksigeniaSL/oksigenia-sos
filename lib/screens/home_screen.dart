@@ -1296,7 +1296,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   // How long without moving, against the limit: a thin bar inside the
   // inactivity switch, the figures in mono.
   Widget _buildTelemetryPanel(AppLocalizations l10n) {
-    if (!_sosLogic.isInactivityMonitorActive) return const SizedBox.shrink();
+    // Paused, nothing watches: a bar still counting would say otherwise.
+    if (!_sosLogic.isInactivityMonitorActive || _sosLogic.isMonitoringPaused) {
+      return const SizedBox.shrink();
+    }
     final elapsed = _sosLogic.inactivityElapsedSeconds;
     final limit = _sosLogic.currentInactivityLimit;
     final progress = (elapsed / limit).clamp(0.0, 1.0);
