@@ -6,7 +6,8 @@ plugins {
 
 import java.util.Properties
 import java.io.FileInputStream
-import com.android.build.gradle.internal.api.ApkVariantOutputImpl
+import com.android.build.api.variant.FilterConfiguration
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 // CARGAR EL ARCHIVO key.properties (SOLO SI EXISTE)
 val keystoreProperties = Properties()
@@ -30,17 +31,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_1_8
     }
 
-    kotlinOptions {
-        jvmTarget = "1.8"
-    }
-
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
-    }
-
-    sourceSets {
-        getByName("main").java.srcDirs("src/main/kotlin")
     }
 
     defaultConfig {
@@ -80,16 +73,31 @@ android {
     }
 }
 
+// Kotlin 2.4 dropped kotlinOptions { jvmTarget }: the same target, 1.8, set
+// with the compilerOptions DSL.
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.JVM_1_8
+    }
+}
+
 // F-Droid versionCode scheme for Flutter split APKs (requested by the F-Droid
 // maintainer): base versionCode * 10 + ABI index, instead of Flutter's default
-// per-ABI offsets (+1000/+2000/+4000). Monotonic and unambiguous.
+// per-ABI offsets (+1000/+2000/+4000). Monotonic and unambiguous. With AGP 9
+// the old variant API (applicationVariants, ApkVariantOutputImpl) is gone:
+// the same scheme through androidComponents, from Flutter's base versionCode
+// so whatever offset Flutter's plugin set first does not matter. F-Droid and
+// IzzyOnDroid stop updating if these codes ever change: check them with
+// `aapt dump badging` on the three split APKs (434001/2/3 for 4.3.4).
 val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86_64" to 3)
-android.applicationVariants.configureEach {
-    val variant = this
-    variant.outputs.forEach { output ->
-        val abiVersionCode = abiCodes[output.filters.find { it.filterType == "ABI" }?.identifier]
-        if (abiVersionCode != null) {
-            (output as ApkVariantOutputImpl).versionCodeOverride = variant.versionCode * 10 + abiVersionCode
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+            val abiVersionCode = abiCodes[abi]
+            if (abiVersionCode != null) {
+                output.versionCode.set(flutter.versionCode * 10 + abiVersionCode)
+            }
         }
     }
 }

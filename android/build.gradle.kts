@@ -44,6 +44,21 @@ subprojects {
     }
 }
 
+// another_telephony 0.4.1 compiles its Kotlin for JVM 1.8 and leaves Java at
+// AGP's default, which AGP 9 raised from 1.8 to 11; Kotlin 2.4 refuses the
+// mismatch. Its Java goes back to 1.8, as AGP 8 built it. Before the
+// evaluationDependsOn below, which evaluates the plugins.
+findProject(":another_telephony")?.run {
+    plugins.withId("com.android.library") {
+        extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+            compileOptions {
+                sourceCompatibility = JavaVersion.VERSION_1_8
+                targetCompatibility = JavaVersion.VERSION_1_8
+            }
+        }
+    }
+}
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

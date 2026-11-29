@@ -42,7 +42,7 @@ jobs:
       with:
         # Exact version, never "stable": F-Droid and IzzyOnDroid rebuild with
         # the same one. Changing it means updating their recipes too.
-        flutter-version: '3.47.9'
+        flutter-version: '3.50.1'
         channel: 'stable'
 
     - name: Get Dependencies
