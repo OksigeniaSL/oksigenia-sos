@@ -15,9 +15,9 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
-// GMS-free: geolocator_android se sustituye por el fork FLOSS en pubspec.yaml
-// (dependency_overrides). El antiguo `exclude` aquí no afectaba al submódulo
-// geolocator y dejaba GMS dentro del APK; el override sí lo elimina de verdad.
+// GMS-free: geolocator_android is replaced in pubspec.yaml (dependency_overrides)
+// by the copy without Google Play Services in packages/geolocator_android. The
+// old `exclude` here did not reach the geolocator module and left GMS in the APK.
 
 android {
     namespace = "com.oksigenia.oksigenia_sos"

@@ -47,20 +47,15 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
 
-# Sustituye geolocator_android por el fork FLOSS (sin Google Play Services).
-# El upstream declara play-services-location como dependencia dura; este fork
-# borra ese camino y usa solo el LocationManager nativo de Android. Así el APK
-# es realmente GMS-free en TODAS las fuentes (Izzy/F-Droid/GitHub) con una sola
-# firma. pubspec.lock fija el commit exacto → build reproducible.
+# geolocator_android without Google Play Services: upstream declares
+# play-services-location as a hard dependency; this copy drops it and uses only
+# Android's own LocationManager, so the APK is GMS-free from every source
+# (IzzyOnDroid, F-Droid, GitHub) with one signature.
 dependency_overrides:
-  # geolocator_android without Google Play Services (F-Droid). Pinned by
-  # commit, not by branch: a moved or deleted branch would change what every
-  # reproducible build of every version gets (review of 26-11, C3-5).
+  # Kept in packages/ (its README says where it comes from): no build downloads
+  # it from anyone's account (review of 26-11, C3-5).
   geolocator_android:
-    git:
-      url: https://github.com/Zverik/flutter-geolocator.git
-      ref: e3991f9e63514933e96b57a8f839ad6511c4afc2
-      path: geolocator_android
+    path: packages/geolocator_android
 
 flutter:
   uses-material-design: true
