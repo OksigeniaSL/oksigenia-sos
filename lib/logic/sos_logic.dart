@@ -1816,6 +1816,22 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         await sharedPrefs.setDouble('beacon_last_lon', sosPos.longitude);
         await sharedPrefs.setInt('beacon_last_ts', now);
         await sharedPrefs.setInt('beacon_count', 0);
+        // The SOS carried a position, so the beacon has its origin. Left
+        // pending by an earlier SOS sent with no GPS, Sylvia took this one
+        // for that and texted the same position again as a "follow-up" 48 s
+        // after the SOS (Pixel, 29-11).
+        await sharedPrefs.setBool('beacon_origin_pending', false);
+      } else if (!isTest) {
+        // No position at all: as Sylvia does for hers (M5), the beacon starts
+        // with its origin pending, and the first fix it gets goes to the
+        // contacts. Before, an SOS sent from the screen with no GPS armed no
+        // beacon, and the contacts never got a position.
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await sharedPrefs.setBool('beacon_active', true);
+        await sharedPrefs.setBool('beacon_origin_pending', true);
+        await sharedPrefs.setInt('beacon_origin_ts', now);
+        await sharedPrefs.setInt('beacon_last_ts', now);
+        await sharedPrefs.setInt('beacon_count', 0);
       }
 
       try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
