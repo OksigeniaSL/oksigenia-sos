@@ -71,7 +71,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Кнопка ниже останавливает отправку местоположения и ожидающие повторные попытки. Нажимайте её, только когда будете в безопасности.';
 
   @override
-  String get btnSafeStop => 'Я в безопасности: остановить сообщения';
+  String get btnSafeStop => 'Я в безопасности: сообщить и остановить';
 
   @override
   String statusError(Object error) {
@@ -638,6 +638,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'Всем вашим контактам ($total).';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: я в порядке. SOS в $time отменён, помощь не нужна. Больше сообщений не будет.';
+  }
+
+  @override
+  String get verbImSafe => 'В безопасности';
+
+  @override
+  String get safeDialogTitle => 'Вы в безопасности?';
+
+  @override
+  String get safeDialogBody =>
+      'Я сообщу вашим контактам, что вы в порядке, и остановлю отправку позиции.';
+
+  @override
+  String get safeDialogConfirm => 'Сообщить и остановить';
 
   @override
   String get aboutVersion => 'Версия';

@@ -71,7 +71,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'De knop hieronder stopt de locatie-updates en de openstaande nieuwe pogingen. Druk er pas op als je veilig bent.';
 
   @override
-  String get btnSafeStop => 'Ik ben veilig: meldingen stoppen';
+  String get btnSafeStop => 'Ik ben veilig: laten weten en stoppen';
 
   @override
   String statusError(Object error) {
@@ -639,6 +639,24 @@ class AppLocalizationsNl extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'Naar je $total contacten.';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: het gaat goed met me. De SOS van $time is voorbij, geen hulp nodig. Er komen geen berichten meer.';
+  }
+
+  @override
+  String get verbImSafe => 'Ik ben veilig';
+
+  @override
+  String get safeDialogTitle => 'Ben je veilig?';
+
+  @override
+  String get safeDialogBody =>
+      'Ik laat je contacten weten dat het goed gaat en stop de positieberichten.';
+
+  @override
+  String get safeDialogConfirm => 'Laten weten en stoppen';
 
   @override
   String get aboutVersion => 'Versie';

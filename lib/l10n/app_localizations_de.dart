@@ -71,7 +71,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Taste unten stoppt die Standort-Updates und die ausstehenden Sendeversuche. Drücke sie erst, wenn du in Sicherheit bist.';
 
   @override
-  String get btnSafeStop => 'Ich bin in Sicherheit: Meldungen stoppen';
+  String get btnSafeStop => 'Ich bin in Sicherheit: Bescheid geben und stoppen';
 
   @override
   String statusError(Object error) {
@@ -634,6 +634,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'An deine $total Kontakte.';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: Mir geht es gut. Das SOS von $time ist vorbei, keine Hilfe nötig. Es kommen keine weiteren Meldungen.';
+  }
+
+  @override
+  String get verbImSafe => 'In Sicherheit';
+
+  @override
+  String get safeDialogTitle => 'Bist du in Sicherheit?';
+
+  @override
+  String get safeDialogBody =>
+      'Ich sage deinen Kontakten, dass es dir gut geht, und stoppe die Positionsmeldungen.';
+
+  @override
+  String get safeDialogConfirm => 'Bescheid geben und stoppen';
 
   @override
   String get aboutVersion => 'Version';

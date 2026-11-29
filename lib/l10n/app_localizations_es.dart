@@ -71,7 +71,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'El botón de abajo detiene los avisos de ubicación y los reintentos pendientes. Púlsalo solo cuando estés a salvo.';
 
   @override
-  String get btnSafeStop => 'Estoy a salvo: parar los avisos';
+  String get btnSafeStop => 'Estoy a salvo: avisar y parar';
 
   @override
   String statusError(Object error) {
@@ -637,6 +637,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'A tus $total contactos.';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: estoy bien. El SOS de las $time ha terminado, no hace falta ayuda. No llegarán más avisos.';
+  }
+
+  @override
+  String get verbImSafe => 'Estoy a salvo';
+
+  @override
+  String get safeDialogTitle => '¿Estás a salvo?';
+
+  @override
+  String get safeDialogBody =>
+      'Aviso a tus contactos de que estás bien y paro los avisos de posición.';
+
+  @override
+  String get safeDialogConfirm => 'Avisar y parar';
 
   @override
   String get aboutVersion => 'Versión';

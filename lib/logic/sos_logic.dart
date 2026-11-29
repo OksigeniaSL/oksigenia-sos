@@ -1397,6 +1397,44 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  /// "I'm safe" after an SOS (B3-3; Enrique, 29-11-2026: always, when it is
+  /// held): the contacts who got the SOS are told it is over and no help is
+  /// needed, then the beacon and the retries stop. Not after a test SOS, whose
+  /// SMS already said it was no emergency; and a contact still waiting for a
+  /// retry never got the SOS, so hears nothing. Returns how many were told.
+  Future<int> imSafe() async {
+    int told = 0;
+    final t = await _l10nNow();
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final bool test = p.getBool(PreferencesService.keySosEventTest) ?? false;
+      final int reached = p.getInt(PreferencesService.keySosLastSent) ?? 0;
+      if (!test && reached > 0) {
+        final int ms = p.getInt(PreferencesService.keySosEventMs) ?? 0;
+        final DateTime eventAt = ms > 0 ? DateTime.fromMillisecondsSinceEpoch(ms) : DateTime.now();
+        final bool queued = p.getBool(PreferencesService.keySosRetryActive) ?? false;
+        final Set<String> waiting = {
+          for (final n in queued ? (p.getStringList(PreferencesService.keySosRetryNumbers) ?? const <String>[]) : const <String>[])
+            normalizePhoneE164(n),
+        };
+        final String body = t.smsAllClear(smsClock(eventAt));
+        for (final c in PreferencesService().getContacts()) {
+          final String n = normalizePhoneE164(c);
+          if (waiting.contains(n)) continue;
+          if (await _sendSmsChunked(n, body)) told++;
+        }
+        _logSmsDiag("UI all clear sent to $told contact(s)");
+      }
+    } catch (_) {}
+    resetSystem();
+    final ctx = oksigeniaNavigatorKey.currentContext;
+    if (told > 0 && ctx != null && ctx.mounted) {
+      ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(t.welcomeSent)));
+    }
+    return told;
+  }
+
   // "REINICIAR SISTEMA" de SentScreen lo llama: cierre explícito tras un SOS
   // enviado ("estoy bien"). Apaga el beacon — antes el botón llamaba a
   // cancelAlert(), que NO lo tocaba, así que el beacon seguía enviando avisos
@@ -1573,6 +1611,13 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         final int ms = raw.getInt(PreferencesService.keySosEventMs) ?? 0;
         if (ms > 0) eventAt = DateTime.fromMillisecondsSinceEpoch(ms);
         isTest = raw.getBool(PreferencesService.keySosEventTest) ?? false;
+      } catch (_) {}
+    } else {
+      // A manual SOS keeps its time too: "I'm safe" names it in its SMS.
+      try {
+        final raw = await SharedPreferences.getInstance();
+        await raw.setInt(PreferencesService.keySosEventMs, eventAt.millisecondsSinceEpoch);
+        await raw.setBool(PreferencesService.keySosEventTest, false);
       } catch (_) {}
     }
     final Position? p = sosPos;

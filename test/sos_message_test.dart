@@ -136,6 +136,16 @@ void main() {
     }
   });
 
+  test('the all-clear after I am safe is one GSM-7 SMS in every language but Russian', () {
+    for (final f in Directory('lib/l10n').listSync().whereType<File>().where((f) => f.path.endsWith('.arb'))) {
+      if (f.path.endsWith('app_ru.arb')) continue;
+      final arb = jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
+      final body = gsmSafe((arb['smsAllClear'] as String).replaceAll('{time}', '14:32 (UTC+5:30)'));
+      expect(_isGsm7(body), isTrue, reason: '${f.path}: $body');
+      expect(gsmSeptets(body), lessThanOrEqualTo(160), reason: '${f.path}: ${gsmSeptets(body)} septets');
+    }
+  });
+
   test('the clock says its time zone, also half hours and negative ones', () {
     expect(smsClock(_at), '14:32 (UTC+0)');
     expect(smsClockIn(_at, const Duration(hours: 5, minutes: 30)), '20:02 (UTC+5:30)');

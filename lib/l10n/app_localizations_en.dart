@@ -71,7 +71,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The button below stops the location updates and the pending retries. Press it only when you are safe.';
 
   @override
-  String get btnSafeStop => 'I\'m safe: stop the follow-ups';
+  String get btnSafeStop => 'I\'m safe: tell them and stop';
 
   @override
   String statusError(Object error) {
@@ -638,6 +638,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'To your $total contacts.';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: I\'m OK. The SOS of $time is over, no help needed. No more updates will follow.';
+  }
+
+  @override
+  String get verbImSafe => 'I\'m safe';
+
+  @override
+  String get safeDialogTitle => 'Are you safe?';
+
+  @override
+  String get safeDialogBody =>
+      'I\'ll tell your contacts you\'re OK and stop the position updates.';
+
+  @override
+  String get safeDialogConfirm => 'Tell them and stop';
 
   @override
   String get aboutVersion => 'Version';

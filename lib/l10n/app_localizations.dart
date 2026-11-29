@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @btnSafeStop.
   ///
   /// In en, this message translates to:
-  /// **'I\'m safe: stop the follow-ups'**
+  /// **'I\'m safe: tell them and stop'**
   String get btnSafeStop;
 
   /// No description provided for @statusError.
@@ -1219,6 +1219,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'To your {total} contacts.'**
   String sentToAllContacts(String total);
+
+  /// No description provided for @smsAllClear.
+  ///
+  /// In en, this message translates to:
+  /// **'OKSIGENIA: I\'m OK. The SOS of {time} is over, no help needed. No more updates will follow.'**
+  String smsAllClear(String time);
+
+  /// No description provided for @verbImSafe.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m safe'**
+  String get verbImSafe;
+
+  /// No description provided for @safeDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you safe?'**
+  String get safeDialogTitle;
+
+  /// No description provided for @safeDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll tell your contacts you\'re OK and stop the position updates.'**
+  String get safeDialogBody;
+
+  /// No description provided for @safeDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell them and stop'**
+  String get safeDialogConfirm;
 
   /// No description provided for @aboutVersion.
   ///

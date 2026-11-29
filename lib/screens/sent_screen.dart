@@ -176,14 +176,15 @@ class _SentScreenState extends State<SentScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                // resetSystem (not cancelAlert): it stops the beacon and empties
+                // imSafe: tells the contacts who got the SOS that it is over,
+                // then resetSystem (not cancelAlert) stops the beacon and empties
                 // the retry queue. cancelAlert left the beacon alive sending
                 // movement updates with no way to stop it (field bug 2026-06-13).
                 child: HoldButton(
                   label: l10n.btnSafeStop,
                   hint: l10n.holdHint,
                   fill: SosPalette.green.withValues(alpha: 0.30),
-                  onConfirmed: () => logic.resetSystem(),
+                  onConfirmed: () => logic.imSafe(),
                 ),
               ),
             ],

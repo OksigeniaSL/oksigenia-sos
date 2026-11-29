@@ -71,7 +71,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Przycisk poniżej zatrzymuje wysyłanie lokalizacji i oczekujące ponowne próby. Naciśnij go dopiero, gdy nic Ci już nie grozi.';
 
   @override
-  String get btnSafeStop => 'Jestem bezpieczny: zatrzymaj powiadomienia';
+  String get btnSafeStop => 'Jestem bezpieczny: powiadom i zatrzymaj';
 
   @override
   String statusError(Object error) {
@@ -637,6 +637,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'Do wszystkich kontaktów ($total).';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: nic mi nie jest. SOS z $time jest zakończony, pomoc nie jest potrzebna. Nie będzie więcej wiadomości.';
+  }
+
+  @override
+  String get verbImSafe => 'Bezpieczny';
+
+  @override
+  String get safeDialogTitle => 'Jesteś bezpieczny?';
+
+  @override
+  String get safeDialogBody =>
+      'Powiadomię Twoje kontakty, że nic Ci nie jest, i zatrzymam wysyłanie pozycji.';
+
+  @override
+  String get safeDialogConfirm => 'Powiadom i zatrzymaj';
 
   @override
   String get aboutVersion => 'Wersja';

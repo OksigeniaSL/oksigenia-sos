@@ -881,10 +881,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
         icon: Icons.podcasts_rounded,
         iconColor: SosPalette.ink2,
         title: l10n.homeBeaconBanner,
-        verb: l10n.verbStop,
+        verb: l10n.verbImSafe,
+        // The beacon only runs after an SOS: ending it is saying "I'm safe",
+        // so the contacts are told too (B3-3), after a confirmation.
         onFix: () async {
-          await _sosLogic.stopBeacon();
-          if (mounted) _showSuccessToast(context, l10n.beaconStopped);
+          final bool? ok = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Text(l10n.safeDialogTitle),
+              content: Text(l10n.safeDialogBody),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.alertCancel)),
+                ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.safeDialogConfirm)),
+              ],
+            ),
+          );
+          if (ok == true) await _sosLogic.imSafe();
         },
       ));
     }
@@ -1657,13 +1669,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
           ElevatedButton(onPressed: () { Navigator.pop(ctx); _sosLogic.requestFullScreenIntentPermission(); }, child: Text(l10n.btnEnableFullScreenIntent)),
         ]
       ));
-  }
-
-  void _showSuccessToast(BuildContext context, String msg) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Row(children: [const Icon(Icons.check_circle, color: Colors.white), const SizedBox(width: 10), Text(msg, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white))]),
-        backgroundColor: Colors.green[700], behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
   }
 
   void _showSmsRequiredError(BuildContext context, AppLocalizations l10n) {

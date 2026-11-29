@@ -71,7 +71,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Knappen nedan stoppar platsuppdateringarna och de väntande nya försöken. Tryck först när du är i säkerhet.';
 
   @override
-  String get btnSafeStop => 'Jag är i säkerhet: stoppa meddelandena';
+  String get btnSafeStop => 'Jag är i säkerhet: meddela och stoppa';
 
   @override
   String statusError(Object error) {
@@ -638,6 +638,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'Till dina $total kontakter.';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA: jag är okej. SOS:et kl. $time är över, ingen hjälp behövs. Inga fler meddelanden kommer.';
+  }
+
+  @override
+  String get verbImSafe => 'I säkerhet';
+
+  @override
+  String get safeDialogTitle => 'Är du i säkerhet?';
+
+  @override
+  String get safeDialogBody =>
+      'Jag meddelar dina kontakter att du är okej och stoppar positionsmeddelandena.';
+
+  @override
+  String get safeDialogConfirm => 'Meddela och stoppa';
 
   @override
   String get aboutVersion => 'Version';

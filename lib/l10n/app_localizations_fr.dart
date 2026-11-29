@@ -71,7 +71,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le bouton ci-dessous arrête les envois de position et les nouveaux essais en attente. N\'appuyez que lorsque vous êtes en sécurité.';
 
   @override
-  String get btnSafeStop => 'Je suis en sécurité : arrêter les avis';
+  String get btnSafeStop => 'Je suis en sécurité : prévenir et arrêter';
 
   @override
   String statusError(Object error) {
@@ -635,6 +635,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String sentToAllContacts(String total) {
     return 'À vos $total contacts.';
   }
+
+  @override
+  String smsAllClear(String time) {
+    return 'OKSIGENIA : je vais bien. Le SOS de $time est terminé, pas besoin d\'aide. Plus aucun avis ne suivra.';
+  }
+
+  @override
+  String get verbImSafe => 'En sécurité';
+
+  @override
+  String get safeDialogTitle => 'Êtes-vous en sécurité ?';
+
+  @override
+  String get safeDialogBody =>
+      'Je préviens vos contacts que vous allez bien et j\'arrête les avis de position.';
+
+  @override
+  String get safeDialogConfirm => 'Prévenir et arrêter';
 
   @override
   String get aboutVersion => 'Version';
