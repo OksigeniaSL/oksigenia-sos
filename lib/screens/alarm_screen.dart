@@ -51,6 +51,8 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
       }
     };
     _logic.addListener(_statusListener!);
+    // In front now: the notification's heads-up no longer covers the top.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _logic.alarmScreenShown());
   }
 
   Future<void> _triggerSuccessHaptic() async {
@@ -135,7 +137,9 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(isError ? Icons.sms_failed_rounded : _causeIcon(cause),
-                            size: compact ? 44 : 60, color: isError ? SosPalette.sosText : SosPalette.ink),
+                            // The wing at 72 (DESIGN.md); the other causes at 60.
+                            size: compact ? 44 : (cause == AlertCause.landing && !isError ? 72 : 60),
+                            color: isError ? SosPalette.sosText : SosPalette.ink),
                         SizedBox(height: compact ? 8 : 14),
                         Text(question,
                             style: TextStyle(

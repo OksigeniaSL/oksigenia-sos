@@ -685,6 +685,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get settingsLandingWindow => 'Tid til å svare';
 
   @override
+  String get notifTapToAnswer => 'Trykk for å svare.';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override

@@ -196,6 +196,7 @@
     "settingsLandingTitle": "Spør etter landing (testes)",
     "settingsLandingBody": "Etter en flytur spør den om du har det bra hvis du er stille eller ikke går videre. Uten svar varsles kontaktene dine. Krever inaktivitetsovervåkingen.",
     "settingsLandingWindow": "Tid til å svare",
+    "notifTapToAnswer": "Trykk for å svare.",
     "aboutVersion": "Versjon",
     "aboutDisclaimer": "Juridisk merknad",
     "aboutPrivacy": "Personvernpolicy",

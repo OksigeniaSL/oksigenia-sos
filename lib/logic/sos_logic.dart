@@ -246,6 +246,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'backstopBody': l10n.backstopBody,
         'holdToCancel': l10n.holdToCancel,
         'landingQuestion': l10n.landingQuestion,
+        'alarmQuestion': l10n.alarmQuestion,
+        'alarmIfNoAnswer': l10n.alarmIfNoAnswer,
+        'notifTapToAnswer': l10n.notifTapToAnswer,
         'landingWalkHint': l10n.landingWalkHint,
         'alertLandingBody': l10n.alertLandingBody,
         'bandProtected': l10n.bandProtected,
@@ -1624,6 +1627,11 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
       await Future.delayed(const Duration(milliseconds: 200));
     }
+  }
+
+  /// The alarm screen is in front: Sylvia quiets its notification.
+  void alarmScreenShown() {
+    try { FlutterBackgroundService().invoke('alarmScreenShown'); } catch (_) {}
   }
 
   /// "I'm OK" on the landing question.

@@ -218,6 +218,7 @@
     "settingsLandingTitle": "Ask after landing (testing)",
     "settingsLandingBody": "After a flight, if you stay still or don't walk off, it asks whether you're OK. If you don't answer, it alerts your contacts. Needs the inactivity monitor on.",
     "settingsLandingWindow": "Time to answer",
+    "notifTapToAnswer": "Tap to answer.",
     "@sentToAllContacts": {"placeholders": {"total": {"type": "String"}}},
     "aboutVersion": "Version",
     "aboutDisclaimer": "Legal Disclaimer",

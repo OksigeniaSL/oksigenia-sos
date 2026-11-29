@@ -687,6 +687,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsLandingWindow => 'Tijd om te reageren';
 
   @override
+  String get notifTapToAnswer => 'Tik om te antwoorden.';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

@@ -197,6 +197,7 @@
     "settingsLandingTitle": "Fråga efter landningen (testas)",
     "settingsLandingBody": "Efter en flygning frågar den om du är okej om du är stilla eller inte går iväg. Utan svar larmas dina kontakter. Kräver inaktivitetsövervakningen.",
     "settingsLandingWindow": "Tid att svara",
+    "notifTapToAnswer": "Tryck för att svara.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Juridisk Friskrivning",
     "aboutPrivacy": "Sekretesspolicy",

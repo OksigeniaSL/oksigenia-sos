@@ -686,6 +686,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsLandingWindow => 'Время на ответ';
 
   @override
+  String get notifTapToAnswer => 'Нажмите, чтобы ответить.';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

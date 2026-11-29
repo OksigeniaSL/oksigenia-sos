@@ -196,6 +196,7 @@
     "settingsLandingTitle": "Preguntar al aterrizar (en pruebas)",
     "settingsLandingBody": "Tras un vuelo, si te quedas quieto o no echas a andar, pregunta si estás bien. Si no respondes, avisa a tus contactos. Necesita el monitor de inactividad encendido.",
     "settingsLandingWindow": "Tiempo para responder",
+    "notifTapToAnswer": "Toca para responder.",
     "aboutVersion": "Versión",
     "aboutDisclaimer": "Aviso Legal",
     "aboutPrivacy": "Política de Privacidad",

@@ -690,6 +690,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsLandingWindow => 'Tempo per rispondere';
 
   @override
+  String get notifTapToAnswer => 'Tocca per rispondere.';
+
+  @override
   String get aboutVersion => 'Versione';
 
   @override

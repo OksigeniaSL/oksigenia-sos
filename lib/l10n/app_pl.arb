@@ -196,6 +196,7 @@
     "settingsLandingTitle": "Pytaj po lądowaniu (testy)",
     "settingsLandingBody": "Po locie, jeśli się nie ruszasz albo nie ruszysz w drogę, zapyta, czy wszystko w porządku. Bez odpowiedzi powiadomi Twoje kontakty. Wymaga włączonego monitora bezruchu.",
     "settingsLandingWindow": "Czas na odpowiedź",
+    "notifTapToAnswer": "Dotknij, aby odpowiedzieć.",
     "aboutVersion": "Wersja",
     "aboutDisclaimer": "Informacja prawna",
     "aboutPrivacy": "Polityka prywatności",

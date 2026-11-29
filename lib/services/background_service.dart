@@ -317,6 +317,12 @@ void onStart(ServiceInstance service) async {
   // on in Paragliding. While the question is open, its deadline and when the
   // pilot came to a stop.
   bool _landingCheck = false;
+  // The app's alarm screen is in front: the alarm's notification moves to the
+  // service channel, without the heads-up that covered the top of the screen.
+  bool _alarmScreenInFront = false;
+  AlertCause _alarmCause = AlertCause.fall;
+  int _landingTicks = 0;
+  AudioPlayer? _chimePlayer;
   int _landingWindowS = PreferencesService.defaultLandingWindowS;
   DateTime? _landingAskUntil;
   DateTime? _landingAt;
@@ -473,6 +479,70 @@ void onStart(ServiceInstance service) async {
     _audioPlayer = null;
     try { await player?.stop(); } catch (_) {}
     try { await player?.dispose(); } catch (_) {}
+  }
+
+  // The alarm's and the landing question's notification (Jujol, 29-11): the
+  // question as title, the time left and "tap to answer" as text, since with
+  // another app in front (the vario after landing) it is all one sees. A
+  // notification cannot be held, so it says tap, not hold.
+  String _mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+
+  String _answerBody(int secondsLeft) =>
+      "${_texts['alarmIfNoAnswer'] ?? "If you don't answer, I'll alert your contacts in"} "
+      "${_mmss(secondsLeft < 0 ? 0 : secondsLeft)}. ${_texts['notifTapToAnswer'] ?? 'Tap to answer.'}";
+
+  String _questionFor(AlertCause cause) => cause == AlertCause.landing
+      ? (_texts['landingQuestion'] ?? 'Did you land safely?')
+      : (_texts['alarmQuestion'] ?? 'Are you OK?');
+
+  // Loud (alarm channel, heads-up, full screen) until the app's screen is in
+  // front; then quiet in the service channel: still in the shade, covering
+  // nothing.
+  NotificationDetails _alarmNotifDetails({required bool fullScreen, required Color color}) =>
+      _alarmScreenInFront
+          ? NotificationDetails(
+              android: AndroidNotificationDetails(channelId, 'Oksigenia SOS - Active Monitor',
+                  icon: 'ic_stat_oksigenia',
+                  ongoing: true,
+                  importance: Importance.defaultImportance,
+                  priority: Priority.defaultPriority,
+                  category: AndroidNotificationCategory.alarm,
+                  color: color,
+                  playSound: false,
+                  enableVibration: false,
+                  onlyAlertOnce: true))
+          : NotificationDetails(
+              android: AndroidNotificationDetails(alarmChannelId, 'Oksigenia SOS Alarm',
+                  icon: 'ic_stat_oksigenia',
+                  ongoing: true,
+                  importance: Importance.max,
+                  priority: Priority.max,
+                  fullScreenIntent: fullScreen,
+                  // Without the alarm category, Do Not Disturb intercepts it and
+                  // suppresses the full-screen alarm (AOSP ZenModeFiltering).
+                  category: AndroidNotificationCategory.alarm,
+                  color: color,
+                  playSound: false,
+                  enableVibration: false,
+                  onlyAlertOnce: true));
+
+  // The landing question's chime, every 15 s until it is answered: short, on
+  // the alarm stream like the siren, on a player of its own.
+  Future<void> _playLandingChime() async {
+    try {
+      _chimePlayer ??= AudioPlayer();
+      await _chimePlayer!.setAudioContext(AudioContext(
+        android: AudioContextAndroid(
+            isSpeakerphoneOn: false,
+            stayAwake: true,
+            contentType: AndroidContentType.sonification,
+            usageType: AndroidUsageType.alarm,
+            audioFocus: AndroidAudioFocus.gainTransientMayDuck),
+      ));
+      await _chimePlayer!.setVolume(1.0);
+      await _chimePlayer!.setReleaseMode(ReleaseMode.stop);
+      await _chimePlayer!.play(AssetSource('sounds/pre.mp3'));
+    } catch (_) {}
   }
 
   Future<void> _reproducirConfirmacion() async {
@@ -1584,11 +1654,8 @@ void onStart(ServiceInstance service) async {
     _logSentinel("SYLVIA SERVICE: 🚨 EJECUTANDO PROTOCOLO DE ALARMA"
         "${resumeCountdown != null ? ' (reanudada, ${resumeCountdown}s restantes)' : ''}");
     _isAlarmActive = true;
-    // What the notification says about this alarm. It used to say "impact
-    // detected" for an inactivity alarm and for a manual SOS too.
-    final String causeText = (cause.titleKey != null ? _texts[cause.titleKey!] : null) ??
-        cause.fallbackTitle;
-    final String holdText = _texts['holdToCancel'] ?? 'Hold to cancel';
+    _alarmCause = cause;
+    _alarmScreenInFront = false;
     // A2: calentar el GPS ya — la cuenta atrás de 30s es la ventana de warmup.
     _startGpsWarmup();
     _writeWidgetState('red');
@@ -1647,24 +1714,9 @@ void onStart(ServiceInstance service) async {
       // on the UI engine, not the background engine.
       await flutterLocalNotificationsPlugin.show(
         id: alarmNotifId,
-        title: "🚨 $causeText",
-        body: holdText,
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            alarmChannelId, 'Oksigenia SOS Alarm',
-            icon: 'ic_stat_oksigenia',
-            ongoing: true,
-            importance: Importance.max,
-            priority: Priority.max,
-            fullScreenIntent: true,
-            // Without the alarm category, Do Not Disturb intercepts it and
-            // suppresses the full-screen alarm (AOSP ZenModeFiltering).
-            category: AndroidNotificationCategory.alarm,
-            color: Color(0xFFFF0000),
-            playSound: false,
-            enableVibration: false,
-          ),
-        ),
+        title: _questionFor(cause),
+        body: _answerBody(resumeCountdown ?? 30),
+        notificationDetails: _alarmNotifDetails(fullScreen: true, color: const Color(0xFFD7261E)),
       );
     } catch (e) {
       print("SYLVIA: ❌ notificación de alarma: $e");
@@ -1708,22 +1760,9 @@ void onStart(ServiceInstance service) async {
       try {
         flutterLocalNotificationsPlugin.show(
           id: alarmNotifId,
-          title: "${_texts['alertSendingIn']} $_zombieCountdown s",
-          // The countdown replaces the title one second in: the cause stays
-          // readable here for the rest of the pre-alert.
-          body: cause.titleKey == null ? holdText : "$causeText · $holdText",
-          notificationDetails: const NotificationDetails(
-              android: AndroidNotificationDetails(
-                  alarmChannelId, 'Oksigenia SOS Alarm',
-                  icon: 'ic_stat_oksigenia',
-                  ongoing: true,
-                  importance: Importance.max,
-                  priority: Priority.max,
-                  category: AndroidNotificationCategory.alarm,
-                  color: Color(0xFFFF0000),
-                  playSound: false,
-                  enableVibration: false,
-                  onlyAlertOnce: true)),
+          title: _questionFor(cause),
+          body: _answerBody(_zombieCountdown),
+          notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E)),
         );
       } catch (_) {}
 
@@ -2033,26 +2072,15 @@ void onStart(ServiceInstance service) async {
     try { Vibration.vibrate(pattern: [0, 700, 300, 700, 300, 700]); } catch (_) {}
   }
 
-  Future<void> _showLandingAsk() async {
+  Future<void> _showLandingAsk({bool first = false}) async {
+    final DateTime? until = _landingAskUntil;
+    if (until == null) return;
     try {
       await flutterLocalNotificationsPlugin.show(
         id: landingNotifId,
-        title: _texts['landingQuestion'] ?? 'Did you land safely?',
-        body: _texts['landingWalkHint'] ?? "If you walk off, I'll take it you're fine.",
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            alarmChannelId, 'Oksigenia SOS Alarm',
-            icon: 'ic_stat_oksigenia',
-            ongoing: true,
-            importance: Importance.max,
-            priority: Priority.max,
-            fullScreenIntent: true,
-            category: AndroidNotificationCategory.alarm,
-            color: Color(0xFFFFB21A),
-            playSound: false,
-            enableVibration: false,
-          ),
-        ),
+        title: _questionFor(AlertCause.landing),
+        body: _answerBody(until.difference(DateTime.now()).inSeconds),
+        notificationDetails: _alarmNotifDetails(fullScreen: first, color: const Color(0xFFFFB21A)),
       );
     } catch (e) {
       _logSentinel("SYLVIA FLIGHT: landing question notification failed: $e");
@@ -2066,9 +2094,11 @@ void onStart(ServiceInstance service) async {
       await p.setInt(PreferencesService.keyLandingAskUntil, until.millisecondsSinceEpoch);
       await p.setInt(PreferencesService.keyLandingAtMs, landedAt.millisecondsSinceEpoch);
     }).catchError((_) {});
-    _showLandingAsk();
+    _alarmScreenInFront = false;
+    _landingTicks = 0;
+    _showLandingAsk(first: true);
     _vibrateLandingAsk();
-    _reproducirConfirmacion();
+    _playLandingChime();
     service.invoke('onLandingAsk', {
       'untilMs': until.millisecondsSinceEpoch,
       'windowS': _landingWindowS,
@@ -2231,7 +2261,11 @@ void onStart(ServiceInstance service) async {
           _isAlarmActive = true;
           _lanzarAlarma(cause: AlertCause.landing);
         } else {
+          // Vibration every 5 s, the chime every 15 s, the time left kept up.
+          _landingTicks++;
           _vibrateLandingAsk();
+          if (_landingTicks % 3 == 0) _playLandingChime();
+          _showLandingAsk();
         }
       }
 
@@ -2712,6 +2746,24 @@ void onStart(ServiceInstance service) async {
     // timer). Without a cause it is an older caller: a fall, as before.
     service.on('startAlarm').listen(
         (event) => _lanzarAlarma(cause: AlertCause.parse(event?['cause'])));
+
+    // The app's alarm screen is in front: the notification goes quiet so its
+    // heads-up stops covering the top of that screen (Jujol, 29-11).
+    service.on('alarmScreenShown').listen((event) {
+      _alarmScreenInFront = true;
+      if (_isAlarmActive && (_zombieTimer?.isActive ?? false)) {
+        try {
+          flutterLocalNotificationsPlugin.show(
+            id: alarmNotifId,
+            title: _questionFor(_alarmCause),
+            body: _answerBody(_zombieCountdown),
+            notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E)),
+          );
+        } catch (_) {}
+      } else if (_landingAskUntil != null) {
+        _showLandingAsk();
+      }
+    });
 
     // The landing question answered on the screen: I'm OK, or help now (the
     // UI then sends the SOS itself, as "Get help now" on an alarm does).

@@ -686,6 +686,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsLandingWindow => 'Tid att svara';
 
   @override
+  String get notifTapToAnswer => 'Tryck för att svara.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

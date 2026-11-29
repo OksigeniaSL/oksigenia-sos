@@ -196,6 +196,7 @@
     "settingsLandingTitle": "Demander après l'atterrissage (en test)",
     "settingsLandingBody": "Après un vol, si vous restez immobile ou ne repartez pas à pied, il demande si tout va bien. Sans réponse, il prévient vos contacts. Nécessite le moniteur d'inactivité.",
     "settingsLandingWindow": "Délai pour répondre",
+    "notifTapToAnswer": "Touchez pour répondre.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Mentions légales",
     "aboutPrivacy": "Politique de confidentialité",

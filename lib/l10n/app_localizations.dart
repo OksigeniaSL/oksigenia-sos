@@ -1298,6 +1298,12 @@ abstract class AppLocalizations {
   /// **'Time to answer'**
   String get settingsLandingWindow;
 
+  /// No description provided for @notifTapToAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to answer.'**
+  String get notifTapToAnswer;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

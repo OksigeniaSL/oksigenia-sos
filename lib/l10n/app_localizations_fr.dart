@@ -683,6 +683,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsLandingWindow => 'Délai pour répondre';
 
   @override
+  String get notifTapToAnswer => 'Touchez pour répondre.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override
