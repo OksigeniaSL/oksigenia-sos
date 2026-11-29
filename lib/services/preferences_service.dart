@@ -161,6 +161,8 @@ class PreferencesService {
   // The emergency number of where the plan started, for "I'll be late".
   static const String keyPlanNumber = 'plan_number';
   static const String keyPlanReminded = 'plan_reminded';
+  // "I'm OK" to the deadline's alarm: the card says so, and when it asks again.
+  static const String keyPlanSnoozed = 'plan_snoozed';
   static const String keyPlanReached = 'plan_reached';
   static const String keyPlanRecipients = 'plan_recipients';
   // "back" or "late" from the reminder's actions, for Sylvia to carry out
@@ -202,7 +204,7 @@ class PreferencesService {
   /// Every key of the plan and of its queue, cleared when it ends.
   static const List<String> planKeys = [
     keyPlanActive, keyPlanStartMs, keyPlanReturnMs, keyPlanDeadlineMs, keyPlanMarginMin,
-    keyPlanNote, keyPlanNumber, keyPlanReminded, keyPlanReached, keyPlanRecipients, keyPlanActionRequested,
+    keyPlanNote, keyPlanNumber, keyPlanReminded, keyPlanSnoozed, keyPlanReached, keyPlanRecipients, keyPlanActionRequested,
   ];
   static const List<String> planSmsRetryKeys = [
     keyPlanSmsRetryActive, keyPlanSmsRetryNumbers, keyPlanSmsRetryBody, keyPlanSmsRetryNext,

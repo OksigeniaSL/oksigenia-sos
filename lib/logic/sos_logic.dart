@@ -956,6 +956,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? get planDeadline => _planDeadline;
   bool _planReminded = false;
   bool get planReminded => _planReminded;
+  bool _planSnoozed = false;
+  bool get planSnoozed => _planSnoozed;
   List<String> _planRecipients = const [];
   List<String> get planRecipients => _planRecipients;
   List<String> _planReached = const [];
@@ -979,6 +981,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     _planBack = _planActive ? at(PreferencesService.keyPlanReturnMs) : null;
     _planDeadline = _planActive ? at(PreferencesService.keyPlanDeadlineMs) : null;
     _planReminded = _planActive && (p.getBool(PreferencesService.keyPlanReminded) ?? false);
+    _planSnoozed = _planActive && (p.getBool(PreferencesService.keyPlanSnoozed) ?? false);
     _planRecipients = List<String>.from(p.getStringList(PreferencesService.keyPlanRecipients) ?? const []);
     _planReached = List<String>.from(p.getStringList(PreferencesService.keyPlanReached) ?? const []);
     final bool queued = p.getBool(PreferencesService.keyPlanSmsRetryActive) ?? false;
@@ -1185,6 +1188,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       await p.setInt(PreferencesService.keyPlanReturnMs, newBack.millisecondsSinceEpoch);
       await p.setInt(PreferencesService.keyPlanDeadlineMs, newDeadline.millisecondsSinceEpoch);
       await p.setBool(PreferencesService.keyPlanReminded, false);
+      await p.setBool(PreferencesService.keyPlanSnoozed, false);
       _readPlan(p);
       notifyListeners();
       final String body = composePlanLateSms(

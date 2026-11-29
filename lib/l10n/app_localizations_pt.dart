@@ -1340,8 +1340,16 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String planAlertIn(String time) {
-    return 'Aviso em $time';
+  String planAlertAt(String time, String left) {
+    return 'Aviso seus contatos às $time, daqui a $left';
+  }
+
+  @override
+  String get planSnoozedTitle => 'Você está bem, mas ainda não voltou';
+
+  @override
+  String planSnoozedAsk(String time) {
+    return 'Pergunto de novo às $time';
   }
 
   @override

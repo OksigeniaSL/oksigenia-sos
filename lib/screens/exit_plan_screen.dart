@@ -162,7 +162,8 @@ class _ExitPlanScreenState extends State<ExitPlanScreen> {
       body: SafeArea(
         child: Column(children: [
           Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 16), children: [
+            // The end of the list clear of the send button: its height and 16.
+            child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 64 + 16), children: [
               // 1. When the person will be back.
               _label(l10n.planBackAtLabel),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [

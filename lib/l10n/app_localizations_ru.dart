@@ -1345,8 +1345,16 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String planAlertIn(String time) {
-    return 'Тревога через $time';
+  String planAlertAt(String time, String left) {
+    return 'Сообщу вашим контактам в $time, через $left';
+  }
+
+  @override
+  String get planSnoozedTitle => 'Вы в порядке, но ещё не вернулись';
+
+  @override
+  String planSnoozedAsk(String time) {
+    return 'Спрошу снова в $time';
   }
 
   @override

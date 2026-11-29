@@ -1298,7 +1298,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String alarmWhatOverdue(String time) {
-    return 'Not back: you were due back at $time';
+    return 'You were due back at $time';
   }
 
   @override
@@ -1340,8 +1340,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String planAlertIn(String time) {
-    return 'Alert in $time';
+  String planAlertAt(String time, String left) {
+    return 'I\'ll alert your contacts at $time, in $left';
+  }
+
+  @override
+  String get planSnoozedTitle => 'You\'re OK, but you\'re not back yet';
+
+  @override
+  String planSnoozedAsk(String time) {
+    return 'I\'ll ask you again at $time';
   }
 
   @override

@@ -25,6 +25,15 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, TickerProviderStateMixin {
   late SOSLogic _sosLogic; 
+  bool _scrolledUnder = false;
+
+  bool get _planOverdue {
+    final DateTime? back = _sosLogic.planBack;
+    return _sosLogic.planActive &&
+        back != null &&
+        (_sosLogic.planReminded || !DateTime.now().isBefore(back));
+  }
+
   bool _hasShownWarning = false;
   late AnimationController _sosHoldController;
   late AnimationController _stopHoldController;
@@ -238,12 +247,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
             centerTitle: false,
             titleSpacing: 0,
             elevation: 0,
+            scrolledUnderElevation: 0,
+            // A line under the bar while something is scrolled under it: the
+            // band's title was cut by the bar with nothing between (Jujol).
+            shape: _scrolledUnder
+                ? const Border(bottom: BorderSide(color: SosPalette.line, width: 1))
+                : null,
             backgroundColor: Colors.black, // 🟢 ENCABEZADO NEGRO
             iconTheme: const IconThemeData(color: Colors.white), // Icono menú blanco
             titleTextStyle: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold), // Texto blanco
           ),
           drawer: MainDrawer(sosLogic: _sosLogic),
-          body: _buildBody(context),
+          body: NotificationListener<ScrollUpdateNotification>(
+            onNotification: (n) {
+              final bool under = n.metrics.axis == Axis.vertical && n.metrics.pixels > 0;
+              if (under != _scrolledUnder) setState(() => _scrolledUnder = under);
+              return false;
+            },
+            child: _buildBody(context),
+          ),
         );
       }
     );
@@ -270,12 +292,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
 
             const SizedBox(height: 4),
 
+            // Past its return time the plan is the one thing asking for an
+            // answer: it goes above the band, or the two ambers read as one
+            // wall (Jujol, 29-11).
+            if (_planOverdue) ExitPlanCard(logic: _sosLogic),
+
             // The status band first, and under it what to fix (DESIGN.md §4).
             _buildAlertBanner(l10n),
 
             // The exit plan running: its own card under the band, not a state
             // of the band (a plan can run with protection paused).
-            if (_sosLogic.planActive) ExitPlanCard(logic: _sosLogic),
+            if (_sosLogic.planActive && !_planOverdue) ExitPlanCard(logic: _sosLogic),
 
             // LIVE TRACKING CARD — arriba para separarlo del Stop y el SOS
             _buildLiveTrackingCard(l10n),

@@ -2411,6 +2411,7 @@ void onStart(ServiceInstance service) async {
     await p.setInt(PreferencesService.keyPlanReturnMs, newBack.millisecondsSinceEpoch);
     await p.setInt(PreferencesService.keyPlanDeadlineMs, newDeadline.millisecondsSinceEpoch);
     await p.setBool(PreferencesService.keyPlanReminded, false);
+    await p.setBool(PreferencesService.keyPlanSnoozed, false);
     planBackAt = newBack;
     planDeadlineAt = newDeadline;
     planReminded = false;
@@ -3158,6 +3159,7 @@ void onStart(ServiceInstance service) async {
           final DateTime again = DateTime.now().add(planSnooze);
           await prefs.setInt(PreferencesService.keyPlanDeadlineMs, again.millisecondsSinceEpoch);
           await prefs.setBool(PreferencesService.keyPlanReminded, true);
+          await prefs.setBool(PreferencesService.keyPlanSnoozed, true);
           planDeadlineAt = again;
           planReminded = true;
           _logSentinel("SYLVIA PLAN: overdue alarm cancelled → asks again at ${hm(again)}");

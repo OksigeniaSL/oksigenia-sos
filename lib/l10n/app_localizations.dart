@@ -2382,7 +2382,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmWhatOverdue.
   ///
   /// In en, this message translates to:
-  /// **'Not back: you were due back at {time}'**
+  /// **'You were due back at {time}'**
   String alarmWhatOverdue(String time);
 
   /// No description provided for @planReminderTitle.
@@ -2445,11 +2445,23 @@ abstract class AppLocalizations {
   /// **'Are you back? You were due at {time}'**
   String planOverdueTitle(String time);
 
-  /// No description provided for @planAlertIn.
+  /// No description provided for @planAlertAt.
   ///
   /// In en, this message translates to:
-  /// **'Alert in {time}'**
-  String planAlertIn(String time);
+  /// **'I\'ll alert your contacts at {time}, in {left}'**
+  String planAlertAt(String time, String left);
+
+  /// No description provided for @planSnoozedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re OK, but you\'re not back yet'**
+  String get planSnoozedTitle;
+
+  /// No description provided for @planSnoozedAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll ask you again at {time}'**
+  String planSnoozedAsk(String time);
 
   /// No description provided for @planSentOne.
   ///

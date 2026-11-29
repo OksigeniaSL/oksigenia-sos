@@ -15,6 +15,32 @@ import 'status_band.dart';
 
 String _hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
+/// How long until the alert, in words a person reads as a span, not a time
+/// of day (Jujol, 29-11: "Alert in 14:53" read as a clock): "14 min",
+/// "1 h 05 min", and "45 s" in the last minute.
+String _left(Duration d) {
+  final int s = d.inSeconds < 0 ? 0 : d.inSeconds;
+  if (s < 60) return '$s s';
+  final int mins = (s / 60).ceil();
+  final int h = mins ~/ 60, m = mins % 60;
+  return h > 0 ? '$h h ${m.toString().padLeft(2, '0')} min' : '$m min';
+}
+
+/// [template] with two figures in mono, for "at 15:30, in 14 min".
+Widget _withTwoMono(String Function(String, String) template, String a, String b,
+    {required TextStyle style, required TextStyle mono}) {
+  const String ma = '\u0000', mb = '\u0001';
+  final spans = <InlineSpan>[];
+  for (final piece in template(ma, mb).split(RegExp('(?=[\u0000\u0001])|(?<=[\u0000\u0001])'))) {
+    spans.add(piece == ma
+        ? TextSpan(text: a, style: mono)
+        : piece == mb
+            ? TextSpan(text: b, style: mono)
+            : TextSpan(text: piece));
+  }
+  return Text.rich(TextSpan(style: style, children: spans));
+}
+
 /// "27:12", or "1:27:12" from an hour up.
 String _countdown(Duration d) {
   final int s = d.inSeconds < 0 ? 0 : d.inSeconds;
@@ -124,7 +150,10 @@ class _ExitPlanCardState extends State<ExitPlanCard> {
     // Say only what happened: told, told when there is signal, or nobody to
     // tell because the plan never reached anyone (Pixel, 29-11: it said "I've
     // told them" with no SMS sent).
+    // Floating, clear of "Hold to stop everything" and the gesture bar.
     messenger.showSnackBar(SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 104),
         content: Text(told > 0
             ? l10n.planEnded
             : waiting > 0
@@ -141,6 +170,8 @@ class _ExitPlanCardState extends State<ExitPlanCard> {
     if (back == null || deadline == null) return const SizedBox.shrink();
     final DateTime now = DateTime.now();
     final bool overdue = logic.planReminded || !now.isBefore(back);
+    // "I'm OK" to the deadline's alarm: it was answered, but not "I'm back".
+    final bool snoozed = overdue && logic.planSnoozed;
     final Color bg = overdue ? SosPalette.amber : SosPalette.surface1;
     final Color ink = overdue ? SosPalette.onAmber : SosPalette.ink;
     final Color ink2 = overdue ? SosPalette.onAmber : SosPalette.ink2;
@@ -175,7 +206,10 @@ class _ExitPlanCardState extends State<ExitPlanCard> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (overdue)
+                    if (snoozed)
+                      Text(l10n.planSnoozedTitle,
+                          style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700))
+                    else if (overdue)
                       Text(l10n.planOverdueTitle(_hm(back)),
                           style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700))
                     else
@@ -183,10 +217,14 @@ class _ExitPlanCardState extends State<ExitPlanCard> {
                           style: TextStyle(color: ink, fontSize: 17, fontWeight: FontWeight.w700),
                           mono: sosMono(22, color: ink)),
                     const SizedBox(height: 4),
-                    if (overdue)
-                      _withMono(l10n.planAlertIn, _countdown(deadline.difference(now)),
+                    if (snoozed)
+                      _withMono(l10n.planSnoozedAsk, _hm(deadline),
                           style: TextStyle(color: ink2, fontSize: 15, fontWeight: FontWeight.w600),
-                          mono: sosMono(18, color: ink))
+                          mono: sosMono(17, color: ink))
+                    else if (overdue)
+                      _withTwoMono(l10n.planAlertAt, _hm(deadline), _left(deadline.difference(now)),
+                          style: TextStyle(color: ink2, fontSize: 15, fontWeight: FontWeight.w600),
+                          mono: sosMono(17, color: ink))
                     else
                       Text(l10n.planCardIfNot(_hm(deadline)), style: TextStyle(color: ink2, fontSize: 14)),
                   ]),

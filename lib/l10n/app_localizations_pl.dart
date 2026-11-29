@@ -1303,7 +1303,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String alarmWhatOverdue(String time) {
-    return 'Brak powrotu: planowany powrót o $time';
+    return 'Planowany powrót o $time';
   }
 
   @override
@@ -1345,8 +1345,17 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String planAlertIn(String time) {
-    return 'Alarm za $time';
+  String planAlertAt(String time, String left) {
+    return 'Powiadomię Twoje kontakty o $time, za $left';
+  }
+
+  @override
+  String get planSnoozedTitle =>
+      'Wszystko w porządku, ale nie jesteś jeszcze z powrotem';
+
+  @override
+  String planSnoozedAsk(String time) {
+    return 'Zapytam ponownie o $time';
   }
 
   @override
