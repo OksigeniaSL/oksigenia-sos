@@ -41,9 +41,12 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     _statusListener = () {
       if (!mounted) return;
       final currentStatus = _logic.status;
-      // The landing question keeps the screen while the status is ready.
-      if ((currentStatus == SOSStatus.sent || currentStatus == SOSStatus.ready) &&
-          !_logic.landingAskActive) {
+      // Idle is ready, or locationFixed once the passive GPS has a fix: with a
+      // fix the landing question closed and the screen stayed, painted as an
+      // alarm (Pixel, 29-11). The landing question keeps it while idle.
+      final bool idle =
+          currentStatus == SOSStatus.ready || currentStatus == SOSStatus.locationFixed;
+      if ((currentStatus == SOSStatus.sent || idle) && !_logic.landingAskActive) {
         if (Navigator.canPop(context)) Navigator.pop(context);
       }
     };
