@@ -53,10 +53,13 @@ dev_dependencies:
 # es realmente GMS-free en TODAS las fuentes (Izzy/F-Droid/GitHub) con una sola
 # firma. pubspec.lock fija el commit exacto → build reproducible.
 dependency_overrides:
+  # geolocator_android without Google Play Services (F-Droid). Pinned by
+  # commit, not by branch: a moved or deleted branch would change what every
+  # reproducible build of every version gets (review of 26-11, C3-5).
   geolocator_android:
     git:
       url: https://github.com/Zverik/flutter-geolocator.git
-      ref: floss
+      ref: e3991f9e63514933e96b57a8f839ad6511c4afc2
       path: geolocator_android
 
 flutter:
