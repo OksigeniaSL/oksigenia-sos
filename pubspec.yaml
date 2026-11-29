@@ -18,7 +18,6 @@ dependencies:
   geolocator: ^14.0.2
   url_launcher: ^6.3.1
   permission_handler: ^12.0.1
-  wakelock_plus: ^1.2.8
   another_telephony: ^0.4.1  # 🟢 BACKGROUND SMS — fork activo de telephony (discontinuado). Si falla, evaluar sms_sender.
   # Own FOSS SMS engine (one concatenated SMS without READ_PHONE_STATE), from pub.dev:
   # 0.2.1 fixes the GSM 03.38 table (À È Ì Ò Ù) and counts extension characters as two.
