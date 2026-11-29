@@ -62,8 +62,11 @@ PlanStep planStepAt({
 }
 
 /// The times after "I'll be late" by [minutes]: from the planned return
-/// time, or from now (to the next 5 min) if it has already gone by, so the
-/// new time is never in the past. The margin stays what it was (DESIGN.md §4).
+/// time, or from now (to the next 5 min) once it is more than 5 min gone, so
+/// the new time is never well in the past. Within those 5 min, still from
+/// the planned time: "+30 min" tapped on the reminder that came at 16:00
+/// means 16:30, not 16:35 (Pixel, 29-11). The margin stays what it was
+/// (DESIGN.md §4).
 (DateTime, DateTime) planLateTimes({
   required DateTime back,
   required DateTime now,
@@ -71,7 +74,7 @@ PlanStep planStepAt({
   required int marginMin,
 }) {
   DateTime base = back;
-  if (!back.isAfter(now)) {
+  if (now.difference(back) > const Duration(minutes: 5)) {
     final int over = now.minute % 5;
     base = DateTime(now.year, now.month, now.day, now.hour, now.minute - over)
         .add(Duration(minutes: over == 0 && now.second == 0 ? 0 : 5));

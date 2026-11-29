@@ -45,6 +45,9 @@ void main() {
     final back = DateTime(2026, 11, 29, 17, 45);
     expect(planLateTimes(back: back, now: DateTime(2026, 11, 29, 17, 0), minutes: 30, marginMin: 30),
         (DateTime(2026, 11, 29, 18, 15), DateTime(2026, 11, 29, 18, 45)));
+    // "+30 min" on the reminder, a few seconds after the return time: from it.
+    expect(planLateTimes(back: back, now: DateTime(2026, 11, 29, 17, 45, 20), minutes: 30, marginMin: 30),
+        (DateTime(2026, 11, 29, 18, 15), DateTime(2026, 11, 29, 18, 45)));
     // Already overdue at 18:22: from 18:25, never in the past.
     expect(planLateTimes(back: back, now: DateTime(2026, 11, 29, 18, 22), minutes: 60, marginMin: 15),
         (DateTime(2026, 11, 29, 19, 25), DateTime(2026, 11, 29, 19, 40)));
