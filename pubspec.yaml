@@ -33,7 +33,7 @@ dependencies:
   vibration: ^3.2.1          
 
   # State & UI
-  shared_preferences: ^2.5.4 
+  shared_preferences: ^2.5.6 
   battery_plus: ^7.1.2
   package_info_plus: ^10.2.2
   provider: ^6.1.5+1
