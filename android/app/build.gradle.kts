@@ -22,7 +22,10 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.oksigenia.oksigenia_sos"
-    compileSdk = flutter.compileSdkVersion
+    // 37, not Flutter 3.50.1's default 36: permission_handler 13 and
+    // flutter_local_notifications 23 compile against it. targetSdk stays at
+    // Flutter's (36): behaviour changes come only with targetSdk.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

@@ -787,11 +787,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
                     onAction: () => openAppSettings());
                 return;
               }
-              bool restricted = await _sosLogic.arePermissionsRestricted();
-              if (restricted) {
-                if (mounted) _showRestrictedPermissionGuide(context, l10n.permDialogTitle);
-                return;
-              }
               if (!_sosLogic.batteryOptimizationOk) {
                 if (mounted) _showBatteryDialog(context, l10n);
                 return;

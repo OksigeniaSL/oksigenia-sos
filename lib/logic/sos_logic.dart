@@ -452,12 +452,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     _updateSylviaStatus();
   }
 
-  Future<bool> arePermissionsRestricted() async {
-    bool smsRestricted = await Permission.sms.isPermanentlyDenied;
-    bool locRestricted = await Permission.location.isPermanentlyDenied;
-    return smsRestricted || locRestricted;
-  }
-
   void _startHealthMonitor() {
     _healthCheckTimer?.cancel();
     _checkHealth();
