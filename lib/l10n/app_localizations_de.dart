@@ -516,12 +516,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String modeInactivity(String time) {
-    return 'Inaktivität $time';
+    return '$time Inaktivität';
   }
 
   @override
   String modeFallsAndInactivity(String time) {
-    return 'Stürze und Inaktivität $time';
+    return 'Stürze und $time Inaktivität';
   }
 
   @override

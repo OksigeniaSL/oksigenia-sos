@@ -1019,13 +1019,13 @@ abstract class AppLocalizations {
   /// No description provided for @modeInactivity.
   ///
   /// In en, this message translates to:
-  /// **'Inactivity {time}'**
+  /// **'{time} of inactivity'**
   String modeInactivity(String time);
 
   /// No description provided for @modeFallsAndInactivity.
   ///
   /// In en, this message translates to:
-  /// **'Falls and inactivity {time}'**
+  /// **'Falls and {time} of inactivity'**
   String modeFallsAndInactivity(String time);
 
   /// No description provided for @toggleFallsSub.

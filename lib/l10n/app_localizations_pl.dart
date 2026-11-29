@@ -519,12 +519,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String modeInactivity(String time) {
-    return 'Bezruch $time';
+    return 'Bezruch przez $time';
   }
 
   @override
   String modeFallsAndInactivity(String time) {
-    return 'Upadki i bezruch $time';
+    return 'Upadki i bezruch przez $time';
   }
 
   @override

@@ -520,12 +520,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String modeInactivity(String time) {
-    return 'Неподвижность $time';
+    return '$time неподвижности';
   }
 
   @override
   String modeFallsAndInactivity(String time) {
-    return 'Падения и неподвижность $time';
+    return 'Падения и $time неподвижности';
   }
 
   @override
