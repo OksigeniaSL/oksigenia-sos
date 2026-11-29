@@ -1389,6 +1389,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'План завершён. Сообщу, как только появится связь';
 
   @override
+  String get planEndedNotSent =>
+      'План завершён. Ваши контакты его так и не получили.';
+
+  @override
   String get planStopTitle => 'У вас запущен план выхода';
 
   @override

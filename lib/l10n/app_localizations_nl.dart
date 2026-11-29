@@ -1392,6 +1392,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Plan beëindigd. Ik laat het ze weten zodra er bereik is';
 
   @override
+  String get planEndedNotSent =>
+      'Plan beëindigd. Je contacten hebben het nooit gekregen.';
+
+  @override
   String get planStopTitle => 'Je hebt een vertrekplan lopen';
 
   @override

@@ -266,7 +266,8 @@ class _ExitPlanScreenState extends State<ExitPlanScreen> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(color: SosPalette.surface2, borderRadius: BorderRadius.circular(20)),
-                      child: Text(data?.$1 ?? '…',
+                      // "+/-48 m" kept on one line, as in the SMS.
+                      child: Text(data?.$1.replaceAllMapped(RegExp(r'(\d) m\b'), (m) => '${m[1]}\u00A0m') ?? '…',
                           style: const TextStyle(color: SosPalette.ink, fontSize: 15, height: 1.35)),
                     ),
                     if (data != null) ...[

@@ -121,8 +121,15 @@ class _ExitPlanCardState extends State<ExitPlanCard> {
   Future<void> _back(AppLocalizations l10n) async {
     final messenger = ScaffoldMessenger.of(context);
     final (int told, int waiting) = await widget.logic.planImBack();
+    // Say only what happened: told, told when there is signal, or nobody to
+    // tell because the plan never reached anyone (Pixel, 29-11: it said "I've
+    // told them" with no SMS sent).
     messenger.showSnackBar(SnackBar(
-        content: Text(told == 0 && waiting > 0 ? l10n.planEndedNoSignal : l10n.planEnded)));
+        content: Text(told > 0
+            ? l10n.planEnded
+            : waiting > 0
+                ? l10n.planEndedNoSignal
+                : l10n.planEndedNotSent)));
   }
 
   @override

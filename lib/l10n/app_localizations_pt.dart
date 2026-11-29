@@ -1384,6 +1384,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Plano encerrado. Aviso assim que houver sinal';
 
   @override
+  String get planEndedNotSent =>
+      'Plano encerrado. Seus contatos não chegaram a recebê-lo.';
+
+  @override
   String get planStopTitle => 'Você tem um plano de saída em andamento';
 
   @override

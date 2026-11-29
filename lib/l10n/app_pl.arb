@@ -398,6 +398,7 @@
     "planDetailCalm": "Plan już działa w Twoim telefonie: jeśli nie wrócisz, alarm i tak się włączy.",
     "planEnded": "Plan zakończony. Wiedzą już, że wszystko w porządku",
     "planEndedNoSignal": "Plan zakończony. Dam im znać, gdy będzie zasięg",
+    "planEndedNotSent": "Plan zakończony. Twoje kontakty go nie dostały.",
     "planStopTitle": "Masz włączony plan wyjścia",
     "planStopBody": "Jeśli zatrzymasz teraz, Twoje kontakty nie będą wiedzieć, że jesteś z powrotem.",
     "planStopBack": "Jestem z powrotem: powiadom i zatrzymaj",

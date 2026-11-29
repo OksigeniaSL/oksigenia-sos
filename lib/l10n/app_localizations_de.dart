@@ -1387,6 +1387,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Plan beendet. Ich sage es ihnen, sobald es Netz gibt';
 
   @override
+  String get planEndedNotSent =>
+      'Plan beendet. Deine Kontakte haben ihn nie bekommen.';
+
+  @override
   String get planStopTitle => 'Du hast einen Tourenplan laufen';
 
   @override

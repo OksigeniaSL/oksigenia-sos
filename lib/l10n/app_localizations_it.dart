@@ -1396,6 +1396,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Piano concluso. Glielo dico appena c\'è campo';
 
   @override
+  String get planEndedNotSent =>
+      'Piano concluso. I tuoi contatti non l\'hanno mai ricevuto.';
+
+  @override
   String get planStopTitle => 'Hai un piano di uscita in corso';
 
   @override

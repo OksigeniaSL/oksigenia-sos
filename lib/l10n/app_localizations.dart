@@ -2511,6 +2511,12 @@ abstract class AppLocalizations {
   /// **'Plan over. I\'ll tell them as soon as there\'s signal'**
   String get planEndedNoSignal;
 
+  /// No description provided for @planEndedNotSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan over. Your contacts never got it.'**
+  String get planEndedNotSent;
+
   /// No description provided for @planStopTitle.
   ///
   /// In en, this message translates to:

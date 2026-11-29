@@ -398,6 +398,7 @@
     "planDetailCalm": "O plano já vale no seu celular: se você não voltar, o alarme dispara do mesmo jeito.",
     "planEnded": "Plano encerrado. Avisei que você está bem",
     "planEndedNoSignal": "Plano encerrado. Aviso assim que houver sinal",
+    "planEndedNotSent": "Plano encerrado. Seus contatos não chegaram a recebê-lo.",
     "planStopTitle": "Você tem um plano de saída em andamento",
     "planStopBody": "Se parar agora, seus contatos não vão saber que você voltou.",
     "planStopBack": "Voltei: avisar e parar",

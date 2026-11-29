@@ -398,6 +398,7 @@
     "planDetailCalm": "Het plan telt al op je telefoon: als je niet terugkomt, gaat het alarm toch af.",
     "planEnded": "Plan beëindigd. Ik heb ze laten weten dat het goed met je gaat",
     "planEndedNoSignal": "Plan beëindigd. Ik laat het ze weten zodra er bereik is",
+    "planEndedNotSent": "Plan beëindigd. Je contacten hebben het nooit gekregen.",
     "planStopTitle": "Je hebt een vertrekplan lopen",
     "planStopBody": "Als je nu stopt, weten je contacten niet dat je terug bent.",
     "planStopBack": "Ik ben terug: laten weten en stoppen",

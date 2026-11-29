@@ -485,6 +485,7 @@
     "planDetailCalm": "The plan already counts on your phone: if you don't come back, the alarm goes off anyway.",
     "planEnded": "Plan over. I've told them you're OK",
     "planEndedNoSignal": "Plan over. I'll tell them as soon as there's signal",
+    "planEndedNotSent": "Plan over. Your contacts never got it.",
     "planStopTitle": "You have an exit plan running",
     "planStopBody": "If you stop now, your contacts won't know you're back.",
     "planStopBack": "I'm back: tell them and stop",

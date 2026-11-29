@@ -398,6 +398,7 @@
     "planDetailCalm": "Il piano vale già sul tuo telefono: se non torni, l'allarme scatta comunque.",
     "planEnded": "Piano concluso. Ho detto loro che stai bene",
     "planEndedNoSignal": "Piano concluso. Glielo dico appena c'è campo",
+    "planEndedNotSent": "Piano concluso. I tuoi contatti non l'hanno mai ricevuto.",
     "planStopTitle": "Hai un piano di uscita in corso",
     "planStopBody": "Se fermi ora, i tuoi contatti non sapranno del tuo rientro.",
     "planStopBack": "Sono di ritorno: avvisa e ferma",

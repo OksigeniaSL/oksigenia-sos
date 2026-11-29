@@ -1390,6 +1390,10 @@ class AppLocalizationsSv extends AppLocalizations {
       'Planen avslutad. Jag säger det så fort det finns täckning';
 
   @override
+  String get planEndedNotSent =>
+      'Planen avslutad. Dina kontakter fick den aldrig.';
+
+  @override
   String get planStopTitle => 'Du har en turplan igång';
 
   @override

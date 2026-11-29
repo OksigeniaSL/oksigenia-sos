@@ -398,6 +398,7 @@
     "planDetailCalm": "Der Plan gilt schon auf deinem Handy: Wenn du nicht zurückkommst, geht der Alarm trotzdem los.",
     "planEnded": "Plan beendet. Ich habe ihnen gesagt, dass es dir gut geht",
     "planEndedNoSignal": "Plan beendet. Ich sage es ihnen, sobald es Netz gibt",
+    "planEndedNotSent": "Plan beendet. Deine Kontakte haben ihn nie bekommen.",
     "planStopTitle": "Du hast einen Tourenplan laufen",
     "planStopBody": "Wenn du jetzt stoppst, wissen deine Kontakte nicht, dass du zurück bist.",
     "planStopBack": "Ich bin zurück: Bescheid geben und stoppen",

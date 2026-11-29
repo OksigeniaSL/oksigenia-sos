@@ -1383,6 +1383,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Plan over. I\'ll tell them as soon as there\'s signal';
 
   @override
+  String get planEndedNotSent => 'Plan over. Your contacts never got it.';
+
+  @override
   String get planStopTitle => 'You have an exit plan running';
 
   @override

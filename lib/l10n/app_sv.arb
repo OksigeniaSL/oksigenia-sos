@@ -398,6 +398,7 @@
     "planDetailCalm": "Planen gäller redan i din telefon: om du inte kommer tillbaka går larmet ändå.",
     "planEnded": "Planen avslutad. Jag har sagt att du mår bra",
     "planEndedNoSignal": "Planen avslutad. Jag säger det så fort det finns täckning",
+    "planEndedNotSent": "Planen avslutad. Dina kontakter fick den aldrig.",
     "planStopTitle": "Du har en turplan igång",
     "planStopBody": "Om du stoppar nu vet dina kontakter inte att du är tillbaka.",
     "planStopBack": "Jag är tillbaka: meddela och stoppa",

@@ -398,6 +398,7 @@
     "planDetailCalm": "El plan ya cuenta en tu móvil: si no vuelves, la alarma salta igual.",
     "planEnded": "Plan terminado. Les he dicho que estás bien",
     "planEndedNoSignal": "Plan terminado. Se lo digo en cuanto haya cobertura",
+    "planEndedNotSent": "Plan terminado. Tus contactos no llegaron a recibirlo.",
     "planStopTitle": "Tienes un plan de salida en marcha",
     "planStopBody": "Si paras ahora, tus contactos no sabrán que has vuelto.",
     "planStopBack": "He vuelto: avisar y parar",

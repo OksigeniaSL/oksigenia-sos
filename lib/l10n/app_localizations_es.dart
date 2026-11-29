@@ -1389,6 +1389,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Plan terminado. Se lo digo en cuanto haya cobertura';
 
   @override
+  String get planEndedNotSent =>
+      'Plan terminado. Tus contactos no llegaron a recibirlo.';
+
+  @override
   String get planStopTitle => 'Tienes un plan de salida en marcha';
 
   @override
