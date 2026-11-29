@@ -210,8 +210,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   /// Something automatic is watching: what "protected" may honestly mean.
   bool get protectionEffective => fallDetectionEffective || _isInactivityMonitorActive;
 
-  /// What is watching, as the band and the notification say it: "Falls and
-  /// inactivity 1 h", "Falls", "Inactivity 1 h". Joined with words, not a
+  /// What is watching, as the band and the notification say it: "Falls and 1 h
+  /// of inactivity", "Falls", "1 h of inactivity". Joined with words, not a
   /// middle dot (Jujol, 29-11: AI tells list).
   String activeModesText(AppLocalizations t) {
     final String d = durationShort(_currentInactivityLimit);

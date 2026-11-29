@@ -8,7 +8,7 @@
     <string name="widget_status_orange">Larm omedelbart</string>
     <string name="widget_status_alarm">Larmet går</string>
     <string name="widget_mode_fall">Fall</string>
-    <string name="widget_mode_inactivity_fmt">Inaktivitet %1$s</string>
+    <string name="widget_mode_inactivity_fmt">%1$s inaktivitet</string>
     <string name="widget_mode_tracking">Tracking</string>
     <string name="widget_modes_none">Inga lägen aktiva</string>
     <string name="widget_modes_two">%1$s och %2$s</string>

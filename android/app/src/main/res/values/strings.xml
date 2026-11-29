@@ -8,7 +8,7 @@
     <string name="widget_status_orange">Imminent alert</string>
     <string name="widget_status_alarm">Alarm on</string>
     <string name="widget_mode_fall">Falls</string>
-    <string name="widget_mode_inactivity_fmt">Inactivity %1$s</string>
+    <string name="widget_mode_inactivity_fmt">%1$s of inactivity</string>
     <string name="widget_mode_tracking">Live tracking</string>
     <string name="widget_modes_none">No modes active</string>
     <string name="widget_modes_two">%1$s and %2$s</string>

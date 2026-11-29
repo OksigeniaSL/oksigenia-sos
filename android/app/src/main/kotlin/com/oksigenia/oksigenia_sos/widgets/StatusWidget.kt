@@ -118,8 +118,8 @@ class StatusWidget : AppWidgetProvider() {
         }
         views.setTextViewText(R.id.status_text, statusText)
 
-        // Active modes line: "Falls and inactivity 1 h", "Falls, inactivity 1 h
-        // and live tracking". Joined with the language's "and", not a middle
+        // Active modes line: "Falls and 1 h of inactivity", "Falls, 1 h of
+        // inactivity and live tracking". Joined with the language's "and", not a middle
         // dot (Jujol, 29-11: AI tells list); the modes after the first in lower
         // case, except in German, whose nouns keep their capital.
         val parts = mutableListOf<String>()

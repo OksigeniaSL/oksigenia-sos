@@ -8,7 +8,7 @@
     <string name="widget_status_orange">Bevorstehender Alarm</string>
     <string name="widget_status_alarm">Alarm läuft</string>
     <string name="widget_mode_fall">Stürze</string>
-    <string name="widget_mode_inactivity_fmt">Inaktivität %1$s</string>
+    <string name="widget_mode_inactivity_fmt">%1$s Inaktivität</string>
     <string name="widget_mode_tracking">Tracking</string>
     <string name="widget_modes_none">Keine Modi aktiv</string>
     <string name="widget_modes_two">%1$s und %2$s</string>

@@ -907,7 +907,7 @@ void onStart(ServiceInstance service) async {
   // The plain status notification of an armed Sylvia. When the UI is alive it
   // repaints it with more detail right after (updateNotification); when it is
   // not, this is what replaces a pause or an alarm that ended.
-  // "Falls and inactivity 1 h", as the band says it.
+  // "Falls and 1 h of inactivity", as the band says it.
   String _readyLine() {
     final int l = _inactivityLimitSeconds;
     final String d = l < 60
@@ -918,10 +918,10 @@ void onStart(ServiceInstance service) async {
     // Empty before the armed modes are known (the boot path paints it early):
     // then the title alone, not "Protected Protected" (Pixel, 29-11).
     if (_isMonitoringImpact && _isMonitoringInactivity) {
-      return (_texts['modeFallsAndInactivity'] ?? 'Falls and inactivity {time}').replaceAll('{time}', d);
+      return (_texts['modeFallsAndInactivity'] ?? 'Falls and {time} of inactivity').replaceAll('{time}', d);
     }
     if (_isMonitoringImpact) return _texts['modeFalls'] ?? 'Falls';
-    if (_isMonitoringInactivity) return (_texts['modeInactivity'] ?? 'Inactivity {time}').replaceAll('{time}', d);
+    if (_isMonitoringInactivity) return (_texts['modeInactivity'] ?? '{time} of inactivity').replaceAll('{time}', d);
     return '';
   }
 

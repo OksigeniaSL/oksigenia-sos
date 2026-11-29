@@ -8,7 +8,7 @@
     <string name="widget_status_orange">Alarm ophanden</string>
     <string name="widget_status_alarm">Alarm gaat af</string>
     <string name="widget_mode_fall">Vallen</string>
-    <string name="widget_mode_inactivity_fmt">Inactiviteit %1$s</string>
+    <string name="widget_mode_inactivity_fmt">%1$s inactiviteit</string>
     <string name="widget_mode_tracking">Tracking</string>
     <string name="widget_modes_none">Geen modi actief</string>
     <string name="widget_modes_two">%1$s en %2$s</string>

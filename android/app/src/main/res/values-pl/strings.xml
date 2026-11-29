@@ -8,7 +8,7 @@
     <string name="widget_status_orange">Alarm nadchodzi</string>
     <string name="widget_status_alarm">Alarm włączony</string>
     <string name="widget_mode_fall">Upadki</string>
-    <string name="widget_mode_inactivity_fmt">Bezruch %1$s</string>
+    <string name="widget_mode_inactivity_fmt">Bezruch przez %1$s</string>
     <string name="widget_mode_tracking">Tracking</string>
     <string name="widget_modes_none">Brak aktywnych trybów</string>
     <string name="widget_modes_two">%1$s i %2$s</string>
