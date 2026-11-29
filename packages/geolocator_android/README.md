@@ -5,12 +5,14 @@ build downloads it from anyone's account and every reproducible build gets
 exactly this code. The app uses it through `dependency_overrides` in its
 `pubspec.yaml`.
 
-- Source: Zverik's fork of baseflow/flutter-geolocator, commit
-  `e3991f9e63514933e96b57a8f839ad6511c4afc2` ("Remove GMS"), which is
-  `geolocator_android` 4.6.2.
-- What that fork removes from upstream: the `play-services-location`
-  dependency and `FusedLocationClient`. `GeolocationManager` always uses
-  Android's own `LocationManager`.
+- Source: `geolocator_android` 5.2.1 from baseflow/flutter-geolocator, tag
+  `geolocator_android_v5.2.1` (commit
+  `0b3a15bbbd8abadbec2d233a259436b7e6463dba`).
+- Removed from it, as Zverik's fork did on 4.6.2 (commit
+  `e3991f9e63514933e96b57a8f839ad6511c4afc2`, "Remove GMS"): the
+  `play-services-location` dependency in `android/build.gradle` and
+  `FusedLocationClient.java`. `GeolocationManager` always uses Android's own
+  `LocationManager` (`LocationManagerClient`).
 - Left out of the copy: the example app and the tests.
 - License: MIT, as upstream (`LICENSE`, `AUTHORS`).
 
