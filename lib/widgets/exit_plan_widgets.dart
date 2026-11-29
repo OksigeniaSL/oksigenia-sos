@@ -20,10 +20,11 @@ String _hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toStr
 /// "1 h 05 min", and "45 s" in the last minute.
 String _left(Duration d) {
   final int s = d.inSeconds < 0 ? 0 : d.inSeconds;
-  if (s < 60) return '$s s';
+  // Non-breaking spaces: "15 min" must not leave "min" alone on a line.
+  if (s < 60) return '$s\u00A0s';
   final int mins = (s / 60).ceil();
   final int h = mins ~/ 60, m = mins % 60;
-  return h > 0 ? '$h h ${m.toString().padLeft(2, '0')} min' : '$m min';
+  return h > 0 ? '$h\u00A0h\u00A0${m.toString().padLeft(2, '0')}\u00A0min' : '$m\u00A0min';
 }
 
 /// [template] with two figures in mono, for "at 15:30, in 14 min".
