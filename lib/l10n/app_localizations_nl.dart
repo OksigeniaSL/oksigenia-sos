@@ -1269,4 +1269,178 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get onboardingSmsStep4 => '4. Rechten → SMS → Toestaan.';
+
+  @override
+  String smsPlanStart(
+      String start, String back, String deadline, String number) {
+    return 'OKSIGENIA: ik vertrek om $start en ben om $back terug. Als je om $deadline niets van me hebt gehoord, bel $number.';
+  }
+
+  @override
+  String smsPlanRoute(String note) {
+    return 'Route: $note';
+  }
+
+  @override
+  String get smsPlanStartPoint => 'Ik vertrek hier:';
+
+  @override
+  String get smsPlanNoFix => 'Geen GPS-positie bij vertrek.';
+
+  @override
+  String get smsPlanBack => 'OKSIGENIA: ik ben terug, alles goed.';
+
+  @override
+  String smsPlanLate(String back, String deadline, String number) {
+    return 'OKSIGENIA: het wordt later, ik ben nu om $back terug. Als je om $deadline niets van me hebt gehoord, bel $number.';
+  }
+
+  @override
+  String smsCauseOverdue(String time) {
+    return 'Niet terug: ik zou om $time terug zijn.';
+  }
+
+  @override
+  String get alertOverdueBody => 'Je bent niet terug van je vertrekplan.';
+
+  @override
+  String alarmWhatOverdue(String time) {
+    return 'Niet terug: je zou om $time terug zijn';
+  }
+
+  @override
+  String get planReminderTitle => 'Ben je terug?';
+
+  @override
+  String planReminderBody(String time) {
+    return 'Antwoord vóór $time of ik waarschuw je contacten.';
+  }
+
+  @override
+  String planCardBack(String time) {
+    return 'Terug om $time';
+  }
+
+  @override
+  String planCardIfNot(String time) {
+    return 'Zo niet, dan waarschuw ik je contacten om $time';
+  }
+
+  @override
+  String get planBack => 'Ik ben terug';
+
+  @override
+  String get planLate30 => '+30 min';
+
+  @override
+  String get planRowTitle => 'Vertrekplan';
+
+  @override
+  String get planRowSub => 'Je contacten weten wanneer je terug bent';
+
+  @override
+  String get planRowAction => 'Voorbereiden';
+
+  @override
+  String planOverdueTitle(String time) {
+    return 'Ben je terug? Je zou om $time terug zijn';
+  }
+
+  @override
+  String planAlertIn(String time) {
+    return 'Alarm over $time';
+  }
+
+  @override
+  String get planSentOne => 'Verstuurd naar je contact';
+
+  @override
+  String planSentAll(String count) {
+    return 'Verstuurd naar je $count contacten';
+  }
+
+  @override
+  String planSentSome(String sent, String total) {
+    return 'Verstuurd naar $sent van $total. Bij de anderen blijf ik het proberen';
+  }
+
+  @override
+  String get planSentNone =>
+      'Je contacten hebben het nog niet: ik blijf het proberen';
+
+  @override
+  String get planLate => 'Het wordt later';
+
+  @override
+  String get planLateTitle => 'Hoeveel later?';
+
+  @override
+  String planLateOption(String add, String time) {
+    return '+$add, terug om $time';
+  }
+
+  @override
+  String get planDetailCalm =>
+      'Het plan telt al op je telefoon: als je niet terugkomt, gaat het alarm toch af.';
+
+  @override
+  String get planEnded =>
+      'Plan beëindigd. Ik heb ze laten weten dat het goed met je gaat';
+
+  @override
+  String get planEndedNoSignal =>
+      'Plan beëindigd. Ik laat het ze weten zodra er bereik is';
+
+  @override
+  String get planStopTitle => 'Je hebt een vertrekplan lopen';
+
+  @override
+  String get planStopBody =>
+      'Als je nu stopt, weten je contacten niet dat je terug bent.';
+
+  @override
+  String get planStopBack => 'Ik ben terug: laten weten en stoppen';
+
+  @override
+  String get planScreenTitle => 'Vertrekplan';
+
+  @override
+  String get planBackAtLabel => 'Terug om';
+
+  @override
+  String planIn(String time) {
+    return 'over $time';
+  }
+
+  @override
+  String get planDeadlineLabel => 'Als ik niet terug ben, alarm om';
+
+  @override
+  String get planRouteLabel => 'Route (optioneel)';
+
+  @override
+  String get planRouteHint => 'Pieterpad, etappe Groningen–Zuidlaren';
+
+  @override
+  String get planWhoLabel => 'Aan wie';
+
+  @override
+  String get planNoContacts => 'Voeg eerst een noodcontact toe.';
+
+  @override
+  String get planNoneChosen => 'Kies minstens één contact';
+
+  @override
+  String get planWhatTheyGet => 'Wat ze krijgen';
+
+  @override
+  String planSmsCount(int count) {
+    return '$count sms';
+  }
+
+  @override
+  String get planSend => 'Plan versturen';
+
+  @override
+  String get planSending => 'Versturen…';
 }

@@ -59,6 +59,8 @@ class OksigeniaWatchdog : BroadcastReceiver() {
             "flutter.beacon_active",
             "flutter.is_alarm_active",
             "flutter.sos_retry_active",
+            "flutter.plan_active",
+            "flutter.plan_sms_retry_active",
         )
 
         fun somethingArmed(context: Context): Boolean {

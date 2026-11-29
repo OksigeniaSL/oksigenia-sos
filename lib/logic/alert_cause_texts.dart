@@ -9,6 +9,7 @@ String? alertTitle(AppLocalizations l, AlertCause cause) => switch (cause) {
       AlertCause.fall => l.alertFallDetected,
       AlertCause.inactivity => l.alertInactivityDetected,
       AlertCause.landing => l.landingQuestion,
+      AlertCause.overdue => l.alarmQuestion,
       AlertCause.manual => null,
     };
 
@@ -17,5 +18,6 @@ String? alertBody(AppLocalizations l, AlertCause cause) => switch (cause) {
       AlertCause.fall => l.alertFallBody,
       AlertCause.inactivity => l.alertInactivityBody,
       AlertCause.landing => l.alertLandingBody,
+      AlertCause.overdue => l.alertOverdueBody,
       AlertCause.manual => null,
     };

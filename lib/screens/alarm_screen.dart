@@ -86,11 +86,15 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     super.dispose();
   }
 
+  String _hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
   IconData _causeIcon(AlertCause c) => switch (c) {
         AlertCause.fall => Icons.personal_injury_rounded,
         AlertCause.inactivity => Icons.timer_outlined,
         AlertCause.manual => Icons.sos_rounded,
         AlertCause.landing => Icons.paragliding,
+        // The exit plan's deadline (DESIGN.md §9).
+        AlertCause.overdue => Icons.hiking_rounded,
       };
 
   /// The alarm asks the same question as the landing check will (DESIGN.md
@@ -126,6 +130,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                       l10n.alarmWhatInactivity(SOSLogic.durationShort(logic.currentInactivityLimit)),
                     AlertCause.manual => l10n.alarmWhatManual,
                     AlertCause.landing => l10n.alertLandingBody,
+                    AlertCause.overdue => l10n.alarmWhatOverdue(_hm(logic.planBack ?? DateTime.now())),
                   };
 
     final mq = MediaQuery.of(context);

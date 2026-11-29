@@ -21,6 +21,7 @@ import '../detector/shadow_recorder.dart';
 import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
 import '../logic/alert_cause.dart';
+import '../logic/exit_plan.dart';
 import '../utils/beacon_fix.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
@@ -45,6 +46,9 @@ const int notificationId = 888;
 const int alarmNotifId = 890;
 // "Did you land safely?" (issue #14).
 const int landingNotifId = 891;
+// The exit plan (step 7): "Back at 17:45" in the shade, and "Are you back?"
+// with its two actions once the return time has come.
+const int planNotifId = 893;
 const int _liveTrackingAlarmId = 891;
 const int _liveTrackingShutdownAlarmId = 892;
 // Only Sylvia reads and writes it: when the shutdown reminder is due (epoch ms).
@@ -365,6 +369,10 @@ void onStart(ServiceInstance service) async {
       if (details.actionId == 'resume_monitoring') {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('pause_resume_requested', DateTime.now().millisecondsSinceEpoch);
+      } else if (details.actionId == 'plan_back' || details.actionId == 'plan_late30') {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(PreferencesService.keyPlanActionRequested,
+            details.actionId == 'plan_back' ? 'back' : 'late30');
       }
     },
     onDidReceiveBackgroundNotificationResponse: _handleNotificationAction,
@@ -925,7 +933,115 @@ void onStart(ServiceInstance service) async {
     return '';
   }
 
+  // ── The exit plan (step 7, lib/logic/exit_plan.dart) ──────────────────
+  // Sylvia's copy of the running plan, refreshed from prefs by _planTick, so
+  // the notifications can paint it without reading prefs.
+  DateTime? planBackAt;
+  DateTime? planDeadlineAt;
+  bool planReminded = false;
+  String hm(DateTime t) =>
+      '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+  // "Back at 17:45" / "If not, I'll alert your contacts at 18:15"; once the
+  // return time has come, "Are you back?" / "Answer before 18:15 or I'll
+  // alert your contacts." (DESIGN.md §4).
+  (String, String) planNotifTexts() {
+    final DateTime back = planBackAt ?? DateTime.now();
+    final DateTime deadline = planDeadlineAt ?? DateTime.now();
+    if (planReminded) {
+      return (
+        _texts['planReminderTitle'] ?? 'Are you back?',
+        (_texts['planReminderBody'] ?? "Answer before {time} or I'll alert your contacts.")
+            .replaceAll('{time}', hm(deadline)),
+      );
+    }
+    return (
+      (_texts['planCardBack'] ?? 'Back at {time}').replaceAll('{time}', hm(back)),
+      (_texts['planCardIfNot'] ?? "If not, I'll alert your contacts at {time}")
+          .replaceAll('{time}', hm(deadline)),
+    );
+  }
+
+  // The plan's own notification. Quiet in the shade while it runs (only when
+  // something else holds the status notification: alone, the plan is the
+  // status notification itself, see showReadyNotification); loud once, as a
+  // heads-up with "I'm back" and "+30 min", when the return time comes.
+  Future<void> showPlanNotification({bool loud = false}) async {
+    final (String title, String body) = planNotifTexts();
+    try {
+      await flutterLocalNotificationsPlugin.show(
+        id: planNotifId,
+        title: title,
+        body: body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            loud ? alarmChannelId : channelId,
+            loud ? 'Oksigenia SOS Alarm' : 'Oksigenia SOS - Active Monitor',
+            icon: 'ic_stat_oksigenia',
+            color: planReminded ? const Color(0xFFFFB21A) : null,
+            ongoing: true,
+            onlyAlertOnce: !loud,
+            importance: loud ? Importance.max : Importance.low,
+            priority: loud ? Priority.max : Priority.low,
+            playSound: loud,
+            enableVibration: loud,
+            actions: planReminded
+                ? [
+                    AndroidNotificationAction('plan_back', _texts['planBack'] ?? "I'm back",
+                        showsUserInterface: false, cancelNotification: false),
+                    AndroidNotificationAction('plan_late30', _texts['planLate30'] ?? '+30 min',
+                        showsUserInterface: false, cancelNotification: false),
+                  ]
+                : null,
+          ),
+        ),
+      );
+    } catch (_) {}
+  }
+
+  // An SOS left (any cause, not a test): it supersedes the plan, whose
+  // deadline would only send a second one. The beacon carries on from here.
+  Future<void> endPlanAfterSos() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final bool had = (p.getBool(PreferencesService.keyPlanActive) ?? false) ||
+          (p.getBool(PreferencesService.keyPlanSmsRetryActive) ?? false);
+      if (!had) return;
+      for (final k in PreferencesService.planKeys) {
+        await p.remove(k);
+      }
+      await PreferencesService.clearPlanSmsQueue(p);
+      planBackAt = null;
+      planDeadlineAt = null;
+      planReminded = false;
+      await flutterLocalNotificationsPlugin.cancel(id: planNotifId);
+      _logSentinel("SYLVIA PLAN: ended by the SOS");
+    } catch (_) {}
+  }
+
   void showReadyNotification() {
+    // Nothing watching but the plan: the plan is the status notification.
+    if (!_isMonitoringImpact && !_isMonitoringInactivity && planBackAt != null) {
+      final (String title, String body) = planNotifTexts();
+      try {
+        flutterLocalNotificationsPlugin.show(
+            id: notificationId,
+            title: title,
+            body: body,
+            notificationDetails: const NotificationDetails(
+                android: AndroidNotificationDetails(
+                    channelId, 'Oksigenia SOS - Active Monitor',
+                    icon: 'ic_stat_oksigenia',
+                    ongoing: true,
+                    importance: Importance.low,
+                    priority: Priority.low,
+                    onlyAlertOnce: true,
+                    playSound: false,
+                    enableVibration: false)));
+      } catch (_) {}
+      return;
+    }
     try {
       flutterLocalNotificationsPlugin.show(
           id: notificationId,
@@ -1307,6 +1423,7 @@ void onStart(ServiceInstance service) async {
     if (isTest) await _endInactivityTest();
 
     if (sentCount > 0 && !isTest) {
+      await endPlanAfterSos();
       if (sosPos != null) {
         await _activateBeacon(sosPos);
       } else {
@@ -1402,6 +1519,7 @@ void onStart(ServiceInstance service) async {
       }
 
       if (delivered > 0) {
+        await endPlanAfterSos();
         await p.setBool('sos_sent_recently', true);
         // The running count of this SOS, for the sent screen and this notice.
         final int reached = (p.getInt(PreferencesService.keySosLastSent) ?? 0) + delivered;
@@ -1703,6 +1821,8 @@ void onStart(ServiceInstance service) async {
           AlertCause.inactivity => _lastMovementTime,
           AlertCause.manual => now,
           AlertCause.landing => _landingAt ?? now,
+          // "I planned to be back by 18:00": the return time, not the deadline.
+          AlertCause.overdue => planBackAt ?? now,
         };
         await prefs.setInt(PreferencesService.keySosEventMs, eventAt.millisecondsSinceEpoch);
         await prefs.setBool(PreferencesService.keySosEventTest,
@@ -2215,6 +2335,212 @@ void onStart(ServiceInstance service) async {
     _logSentinel("SYLVIA SHADOW: record mode on ($activeProfileName, 4.0G, never sounds)");
   }
 
+  // ── The exit plan, kept by Sylvia (step 7) ──────────────────────────────
+  bool planTickBusy = false;
+  bool planSmsBusy = false;
+
+  // Sends the plan's [body] to [numbers]; those it does not reach go to the
+  // plan's queue, replacing any earlier SMS of the plan. Returns the reached.
+  Future<List<String>> sendPlanSms(List<String> numbers, String body, String kind) async {
+    final reached = <String>[];
+    final missed = <String>[];
+    for (final n in numbers) {
+      if (await _sendSmsTracked(normalizePhoneE164(n), body)) {
+        reached.add(n);
+      } else {
+        missed.add(n);
+      }
+    }
+    try {
+      final p = await SharedPreferences.getInstance();
+      if (missed.isEmpty) {
+        await PreferencesService.clearPlanSmsQueue(p);
+      } else {
+        await PreferencesService.queuePlanSms(p, missed, body, kind);
+      }
+    } catch (_) {}
+    _logSentinel("SYLVIA PLAN: '$kind' SMS reached ${reached.length} of ${numbers.length}");
+    return reached;
+  }
+
+  // The plan's notification after a change, or none once it is over.
+  Future<void> repaintPlan() async {
+    if (planBackAt == null) {
+      try { await flutterLocalNotificationsPlugin.cancel(id: planNotifId); } catch (_) {}
+      showReadyNotification();
+    } else if (planReminded || _isMonitoringImpact || _isMonitoringInactivity) {
+      await showPlanNotification();
+    } else {
+      try { await flutterLocalNotificationsPlugin.cancel(id: planNotifId); } catch (_) {}
+      showReadyNotification();
+    }
+  }
+
+  // "I'm back" from the reminder: the contacts who got the plan hear it is
+  // over (one still waiting for the plan never knew of it), and it ends.
+  Future<void> planBackFromNotification(SharedPreferences p) async {
+    final List<String> reached = p.getStringList(PreferencesService.keyPlanReached) ?? [];
+    for (final k in PreferencesService.planKeys) {
+      await p.remove(k);
+    }
+    await PreferencesService.clearPlanSmsQueue(p);
+    planBackAt = null;
+    planDeadlineAt = null;
+    planReminded = false;
+    await repaintPlan();
+    _logSentinel("SYLVIA PLAN: I'm back (from the notification)");
+    if (reached.isNotEmpty) {
+      await sendPlanSms(reached, composePlanBackSms(PlanSmsTexts.fromMap(_texts)), 'back');
+    }
+    await _stopIfIdle('plan over');
+  }
+
+  // "+30 min" from the reminder: both times move, the margin stays, and
+  // every contact of the plan gets the new times (the SMS says it all, so it
+  // also reaches one the first SMS never did).
+  Future<void> planLateFromNotification(SharedPreferences p, int minutes) async {
+    final DateTime back = DateTime.fromMillisecondsSinceEpoch(
+        p.getInt(PreferencesService.keyPlanReturnMs) ?? DateTime.now().millisecondsSinceEpoch);
+    final (DateTime newBack, DateTime newDeadline) = planLateTimes(
+        back: back,
+        now: DateTime.now(),
+        minutes: minutes,
+        marginMin: p.getInt(PreferencesService.keyPlanMarginMin) ?? defaultPlanMarginMin);
+    await p.setInt(PreferencesService.keyPlanReturnMs, newBack.millisecondsSinceEpoch);
+    await p.setInt(PreferencesService.keyPlanDeadlineMs, newDeadline.millisecondsSinceEpoch);
+    await p.setBool(PreferencesService.keyPlanReminded, false);
+    planBackAt = newBack;
+    planDeadlineAt = newDeadline;
+    planReminded = false;
+    await repaintPlan();
+    _logSentinel("SYLVIA PLAN: late +$minutes min → back ${hm(newBack)}, deadline ${hm(newDeadline)}");
+    final List<String> to = p.getStringList(PreferencesService.keyPlanRecipients) ?? [];
+    final String body = composePlanLateSms(
+        t: PlanSmsTexts.fromMap(_texts),
+        back: newBack,
+        deadline: newDeadline,
+        number: p.getString(PreferencesService.keyPlanNumber) ?? '112');
+    final List<String> got = await sendPlanSms(to, body, 'late');
+    final Set<String> reached = {...(p.getStringList(PreferencesService.keyPlanReached) ?? []), ...got};
+    await p.setStringList(PreferencesService.keyPlanReached, reached.toList());
+  }
+
+  // The plan's SMS that did not leave, every 2 min for up to 4 h. A plan SMS
+  // that reaches a contact late still counts: they have the plan now.
+  Future<void> planSmsRetryTick() async {
+    if (planSmsBusy || _isAlarmActive) return;
+    planSmsBusy = true;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      if (!(p.getBool(PreferencesService.keyPlanSmsRetryActive) ?? false)) return;
+      final List<String> numbers = p.getStringList(PreferencesService.keyPlanSmsRetryNumbers) ?? [];
+      final String body = p.getString(PreferencesService.keyPlanSmsRetryBody) ?? '';
+      final String kind = p.getString(PreferencesService.keyPlanSmsRetryKind) ?? 'start';
+      final int now = DateTime.now().millisecondsSinceEpoch;
+      if (numbers.isEmpty || body.isEmpty || now > (p.getInt(PreferencesService.keyPlanSmsRetryUntil) ?? 0)) {
+        if (numbers.isNotEmpty) {
+          _logSentinel("SYLVIA PLAN: ⌛ '$kind' SMS never reached ${numbers.length} contact(s)");
+        }
+        await PreferencesService.clearPlanSmsQueue(p);
+        if (!(p.getBool(PreferencesService.keyPlanActive) ?? false)) await _stopIfIdle('plan SMS queue over');
+        return;
+      }
+      if (now < (p.getInt(PreferencesService.keyPlanSmsRetryNext) ?? 0)) return;
+      final still = <String>[];
+      final got = <String>[];
+      for (final n in numbers) {
+        if (await _sendSmsTracked(normalizePhoneE164(n), body)) {
+          got.add(n);
+        } else {
+          still.add(n);
+        }
+      }
+      if (got.isNotEmpty && kind != 'back') {
+        final Set<String> reached = {...(p.getStringList(PreferencesService.keyPlanReached) ?? []), ...got};
+        await p.setStringList(PreferencesService.keyPlanReached, reached.toList());
+      }
+      if (still.isEmpty) {
+        await PreferencesService.clearPlanSmsQueue(p);
+      } else {
+        await p.setStringList(PreferencesService.keyPlanSmsRetryNumbers, still);
+        await p.setInt(PreferencesService.keyPlanSmsRetryNext, now + 2 * 60 * 1000);
+      }
+      _logSentinel("SYLVIA PLAN: 🔁 '$kind' SMS retry reached ${got.length}, ${still.length} still waiting");
+      if (still.isEmpty && !(p.getBool(PreferencesService.keyPlanActive) ?? false)) {
+        await _stopIfIdle('plan SMS delivered');
+      }
+    } catch (e) {
+      _logSentinel("SYLVIA PLAN: retry error $e");
+    } finally {
+      planSmsBusy = false;
+    }
+  }
+
+  // The plan, every 5 s: the actions of its notification, "Are you back?" at
+  // the return time, and at the deadline the alarm, with its 30 s before the
+  // SOS. Like the beacon, a pause does not hold it back.
+  Future<void> planTick() async {
+    if (planTickBusy) return;
+    planTickBusy = true;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final bool active = p.getBool(PreferencesService.keyPlanActive) ?? false;
+      final String action = p.getString(PreferencesService.keyPlanActionRequested) ?? '';
+      if (action.isNotEmpty) {
+        await p.remove(PreferencesService.keyPlanActionRequested);
+        if (active && !_isAlarmActive) {
+          if (action == 'back') {
+            await planBackFromNotification(p);
+            return;
+          }
+          if (action == 'late30') {
+            await planLateFromNotification(p, 30);
+            return;
+          }
+        }
+      }
+      if (!active) {
+        // Ended from the UI ("I'm back", an SOS): drop what is painted.
+        if (planBackAt != null) {
+          planBackAt = null;
+          planDeadlineAt = null;
+          planReminded = false;
+          await repaintPlan();
+        }
+        return;
+      }
+      final DateTime back = DateTime.fromMillisecondsSinceEpoch(p.getInt(PreferencesService.keyPlanReturnMs) ?? 0);
+      final DateTime deadline =
+          DateTime.fromMillisecondsSinceEpoch(p.getInt(PreferencesService.keyPlanDeadlineMs) ?? 0);
+      final bool reminded = p.getBool(PreferencesService.keyPlanReminded) ?? false;
+      final bool changed = planBackAt != back || planDeadlineAt != deadline || planReminded != reminded;
+      planBackAt = back;
+      planDeadlineAt = deadline;
+      planReminded = reminded;
+      if (_isAlarmActive) return;
+      switch (planStepAt(now: DateTime.now(), back: back, deadline: deadline, reminded: reminded)) {
+        case PlanStep.alarm:
+          _logSentinel("SYLVIA PLAN: deadline ${hm(deadline)} passed and not back → alarm");
+          _isAlarmActive = true;
+          _lanzarAlarma(cause: AlertCause.overdue);
+        case PlanStep.remind:
+          await p.setBool(PreferencesService.keyPlanReminded, true);
+          planReminded = true;
+          _logSentinel("SYLVIA PLAN: return time ${hm(back)} → are you back?");
+          await showPlanNotification(loud: true);
+          showReadyNotification();
+        case PlanStep.wait:
+          if (changed) await repaintPlan();
+      }
+    } catch (e) {
+      _logSentinel("SYLVIA PLAN: tick error $e");
+    } finally {
+      planTickBusy = false;
+    }
+  }
+
   void _startInactivityChecker() {
     _inactivityCheckTimer?.cancel();
     _inactivityCheckTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
@@ -2259,6 +2585,10 @@ void onStart(ServiceInstance service) async {
       // The SOS retry queue, like the beacon, is rescue protocol: a pause does
       // not hold it back.
       _sosRetryTick();
+      // The exit plan and its SMS queue: also rescue protocol, not held back
+      // by a pause.
+      planTick();
+      planSmsRetryTick();
 
       // The landing question: buzz until answered; no answer in time leads
       // into the normal alarm, with its 30 s countdown before any SMS.
@@ -2799,6 +3129,12 @@ void onStart(ServiceInstance service) async {
 
     service.on('stopAlarm').listen((event) async {
       _logSentinel("SYLVIA SERVICE: 🛑 Recibida orden de STOP ALARM");
+      // "I'm OK" to the plan's deadline: the contacts still expect news, so
+      // the plan stays and asks again in 15 min, unless "I'm back" or "I'll be
+      // late" comes first (lib/logic/exit_plan.dart, planSnooze).
+      final bool overdueCancelled = _isAlarmActive &&
+          _alarmCause == AlertCause.overdue &&
+          (_zombieTimer?.isActive ?? false);
 
       _lastStopTimestamp = DateTime.now();
 
@@ -2815,6 +3151,14 @@ void onStart(ServiceInstance service) async {
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('is_alarm_active', false);
+        if (overdueCancelled && (prefs.getBool(PreferencesService.keyPlanActive) ?? false)) {
+          final DateTime again = DateTime.now().add(planSnooze);
+          await prefs.setInt(PreferencesService.keyPlanDeadlineMs, again.millisecondsSinceEpoch);
+          await prefs.setBool(PreferencesService.keyPlanReminded, true);
+          planDeadlineAt = again;
+          planReminded = true;
+          _logSentinel("SYLVIA PLAN: overdue alarm cancelled → asks again at ${hm(again)}");
+        }
         await _detenerSonido();
         Vibration.cancel();
         await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId);
@@ -2885,6 +3229,8 @@ void onStart(ServiceInstance service) async {
         'alarm' => const Color(0xFFD7261E),
         'paused' => const Color(0xFF7CC6FF),
         'off' => const Color(0xFFFFB21A),
+        // The exit plan alone: information, neither green nor red (DESIGN.md §4).
+        'plan' => const Color(0xFF858E97),
         _ => const Color(0xFF2FD26B),
       };
 
@@ -2936,5 +3282,12 @@ void _handleNotificationAction(NotificationResponse details) async {
     DartPluginRegistrant.ensureInitialized();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('pause_resume_requested', DateTime.now().millisecondsSinceEpoch);
+  } else if (details.actionId == 'plan_back' || details.actionId == 'plan_late30') {
+    // The exit plan's reminder: "I'm back" or "+30 min". Sylvia's 5 s checker
+    // carries it out (it sends the SMS); this isolate only leaves the mark.
+    DartPluginRegistrant.ensureInitialized();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(PreferencesService.keyPlanActionRequested,
+        details.actionId == 'plan_back' ? 'back' : 'late30');
   }
 }

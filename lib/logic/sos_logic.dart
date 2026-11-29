@@ -20,6 +20,7 @@ import 'package:oksigenia_device/oksigenia_device.dart';
 import 'activity_profile.dart';
 import 'alert_cause.dart';
 import 'alert_cause_texts.dart';
+import 'exit_plan.dart';
 import '../services/preferences_service.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
@@ -250,6 +251,13 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'landingQuestion': l10n.landingQuestion,
         'alarmQuestion': l10n.alarmQuestion,
         'notifAnswerWithin': l10n.notifAnswerWithin('{time}'),
+        'planReminderTitle': l10n.planReminderTitle,
+        'planReminderBody': l10n.planReminderBody('{time}'),
+        'planCardBack': l10n.planCardBack('{time}'),
+        'planCardIfNot': l10n.planCardIfNot('{time}'),
+        'planBack': l10n.planBack,
+        'planLate30': l10n.planLate30,
+        ..._planSmsTexts(l10n).toMap(),
         'landingWalkHint': l10n.landingWalkHint,
         'alertLandingBody': l10n.alertLandingBody,
         'bandProtected': l10n.bandProtected,
@@ -513,6 +521,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         final raw = await SharedPreferences.getInstance();
         await raw.reload();
         _beaconActive = raw.getBool('beacon_active') ?? false;
+        _readPlan(raw);
         _adoptServiceAlarm(raw);
       } catch (_) {}
 
@@ -932,6 +941,275 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
       notifyListeners();
     } catch (_) {}
+  }
+
+  // ── The exit plan (step 7, lib/logic/exit_plan.dart) ─────────────────────
+  // Sylvia keeps it (the reminder, the alarm at the deadline, the SMS queue);
+  // the UI sends it, and "I'm back" and "I'll be late" from the card. Both
+  // read it from prefs, so the UI reloads it with the rest of Sylvia's state.
+  bool _planActive = false;
+  bool get planActive => _planActive;
+  DateTime? _planBack;
+  DateTime? get planBack => _planBack;
+  DateTime? _planDeadline;
+  DateTime? get planDeadline => _planDeadline;
+  bool _planReminded = false;
+  bool get planReminded => _planReminded;
+  List<String> _planRecipients = const [];
+  List<String> get planRecipients => _planRecipients;
+  List<String> _planReached = const [];
+  List<String> get planReached => _planReached;
+  List<String> _planQueued = const [];
+  List<String> get planQueued => _planQueued;
+  String _planQueuedKind = '';
+  String get planQueuedKind => _planQueuedKind;
+  DateTime? _planRetryNextAt;
+  DateTime? get planRetryNextAt => _planRetryNextAt;
+  bool _planSending = false;
+  bool get planSending => _planSending;
+
+  void _readPlan(SharedPreferences p) {
+    DateTime? at(String k) {
+      final int ms = p.getInt(k) ?? 0;
+      return ms > 0 ? DateTime.fromMillisecondsSinceEpoch(ms) : null;
+    }
+
+    _planActive = p.getBool(PreferencesService.keyPlanActive) ?? false;
+    _planBack = _planActive ? at(PreferencesService.keyPlanReturnMs) : null;
+    _planDeadline = _planActive ? at(PreferencesService.keyPlanDeadlineMs) : null;
+    _planReminded = _planActive && (p.getBool(PreferencesService.keyPlanReminded) ?? false);
+    _planRecipients = List<String>.from(p.getStringList(PreferencesService.keyPlanRecipients) ?? const []);
+    _planReached = List<String>.from(p.getStringList(PreferencesService.keyPlanReached) ?? const []);
+    final bool queued = p.getBool(PreferencesService.keyPlanSmsRetryActive) ?? false;
+    _planQueued = queued
+        ? List<String>.from(p.getStringList(PreferencesService.keyPlanSmsRetryNumbers) ?? const [])
+        : const [];
+    _planQueuedKind = queued ? (p.getString(PreferencesService.keyPlanSmsRetryKind) ?? '') : '';
+    _planRetryNextAt = queued ? at(PreferencesService.keyPlanSmsRetryNext) : null;
+  }
+
+  Future<void> refreshPlan() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      _readPlan(p);
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  PlanSmsTexts _planSmsTexts(AppLocalizations l) => PlanSmsTexts(
+        start: l.smsPlanStart('{start}', '{back}', '{deadline}', '{number}'),
+        route: l.smsPlanRoute('{note}'),
+        startPoint: l.smsPlanStartPoint,
+        noFix: l.smsPlanNoFix,
+        back: l.smsPlanBack,
+        late: l.smsPlanLate('{back}', '{deadline}', '{number}'),
+      );
+
+  SmsFix _fixOf(Position pos, {bool stale = false}) => SmsFix(
+      lat: pos.latitude,
+      lon: pos.longitude,
+      accuracyM: pos.accuracy,
+      altitudeM: pos.altitude,
+      at: pos.timestamp,
+      stale: stale);
+
+  // The last known position if it is under 10 min old: an older one would
+  // point to wherever the person was before driving to the start.
+  Future<SmsFix?> _recentKnownFix() async {
+    try {
+      final Position? last = await Geolocator.getLastKnownPosition();
+      if (last != null && DateTime.now().difference(last.timestamp).inMinutes < 10) {
+        return _fixOf(last, stale: true);
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  // Where the plan starts: a fix taken now if the GPS gives one within 10 s,
+  // else a recent known one, else none (the SMS says so).
+  Future<SmsFix?> _planFix() async {
+    try {
+      final Position pos = await Geolocator.getCurrentPosition(
+          locationSettings: AndroidSettings(
+              accuracy: LocationAccuracy.high,
+              forceLocationManager: true,
+              timeLimit: const Duration(seconds: 10)));
+      return _fixOf(pos);
+    } catch (_) {
+      return _recentKnownFix();
+    }
+  }
+
+  /// The plan's SMS as it would leave now, and how many SMS it takes (the
+  /// count after gsmSafe, which is what goes out). For the plan screen.
+  Future<(String, int)> planPreview({
+    required DateTime back,
+    required int marginMin,
+    required String note,
+  }) async {
+    final t = await _l10nNow();
+    final DateTime now = DateTime.now();
+    final SmsFix? fix = await _recentKnownFix();
+    final String body = composePlanStartSmsFitting(
+        t: _planSmsTexts(t),
+        start: now,
+        back: back,
+        deadline: back.add(Duration(minutes: marginMin)),
+        number: await _emergencyNumberFor(fix),
+        now: now,
+        note: note,
+        fix: fix);
+    return (body, splitSmsSafely(gsmSafe(body)).length);
+  }
+
+  Future<void> _sendPlanTo(
+      SharedPreferences p, List<String> numbers, String body, String kind, List<String> reached) async {
+    final missed = <String>[];
+    for (final n in numbers) {
+      if (await _sendSmsChunked(normalizePhoneE164(n), body)) {
+        reached.add(n);
+      } else {
+        missed.add(n);
+      }
+    }
+    if (missed.isEmpty) {
+      await PreferencesService.clearPlanSmsQueue(p);
+    } else {
+      await PreferencesService.queuePlanSms(p, missed, body, kind);
+    }
+    _logSmsDiag("UI plan '$kind' SMS reached ${reached.length} of ${numbers.length}");
+  }
+
+  /// Sends the plan to [recipients] and starts it; returns how many got it.
+  /// The plan counts on the phone from now whatever the SMS does: one that
+  /// did not leave (no signal at the trailhead) is queued, and Sylvia tries
+  /// again every 2 min.
+  Future<int> startPlan({
+    required DateTime back,
+    required int marginMin,
+    required String note,
+    required List<String> recipients,
+  }) async {
+    _planSending = true;
+    notifyListeners();
+    final reached = <String>[];
+    try {
+      final t = await _l10nNow();
+      final DateTime start = DateTime.now();
+      final DateTime deadline = back.add(Duration(minutes: marginMin));
+      final SmsFix? fix = await _planFix();
+      final String number = await _emergencyNumberFor(fix);
+      final String body = composePlanStartSmsFitting(
+          t: _planSmsTexts(t),
+          start: start,
+          back: back,
+          deadline: deadline,
+          number: number,
+          now: DateTime.now(),
+          note: note,
+          fix: fix);
+      final p = await SharedPreferences.getInstance();
+      await p.setInt(PreferencesService.keyPlanStartMs, start.millisecondsSinceEpoch);
+      await p.setInt(PreferencesService.keyPlanReturnMs, back.millisecondsSinceEpoch);
+      await p.setInt(PreferencesService.keyPlanDeadlineMs, deadline.millisecondsSinceEpoch);
+      await p.setInt(PreferencesService.keyPlanMarginMin, marginMin);
+      await p.setString(PreferencesService.keyPlanNote, note.trim());
+      await p.setString(PreferencesService.keyPlanNumber, number);
+      await p.setStringList(PreferencesService.keyPlanRecipients, recipients);
+      await p.setStringList(PreferencesService.keyPlanReached, const []);
+      await p.setBool(PreferencesService.keyPlanReminded, false);
+      await p.remove(PreferencesService.keyPlanActionRequested);
+      await p.setBool(PreferencesService.keyPlanActive, true);
+      // Sylvia keeps the plan: running already, or started for it.
+      try {
+        final service = FlutterBackgroundService();
+        if (!await service.isRunning()) await service.startService();
+      } catch (_) {}
+      await _sendPlanTo(p, recipients, body, 'start', reached);
+      await p.setStringList(PreferencesService.keyPlanReached, reached);
+      _readPlan(p);
+    } catch (e) {
+      _logSmsDiag("UI plan: could not start: $e");
+    }
+    _planSending = false;
+    notifyListeners();
+    _updateSylviaStatus();
+    return reached.length;
+  }
+
+  /// "I'm back": the contacts who got the plan are told, and it ends.
+  /// Returns how many were told and how many wait for signal (queued).
+  Future<(int, int)> planImBack() async {
+    int told = 0, waiting = 0;
+    try {
+      final t = await _l10nNow();
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final List<String> reachedBefore = p.getStringList(PreferencesService.keyPlanReached) ?? [];
+      for (final k in PreferencesService.planKeys) {
+        await p.remove(k);
+      }
+      await PreferencesService.clearPlanSmsQueue(p);
+      _readPlan(p);
+      notifyListeners();
+      final told0 = <String>[];
+      if (reachedBefore.isNotEmpty) {
+        await _sendPlanTo(p, reachedBefore, composePlanBackSms(_planSmsTexts(t)), 'back', told0);
+      }
+      told = told0.length;
+      waiting = reachedBefore.length - told;
+      _readPlan(p);
+    } catch (_) {}
+    notifyListeners();
+    _updateSylviaStatus();
+    return (told, waiting);
+  }
+
+  /// "I'll be late" by [minutes]: both times move, the margin stays, and
+  /// every contact of the plan gets the new times.
+  Future<void> planLate(int minutes) async {
+    try {
+      final t = await _l10nNow();
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      if (!(p.getBool(PreferencesService.keyPlanActive) ?? false)) return;
+      final DateTime back = DateTime.fromMillisecondsSinceEpoch(
+          p.getInt(PreferencesService.keyPlanReturnMs) ?? DateTime.now().millisecondsSinceEpoch);
+      final (DateTime newBack, DateTime newDeadline) = planLateTimes(
+          back: back,
+          now: DateTime.now(),
+          minutes: minutes,
+          marginMin: p.getInt(PreferencesService.keyPlanMarginMin) ?? defaultPlanMarginMin);
+      await p.setInt(PreferencesService.keyPlanReturnMs, newBack.millisecondsSinceEpoch);
+      await p.setInt(PreferencesService.keyPlanDeadlineMs, newDeadline.millisecondsSinceEpoch);
+      await p.setBool(PreferencesService.keyPlanReminded, false);
+      _readPlan(p);
+      notifyListeners();
+      final String body = composePlanLateSms(
+          t: _planSmsTexts(t),
+          back: newBack,
+          deadline: newDeadline,
+          number: p.getString(PreferencesService.keyPlanNumber) ?? defaultEmergencyNumber);
+      final got = <String>[];
+      await _sendPlanTo(p, p.getStringList(PreferencesService.keyPlanRecipients) ?? [], body, 'late', got);
+      final Set<String> reached = {...(p.getStringList(PreferencesService.keyPlanReached) ?? []), ...got};
+      await p.setStringList(PreferencesService.keyPlanReached, reached.toList());
+      _readPlan(p);
+    } catch (_) {}
+    notifyListeners();
+    _updateSylviaStatus();
+  }
+
+  // An SOS left (not a test): it supersedes the plan (Sylvia does the same
+  // for hers, endPlanAfterSos).
+  Future<void> _endPlanBySos(SharedPreferences p) async {
+    if (!(p.getBool(PreferencesService.keyPlanActive) ?? false)) return;
+    for (final k in PreferencesService.planKeys) {
+      await p.remove(k);
+    }
+    await PreferencesService.clearPlanSmsQueue(p);
+    _readPlan(p);
   }
 
   Future<void> refreshConfig() async {
@@ -1526,6 +1804,15 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     prefs.saveFallDetectionState(false);
     prefs.saveInactivityState(false);
     prefs.setLiveTrackingEnabled(false);
+    // The exit plan goes too (Home asks first and sends "I'm back"): left
+    // armed, the watchdog would bring Sylvia back after "stop everything".
+    try {
+      final raw = await SharedPreferences.getInstance();
+      for (final k in PreferencesService.planKeys) {
+        await raw.remove(k);
+      }
+      await PreferencesService.clearPlanSmsQueue(raw);
+    } catch (_) {}
 
     // Parar el sistema para TODO, incluido el beacon: si no se limpia el flag,
     // al reabrir la app el servicio revive y reanuda los avisos de movimiento.
@@ -1562,6 +1849,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         causeInactivity: l.smsCauseInactivity('{time}'),
         causeManual: l.smsCauseManual('{time}'),
         causeLanding: l.smsCauseLanding('{time}'),
+        causeOverdue: l.smsCauseOverdue('{time}'),
         oldFix: l.smsOldFix('{time}'),
         noFix: l.smsNoFix,
         whatToDo: l.smsWhatToDo,
@@ -1806,6 +2094,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
             lat: sosPos.latitude, lon: sosPos.longitude, accuracyM: sosPos.accuracy,
             fixMs: sosPos.timestamp.millisecondsSinceEpoch, altitudeM: sosPos.altitude);
       }
+      if (!isTest) await _endPlanBySos(sharedPrefs);
       if (sosPos != null && !isTest) {
         final now = DateTime.now().millisecondsSinceEpoch;
         await sharedPrefs.setBool('beacon_active', true);
@@ -1989,6 +2278,13 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           statusIcon = "alarm";
           title = "🚨 SOS";
           content = alertTitle(t, _lastTrigger) ?? t.holdToCancel;
+        } else if (!isActive && _planActive && _planBack != null && _planDeadline != null) {
+          // Nothing watching but the exit plan: the plan is the notification.
+          String hm(DateTime d) =>
+              '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+          statusIcon = "plan";
+          title = _planReminded ? t.planReminderTitle : t.planCardBack(hm(_planBack!));
+          content = _planReminded ? t.planReminderBody(hm(_planDeadline!)) : t.planCardIfNot(hm(_planDeadline!));
         } else if (!isActive) {
           // The same three states as the band, in its words (DESIGN.md §4).
           statusIcon = "off";

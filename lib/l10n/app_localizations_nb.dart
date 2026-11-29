@@ -1267,4 +1267,178 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get onboardingSmsStep4 => '4. Tillatelser → SMS → Tillat.';
+
+  @override
+  String smsPlanStart(
+      String start, String back, String deadline, String number) {
+    return 'OKSIGENIA: jeg drar ut kl. $start og er tilbake kl. $back. Hvis du ikke har hørt fra meg kl. $deadline, ring $number.';
+  }
+
+  @override
+  String smsPlanRoute(String note) {
+    return 'Rute: $note';
+  }
+
+  @override
+  String get smsPlanStartPoint => 'Jeg starter her:';
+
+  @override
+  String get smsPlanNoFix => 'Ingen GPS-posisjon ved start.';
+
+  @override
+  String get smsPlanBack => 'OKSIGENIA: jeg er tilbake og har det bra.';
+
+  @override
+  String smsPlanLate(String back, String deadline, String number) {
+    return 'OKSIGENIA: jeg blir sen, nå tilbake kl. $back. Hvis du ikke har hørt fra meg kl. $deadline, ring $number.';
+  }
+
+  @override
+  String smsCauseOverdue(String time) {
+    return 'Ikke tilbake: jeg skulle være tilbake kl. $time.';
+  }
+
+  @override
+  String get alertOverdueBody =>
+      'Du har ikke kommet tilbake fra turplanen din.';
+
+  @override
+  String alarmWhatOverdue(String time) {
+    return 'Ikke tilbake: du skulle være tilbake kl. $time';
+  }
+
+  @override
+  String get planReminderTitle => 'Er du tilbake?';
+
+  @override
+  String planReminderBody(String time) {
+    return 'Svar før kl. $time, ellers varsler jeg kontaktene dine.';
+  }
+
+  @override
+  String planCardBack(String time) {
+    return 'Tilbake kl. $time';
+  }
+
+  @override
+  String planCardIfNot(String time) {
+    return 'Ellers varsler jeg kontaktene dine kl. $time';
+  }
+
+  @override
+  String get planBack => 'Jeg er tilbake';
+
+  @override
+  String get planLate30 => '+30 min';
+
+  @override
+  String get planRowTitle => 'Turplan';
+
+  @override
+  String get planRowSub => 'Kontaktene dine vet når du er tilbake';
+
+  @override
+  String get planRowAction => 'Forbered';
+
+  @override
+  String planOverdueTitle(String time) {
+    return 'Er du tilbake? Du skulle komme kl. $time';
+  }
+
+  @override
+  String planAlertIn(String time) {
+    return 'Varsel om $time';
+  }
+
+  @override
+  String get planSentOne => 'Sendt til kontakten din';
+
+  @override
+  String planSentAll(String count) {
+    return 'Sendt til de $count kontaktene dine';
+  }
+
+  @override
+  String planSentSome(String sent, String total) {
+    return 'Sendt til $sent av $total. Jeg fortsetter å prøve de andre';
+  }
+
+  @override
+  String get planSentNone =>
+      'Kontaktene dine har den ikke ennå: jeg fortsetter å prøve';
+
+  @override
+  String get planLate => 'Jeg blir sen';
+
+  @override
+  String get planLateTitle => 'Hvor mye senere?';
+
+  @override
+  String planLateOption(String add, String time) {
+    return '+$add, tilbake kl. $time';
+  }
+
+  @override
+  String get planDetailCalm =>
+      'Planen gjelder allerede på telefonen din: kommer du ikke tilbake, går alarmen likevel.';
+
+  @override
+  String get planEnded => 'Planen er avsluttet. Jeg har sagt at du har det bra';
+
+  @override
+  String get planEndedNoSignal =>
+      'Planen er avsluttet. Jeg sier fra så snart det er dekning';
+
+  @override
+  String get planStopTitle => 'Du har en turplan i gang';
+
+  @override
+  String get planStopBody =>
+      'Stopper du nå, vet ikke kontaktene dine at du er tilbake.';
+
+  @override
+  String get planStopBack => 'Jeg er tilbake: si fra og stopp';
+
+  @override
+  String get planScreenTitle => 'Turplan';
+
+  @override
+  String get planBackAtLabel => 'Tilbake kl.';
+
+  @override
+  String planIn(String time) {
+    return 'om $time';
+  }
+
+  @override
+  String get planDeadlineLabel => 'Er jeg ikke tilbake, varsel kl.';
+
+  @override
+  String get planRouteLabel => 'Rute (valgfritt)';
+
+  @override
+  String get planRouteHint => 'Besseggen fra Memurubu';
+
+  @override
+  String get planWhoLabel => 'Til hvem';
+
+  @override
+  String get planNoContacts => 'Legg først til en nødkontakt.';
+
+  @override
+  String get planNoneChosen => 'Velg minst én kontakt';
+
+  @override
+  String get planWhatTheyGet => 'Dette får de';
+
+  @override
+  String planSmsCount(int count) {
+    return '$count SMS';
+  }
+
+  @override
+  String get planSend => 'Send planen';
+
+  @override
+  String get planSending => 'Sender…';
 }

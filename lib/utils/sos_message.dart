@@ -19,6 +19,7 @@ library;
 
 import '../logic/alert_cause.dart';
 import 'geo_links.dart';
+import 'sms_splitter.dart';
 
 /// First line of every SOS SMS.
 const String sosSmsHeader = 'SOS OKSIGENIA';
@@ -31,6 +32,7 @@ class SmsTexts {
   final String causeInactivity;
   final String causeManual;
   final String causeLanding;
+  final String causeOverdue;
   final String oldFix;
   final String noFix;
   final String whatToDo;
@@ -45,6 +47,7 @@ class SmsTexts {
     required this.causeInactivity,
     required this.causeManual,
     required this.causeLanding,
+    required this.causeOverdue,
     required this.oldFix,
     required this.noFix,
     required this.whatToDo,
@@ -61,6 +64,7 @@ class SmsTexts {
     causeInactivity: 'No movement since {time}, alarm not cancelled.',
     causeManual: 'I pressed SOS at {time}.',
     causeLanding: 'No answer after landing at {time}.',
+    causeOverdue: 'Not back: I planned to be back by {time}.',
     oldFix: 'Position from {time}, not current:',
     noFix: 'No GPS position yet: it will follow as soon as I have one.',
     whatToDo: "Call me. If I don't answer, call emergency services and give these coordinates.",
@@ -72,7 +76,8 @@ class SmsTexts {
   );
 
   static const List<String> keys = [
-    'smsCauseFall', 'smsCauseInactivity', 'smsCauseManual', 'smsCauseLanding', 'smsOldFix', 'smsNoFix',
+    'smsCauseFall', 'smsCauseInactivity', 'smsCauseManual', 'smsCauseLanding', 'smsCauseOverdue',
+    'smsOldFix', 'smsNoFix',
     'smsWhatToDo', 'smsWhatToDoNoFix', 'smsTestHeader', 'smsBatteryLow',
     'smsLastPosition', 'smsNoPosition',
   ];
@@ -82,6 +87,7 @@ class SmsTexts {
         'smsCauseInactivity': causeInactivity,
         'smsCauseManual': causeManual,
         'smsCauseLanding': causeLanding,
+        'smsCauseOverdue': causeOverdue,
         'smsOldFix': oldFix,
         'smsNoFix': noFix,
         'smsWhatToDo': whatToDo,
@@ -105,6 +111,7 @@ class SmsTexts {
       causeInactivity: pick('smsCauseInactivity', e.causeInactivity),
       causeManual: pick('smsCauseManual', e.causeManual),
       causeLanding: pick('smsCauseLanding', e.causeLanding),
+      causeOverdue: pick('smsCauseOverdue', e.causeOverdue),
       oldFix: pick('smsOldFix', e.oldFix),
       noFix: pick('smsNoFix', e.noFix),
       whatToDo: pick('smsWhatToDo', e.whatToDo),
@@ -121,6 +128,7 @@ class SmsTexts {
         AlertCause.inactivity => causeInactivity,
         AlertCause.manual => causeManual,
         AlertCause.landing => causeLanding,
+        AlertCause.overdue => causeOverdue,
       };
 }
 
@@ -228,3 +236,166 @@ String composeBatterySms({
   return '$head ${t.lastPosition.replaceAll('{time}', smsClock(fix.at))}\n'
       '${locationLines(fix.lat, fix.lon)}';
 }
+
+/// "18:00", or "01/12 18:00" when [t] is not on the day of [ref]: a plan can
+/// span days. The zone is said once, in the first time of the SMS (smsClock).
+String smsClockShort(DateTime t, DateTime ref) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  final String hm = '${two(t.hour)}:${two(t.minute)}';
+  final bool sameDay = t.year == ref.year && t.month == ref.month && t.day == ref.day;
+  return sameDay ? hm : '${two(t.day)}/${two(t.month)} $hm';
+}
+
+/// The sentences of the exit plan's SMS (lib/logic/exit_plan.dart; wording
+/// from DESIGN.md §4, Jujol, 29-11) in the app's language, with "{start}",
+/// "{back}", "{deadline}", "{number}" and "{note}" left for the composers to
+/// fill. Signed "OKSIGENIA:" like the all-clear.
+class PlanSmsTexts {
+  final String start;
+  final String route;
+  final String startPoint;
+  final String noFix;
+  final String back;
+  final String late;
+
+  const PlanSmsTexts({
+    required this.start,
+    required this.route,
+    required this.startPoint,
+    required this.noFix,
+    required this.back,
+    required this.late,
+  });
+
+  static const PlanSmsTexts english = PlanSmsTexts(
+    start: "OKSIGENIA: I'm heading out at {start} and will be back by {back}. "
+        "If you haven't heard from me by {deadline}, call {number}.",
+    route: 'Route: {note}',
+    startPoint: 'Starting from here:',
+    noFix: 'No GPS position at the start.',
+    back: "OKSIGENIA: I'm back and I'm OK.",
+    late: "OKSIGENIA: running late, now back by {back}. "
+        "If you haven't heard from me by {deadline}, call {number}.",
+  );
+
+  static const List<String> keys = [
+    'smsPlanStart', 'smsPlanRoute', 'smsPlanStartPoint', 'smsPlanNoFix', 'smsPlanBack', 'smsPlanLate',
+  ];
+
+  Map<String, String> toMap() => {
+        'smsPlanStart': start,
+        'smsPlanRoute': route,
+        'smsPlanStartPoint': startPoint,
+        'smsPlanNoFix': noFix,
+        'smsPlanBack': back,
+        'smsPlanLate': late,
+      };
+
+  /// From the texts the UI handed to Sylvia; English for any that is missing.
+  factory PlanSmsTexts.fromMap(Map<String, String> m) {
+    String pick(String key, String fallback) {
+      final String? v = m[key];
+      return (v == null || v.isEmpty) ? fallback : v;
+    }
+
+    const e = english;
+    return PlanSmsTexts(
+      start: pick('smsPlanStart', e.start),
+      route: pick('smsPlanRoute', e.route),
+      startPoint: pick('smsPlanStartPoint', e.startPoint),
+      noFix: pick('smsPlanNoFix', e.noFix),
+      back: pick('smsPlanBack', e.back),
+      late: pick('smsPlanLate', e.late),
+    );
+  }
+}
+
+/// The plan, as the contacts get it when the person heads out:
+///
+///     OKSIGENIA: I'm heading out at 14:40 (UTC+0) and will be back by 18:00.
+///     If you haven't heard from me by 18:30, call 112.
+///     Route: Teide by Montaña Blanca.
+///     Starting from here: 28.27093 N 16.64171 W +/-8 m
+///     https://maps.google.com/?q=…
+///
+/// [number]: the emergency number of where the plan starts (112 near a
+/// border or without a position, emergency_number.dart). The zone goes with
+/// the first time only, as in the SOS: the contact may be elsewhere. The
+/// coordinates go with the link, as in the SOS: they are what is read out to
+/// the emergency services, and a link needs data.
+String composePlanStartSms({
+  required PlanSmsTexts t,
+  required DateTime start,
+  required DateTime back,
+  required DateTime deadline,
+  required String number,
+  required DateTime now,
+  String note = '',
+  SmsFix? fix,
+}) {
+  final lines = <String>[
+    t.start
+        .replaceAll('{start}', smsClock(start))
+        .replaceAll('{back}', smsClockShort(back, start))
+        .replaceAll('{deadline}', smsClockShort(deadline, start))
+        .replaceAll('{number}', number),
+  ];
+  String route = note.trim();
+  if (route.isNotEmpty) {
+    if (!RegExp(r'[.!?]$').hasMatch(route)) route = '$route.';
+    lines.add(t.route.replaceAll('{note}', route));
+  }
+  if (fix != null) {
+    lines.add('${t.startPoint} ${_coordinatesLine(fix, now)}');
+    lines.add(mapLinks(fix.lat, fix.lon).split('\n').first);
+  } else {
+    lines.add(t.noFix);
+  }
+  return lines.join('\n');
+}
+
+/// The plan as [composePlanStartSms] writes it, in at most [maxParts] SMS:
+/// the route is what gets shortened, word by word, with "…" (DESIGN.md §4,
+/// Jujol: "the note is the first thing to go"). When even no route would
+/// not fit (Cyrillic travels as UCS-2), the route stays whole: cutting it
+/// would save nothing.
+String composePlanStartSmsFitting({
+  required PlanSmsTexts t,
+  required DateTime start,
+  required DateTime back,
+  required DateTime deadline,
+  required String number,
+  required DateTime now,
+  String note = '',
+  SmsFix? fix,
+  int maxParts = 2,
+}) {
+  String build(String n) => composePlanStartSms(
+      t: t, start: start, back: back, deadline: deadline, number: number, now: now, note: n, fix: fix);
+  int parts(String body) => splitSmsSafely(gsmSafe(body)).length;
+  final String full = build(note);
+  if (parts(full) <= maxParts || parts(build('')) > maxParts) return full;
+  List<String> words = note.trim().split(RegExp(r'\s+'));
+  while (words.length > 1) {
+    words = words.sublist(0, words.length - 1);
+    final String body = build('${words.join(' ')}…');
+    if (parts(body) <= maxParts) return body;
+  }
+  return build('');
+}
+
+/// "I'm back": the plan is over.
+String composePlanBackSms(PlanSmsTexts t) => t.back;
+
+/// "I'll be late": the new return time and deadline, whole, so the SMS says
+/// everything even to a contact the first one never reached.
+String composePlanLateSms({
+  required PlanSmsTexts t,
+  required DateTime back,
+  required DateTime deadline,
+  required String number,
+}) =>
+    t.late
+        .replaceAll('{back}', smsClock(back))
+        .replaceAll('{deadline}', smsClockShort(deadline, back))
+        .replaceAll('{number}', number);

@@ -135,6 +135,8 @@ class PreferencesService {
     'beacon_active',
     'is_alarm_active',
     keySosRetryActive,
+    keyPlanActive,
+    keyPlanSmsRetryActive,
   ];
 
   // SOS RETRY QUEUE (shared by both isolates and OksigeniaWatchdog.kt, which
@@ -144,6 +146,68 @@ class PreferencesService {
   static const String keySosRetryNext = 'sos_retry_next_ms';
   static const String keySosRetryAttempt = 'sos_retry_attempt';
   static const String keySosRetryUntil = 'sos_retry_until_ms';
+
+  // THE EXIT PLAN (step 7, lib/logic/exit_plan.dart). The UI writes it when
+  // the plan is sent; Sylvia keeps it (the reminder at [keyPlanReturnMs], the
+  // alarm at [keyPlanDeadlineMs]) and ends it when the SOS leaves. Both
+  // isolates read it with reload(). [keyPlanReached]: the numbers the plan
+  // SMS reached, the ones "I'm back" goes to.
+  static const String keyPlanActive = 'plan_active';
+  static const String keyPlanStartMs = 'plan_start_ms';
+  static const String keyPlanReturnMs = 'plan_return_ms';
+  static const String keyPlanDeadlineMs = 'plan_deadline_ms';
+  static const String keyPlanMarginMin = 'plan_margin_min';
+  static const String keyPlanNote = 'plan_note';
+  // The emergency number of where the plan started, for "I'll be late".
+  static const String keyPlanNumber = 'plan_number';
+  static const String keyPlanReminded = 'plan_reminded';
+  static const String keyPlanReached = 'plan_reached';
+  static const String keyPlanRecipients = 'plan_recipients';
+  // "back" or "late" from the reminder's actions, for Sylvia to carry out
+  // (the action runs in its own isolate, like "Resume now" of the pause).
+  static const String keyPlanActionRequested = 'plan_action_requested';
+
+  // The plan's SMS that did not leave (no signal at the trailhead is the
+  // usual case): Sylvia tries again every 2 min, for up to 4 h, with the
+  // latest body. Its own queue, not the SOS one: a plan is not an SOS.
+  static const String keyPlanSmsRetryActive = 'plan_sms_retry_active';
+  static const String keyPlanSmsRetryNumbers = 'plan_sms_retry_numbers';
+  static const String keyPlanSmsRetryBody = 'plan_sms_retry_body';
+  static const String keyPlanSmsRetryNext = 'plan_sms_retry_next_ms';
+  static const String keyPlanSmsRetryUntil = 'plan_sms_retry_until_ms';
+  // Which SMS is queued: "start", "late" or "back". A "back" that reaches a
+  // contact also clears the plan from them; the UI says which is pending.
+  static const String keyPlanSmsRetryKind = 'plan_sms_retry_kind';
+
+  /// Queues the plan's [body] ([kind]: "start", "late" or "back") for the
+  /// [numbers] it did not reach, replacing any earlier one: the latest SMS
+  /// says everything (the late one carries both new times). Either isolate.
+  static Future<void> queuePlanSms(
+      SharedPreferences p, List<String> numbers, String body, String kind) async {
+    final int now = DateTime.now().millisecondsSinceEpoch;
+    await p.setStringList(keyPlanSmsRetryNumbers, numbers);
+    await p.setString(keyPlanSmsRetryBody, body);
+    await p.setString(keyPlanSmsRetryKind, kind);
+    await p.setInt(keyPlanSmsRetryNext, now + 2 * 60 * 1000);
+    await p.setInt(keyPlanSmsRetryUntil, now + 4 * 60 * 60 * 1000);
+    await p.setBool(keyPlanSmsRetryActive, true);
+  }
+
+  static Future<void> clearPlanSmsQueue(SharedPreferences p) async {
+    for (final k in planSmsRetryKeys) {
+      await p.remove(k);
+    }
+  }
+
+  /// Every key of the plan and of its queue, cleared when it ends.
+  static const List<String> planKeys = [
+    keyPlanActive, keyPlanStartMs, keyPlanReturnMs, keyPlanDeadlineMs, keyPlanMarginMin,
+    keyPlanNote, keyPlanNumber, keyPlanReminded, keyPlanReached, keyPlanRecipients, keyPlanActionRequested,
+  ];
+  static const List<String> planSmsRetryKeys = [
+    keyPlanSmsRetryActive, keyPlanSmsRetryNumbers, keyPlanSmsRetryBody, keyPlanSmsRetryNext,
+    keyPlanSmsRetryUntil, keyPlanSmsRetryKind,
+  ];
 
   // When the inactivity backstop (scheduled notification 889) is due, in epoch
   // ms; 0 when none is armed. Sylvia writes it. A Sylvia that starts and finds

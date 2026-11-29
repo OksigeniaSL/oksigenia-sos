@@ -12,6 +12,8 @@ import 'package:oksigenia_sos/widgets/main_drawer.dart';
 import 'package:oksigenia_sos/screens/sent_screen.dart';
 import 'package:oksigenia_sos/theme/sos_theme.dart';
 import 'package:oksigenia_sos/widgets/status_band.dart';
+import 'package:oksigenia_sos/widgets/exit_plan_widgets.dart';
+import 'package:oksigenia_sos/screens/exit_plan_screen.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 import 'package:vibration/vibration.dart';
 
@@ -67,6 +69,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       if (status == AnimationStatus.completed) {
         _triggerHaptic();
         _stopA11yHold = false;
+        // With an exit plan running, stopping everything would leave the
+        // contacts waiting for news that never comes: tell them first.
+        if (_sosLogic.planActive) {
+          final bool go = await _confirmStopWithPlan();
+          if (!go) {
+            _stopHoldController.reset();
+            return;
+          }
+          await _sosLogic.planImBack();
+        }
         await _sosLogic.stopSystem();
         if (mounted) SystemNavigator.pop();
       }
@@ -260,6 +272,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
 
             // The status band first, and under it what to fix (DESIGN.md §4).
             _buildAlertBanner(l10n),
+
+            // The exit plan running: its own card under the band, not a state
+            // of the band (a plan can run with protection paused).
+            if (_sosLogic.planActive) ExitPlanCard(logic: _sosLogic),
 
             // LIVE TRACKING CARD — arriba para separarlo del Stop y el SOS
             _buildLiveTrackingCard(l10n),
@@ -539,6 +555,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
               subtitle: l10n.toggleInactivitySub(_durationShort(_sosLogic.currentInactivityLimit)),
               footer: _buildTelemetryPanel(l10n),
             ),
+
+            // Where the exit plan starts; while one runs, the card above
+            // takes its place.
+            if (!_sosLogic.planActive)
+              ExitPlanRow(
+                onOpen: () => Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => ExitPlanScreen(logic: _sosLogic))),
+              ),
 
             // HOLD TO STOP
             const SizedBox(height: 12),
@@ -853,6 +877,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     if (seconds < 3600) return "${seconds ~/ 60} min";
     final int h = seconds ~/ 3600, m = (seconds % 3600) ~/ 60;
     return m == 0 ? "$h h" : "$h h $m min";
+  }
+
+  // "Stop everything" with an exit plan running: the contacts are told
+  // "I'm back" before it stops, or nothing happens.
+  Future<bool> _confirmStopWithPlan() async {
+    final l10n = AppLocalizations.of(context)!;
+    final bool? go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: SosPalette.surface2,
+        title: Text(l10n.planStopTitle),
+        content: Text(l10n.planStopBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(l10n.alertCancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: SosPalette.green, foregroundColor: SosPalette.onGreen),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(l10n.planStopBack),
+          ),
+        ],
+      ),
+    );
+    return go ?? false;
   }
 
   /// The status band and, under it, one row per thing to fix (DESIGN.md §4).

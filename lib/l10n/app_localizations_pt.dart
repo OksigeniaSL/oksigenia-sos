@@ -1262,4 +1262,177 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get onboardingSmsStep4 => '4. Autorizações → SMS → Permitir.';
+
+  @override
+  String smsPlanStart(
+      String start, String back, String deadline, String number) {
+    return 'OKSIGENIA: saio às $start e volto às $back. Se às $deadline você não tiver notícias minhas, ligue para o $number.';
+  }
+
+  @override
+  String smsPlanRoute(String note) {
+    return 'Rota: $note';
+  }
+
+  @override
+  String get smsPlanStartPoint => 'Saio daqui:';
+
+  @override
+  String get smsPlanNoFix => 'Sem posição GPS na saída.';
+
+  @override
+  String get smsPlanBack => 'OKSIGENIA: voltei, estou bem.';
+
+  @override
+  String smsPlanLate(String back, String deadline, String number) {
+    return 'OKSIGENIA: vou me atrasar, agora volto às $back. Se às $deadline você não tiver notícias minhas, ligue para o $number.';
+  }
+
+  @override
+  String smsCauseOverdue(String time) {
+    return 'Não voltei: eu devia voltar às $time.';
+  }
+
+  @override
+  String get alertOverdueBody => 'Você não voltou do seu plano de saída.';
+
+  @override
+  String alarmWhatOverdue(String time) {
+    return 'Não voltou: você voltaria às $time';
+  }
+
+  @override
+  String get planReminderTitle => 'Você voltou?';
+
+  @override
+  String planReminderBody(String time) {
+    return 'Responda antes das $time ou aviso seus contatos.';
+  }
+
+  @override
+  String planCardBack(String time) {
+    return 'Volto às $time';
+  }
+
+  @override
+  String planCardIfNot(String time) {
+    return 'Se não, aviso seus contatos às $time';
+  }
+
+  @override
+  String get planBack => 'Voltei';
+
+  @override
+  String get planLate30 => '+30 min';
+
+  @override
+  String get planRowTitle => 'Plano de saída';
+
+  @override
+  String get planRowSub => 'Seus contatos saberão quando você volta';
+
+  @override
+  String get planRowAction => 'Preparar';
+
+  @override
+  String planOverdueTitle(String time) {
+    return 'Você voltou? Voltaria às $time';
+  }
+
+  @override
+  String planAlertIn(String time) {
+    return 'Aviso em $time';
+  }
+
+  @override
+  String get planSentOne => 'Enviado ao seu contato';
+
+  @override
+  String planSentAll(String count) {
+    return 'Enviado aos seus $count contatos';
+  }
+
+  @override
+  String planSentSome(String sent, String total) {
+    return 'Enviado a $sent de $total. Continuo tentando com os outros';
+  }
+
+  @override
+  String get planSentNone =>
+      'Seus contatos ainda não receberam: continuo tentando';
+
+  @override
+  String get planLate => 'Vou me atrasar';
+
+  @override
+  String get planLateTitle => 'Quanto mais tarde?';
+
+  @override
+  String planLateOption(String add, String time) {
+    return '+$add, volto às $time';
+  }
+
+  @override
+  String get planDetailCalm =>
+      'O plano já vale no seu celular: se você não voltar, o alarme dispara do mesmo jeito.';
+
+  @override
+  String get planEnded => 'Plano encerrado. Avisei que você está bem';
+
+  @override
+  String get planEndedNoSignal =>
+      'Plano encerrado. Aviso assim que houver sinal';
+
+  @override
+  String get planStopTitle => 'Você tem um plano de saída em andamento';
+
+  @override
+  String get planStopBody =>
+      'Se parar agora, seus contatos não vão saber que você voltou.';
+
+  @override
+  String get planStopBack => 'Voltei: avisar e parar';
+
+  @override
+  String get planScreenTitle => 'Plano de saída';
+
+  @override
+  String get planBackAtLabel => 'Volto às';
+
+  @override
+  String planIn(String time) {
+    return 'daqui a $time';
+  }
+
+  @override
+  String get planDeadlineLabel => 'Se eu não voltar, aviso às';
+
+  @override
+  String get planRouteLabel => 'Rota (opcional)';
+
+  @override
+  String get planRouteHint => 'Pico da Bandeira pela Casa Queimada';
+
+  @override
+  String get planWhoLabel => 'Para quem';
+
+  @override
+  String get planNoContacts => 'Adicione primeiro um contato de emergência.';
+
+  @override
+  String get planNoneChosen => 'Escolha pelo menos um contato';
+
+  @override
+  String get planWhatTheyGet => 'O que eles recebem';
+
+  @override
+  String planSmsCount(int count) {
+    return '$count SMS';
+  }
+
+  @override
+  String get planSend => 'Enviar o plano';
+
+  @override
+  String get planSending => 'Enviando…';
 }

@@ -2329,6 +2329,283 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'4. Permissions → SMS → Allow.'**
   String get onboardingSmsStep4;
+
+  /// No description provided for @smsPlanStart.
+  ///
+  /// In en, this message translates to:
+  /// **'OKSIGENIA: I\'m heading out at {start} and will be back by {back}. If you haven\'t heard from me by {deadline}, call {number}.'**
+  String smsPlanStart(
+      String start, String back, String deadline, String number);
+
+  /// No description provided for @smsPlanRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Route: {note}'**
+  String smsPlanRoute(String note);
+
+  /// No description provided for @smsPlanStartPoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting from here:'**
+  String get smsPlanStartPoint;
+
+  /// No description provided for @smsPlanNoFix.
+  ///
+  /// In en, this message translates to:
+  /// **'No GPS position at the start.'**
+  String get smsPlanNoFix;
+
+  /// No description provided for @smsPlanBack.
+  ///
+  /// In en, this message translates to:
+  /// **'OKSIGENIA: I\'m back and I\'m OK.'**
+  String get smsPlanBack;
+
+  /// No description provided for @smsPlanLate.
+  ///
+  /// In en, this message translates to:
+  /// **'OKSIGENIA: running late, now back by {back}. If you haven\'t heard from me by {deadline}, call {number}.'**
+  String smsPlanLate(String back, String deadline, String number);
+
+  /// No description provided for @smsCauseOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not back: I planned to be back by {time}.'**
+  String smsCauseOverdue(String time);
+
+  /// No description provided for @alertOverdueBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t come back from your exit plan.'**
+  String get alertOverdueBody;
+
+  /// No description provided for @alarmWhatOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not back: you were due back at {time}'**
+  String alarmWhatOverdue(String time);
+
+  /// No description provided for @planReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you back?'**
+  String get planReminderTitle;
+
+  /// No description provided for @planReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer before {time} or I\'ll alert your contacts.'**
+  String planReminderBody(String time);
+
+  /// No description provided for @planCardBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at {time}'**
+  String planCardBack(String time);
+
+  /// No description provided for @planCardIfNot.
+  ///
+  /// In en, this message translates to:
+  /// **'If not, I\'ll alert your contacts at {time}'**
+  String planCardIfNot(String time);
+
+  /// No description provided for @planBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m back'**
+  String get planBack;
+
+  /// No description provided for @planLate30.
+  ///
+  /// In en, this message translates to:
+  /// **'+30 min'**
+  String get planLate30;
+
+  /// No description provided for @planRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit plan'**
+  String get planRowTitle;
+
+  /// No description provided for @planRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contacts will know when you\'ll be back'**
+  String get planRowSub;
+
+  /// No description provided for @planRowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare'**
+  String get planRowAction;
+
+  /// No description provided for @planOverdueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you back? You were due at {time}'**
+  String planOverdueTitle(String time);
+
+  /// No description provided for @planAlertIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert in {time}'**
+  String planAlertIn(String time);
+
+  /// No description provided for @planSentOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your contact'**
+  String get planSentOne;
+
+  /// No description provided for @planSentAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to your {count} contacts'**
+  String planSentAll(String count);
+
+  /// No description provided for @planSentSome.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {sent} of {total}. I keep trying the rest'**
+  String planSentSome(String sent, String total);
+
+  /// No description provided for @planSentNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contacts don\'t have it yet: I keep trying'**
+  String get planSentNone;
+
+  /// No description provided for @planLate.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll be late'**
+  String get planLate;
+
+  /// No description provided for @planLateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How much later?'**
+  String get planLateTitle;
+
+  /// No description provided for @planLateOption.
+  ///
+  /// In en, this message translates to:
+  /// **'+{add}, back at {time}'**
+  String planLateOption(String add, String time);
+
+  /// No description provided for @planDetailCalm.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan already counts on your phone: if you don\'t come back, the alarm goes off anyway.'**
+  String get planDetailCalm;
+
+  /// No description provided for @planEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan over. I\'ve told them you\'re OK'**
+  String get planEnded;
+
+  /// No description provided for @planEndedNoSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan over. I\'ll tell them as soon as there\'s signal'**
+  String get planEndedNoSignal;
+
+  /// No description provided for @planStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an exit plan running'**
+  String get planStopTitle;
+
+  /// No description provided for @planStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'If you stop now, your contacts won\'t know you\'re back.'**
+  String get planStopBody;
+
+  /// No description provided for @planStopBack.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m back: tell them and stop'**
+  String get planStopBack;
+
+  /// No description provided for @planScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit plan'**
+  String get planScreenTitle;
+
+  /// No description provided for @planBackAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Back at'**
+  String get planBackAtLabel;
+
+  /// No description provided for @planIn.
+  ///
+  /// In en, this message translates to:
+  /// **'in {time}'**
+  String planIn(String time);
+
+  /// No description provided for @planDeadlineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'If I\'m not back, alert at'**
+  String get planDeadlineLabel;
+
+  /// No description provided for @planRouteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Route (optional)'**
+  String get planRouteLabel;
+
+  /// No description provided for @planRouteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Teide by Montaña Blanca'**
+  String get planRouteHint;
+
+  /// No description provided for @planWhoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Who'**
+  String get planWhoLabel;
+
+  /// No description provided for @planNoContacts.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an emergency contact first.'**
+  String get planNoContacts;
+
+  /// No description provided for @planNoneChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one contact'**
+  String get planNoneChosen;
+
+  /// No description provided for @planWhatTheyGet.
+  ///
+  /// In en, this message translates to:
+  /// **'What they get'**
+  String get planWhatTheyGet;
+
+  /// No description provided for @planSmsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SMS'**
+  String planSmsCount(int count);
+
+  /// No description provided for @planSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the plan'**
+  String get planSend;
+
+  /// No description provided for @planSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get planSending;
 }
 
 class _AppLocalizationsDelegate

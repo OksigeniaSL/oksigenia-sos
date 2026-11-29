@@ -30,7 +30,13 @@ enum AlertCause {
   landing(
       titleKey: 'landingQuestion',
       bodyKey: 'alertLandingBody',
-      fallbackTitle: 'Did you land safely?');
+      fallbackTitle: 'Did you land safely?'),
+
+  /// The exit plan's deadline came and nobody said "I'm back" (step 7).
+  overdue(
+      titleKey: 'alarmQuestion',
+      bodyKey: 'alertOverdueBody',
+      fallbackTitle: 'Are you OK?');
 
   const AlertCause({
     required this.titleKey,
