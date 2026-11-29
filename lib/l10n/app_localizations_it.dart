@@ -9,19 +9,10 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
-  String get appTitle => 'Oksigenia SOS';
-
-  @override
   String get sosButton => 'SOS';
 
   @override
   String get statusReady => 'Protetto';
-
-  @override
-  String get statusConnecting => 'Connessione satelliti...';
-
-  @override
-  String get statusLocationFixed => 'Posizione aggiornata';
 
   @override
   String get statusSent => 'Allerta inviata con successo.';
@@ -67,31 +58,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Se ti sposti di oltre 300 m, la tua nuova posizione viene inviata ai tuoi contatti.';
 
   @override
-  String get sentStopExplain =>
-      'Il pulsante qui sotto ferma gli invii della posizione e i nuovi tentativi in sospeso. Premilo solo quando sei al sicuro.';
-
-  @override
   String get btnSafeStop => 'Sono al sicuro: avvisa e ferma';
 
   @override
-  String statusError(Object error) {
-    return 'Errore: $error';
-  }
-
-  @override
   String get menuWeb => 'Sito Ufficiale';
-
-  @override
-  String get menuSupport => 'Supporto Tecnico';
 
   @override
   String get menuLanguages => 'Lingua';
 
   @override
   String get menuSettings => 'Impostazioni';
-
-  @override
-  String get menuPrivacy => 'Privacy e Note Legali';
 
   @override
   String get menuDonate => 'Dona';
@@ -106,40 +82,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get motto => 'Respira > Inspira > Cresci;';
 
   @override
-  String panicMessage(Object link) {
-    return '🆘 *ALLERTA OKSIGENIA* 🆘\n\nHo bisogno di aiuto urgente.\n📍 Posizione: $link\n\nRespira > Inspira > Cresci;';
-  }
-
-  @override
-  String get settingsTitle => 'Impostazioni SOS';
-
-  @override
-  String get settingsLabel => 'Telefono di Emergenza';
-
-  @override
-  String get settingsHint => 'Es: +39 333 123 4567';
-
-  @override
-  String get settingsSave => 'Salva';
-
-  @override
-  String get settingsSavedMsg => 'Contatto salvato con successo';
-
-  @override
   String get errorNoContact => '⚠️ Configura prima un contatto!';
 
   @override
   String get autoModeLabel => 'Rilevamento Cadute';
 
   @override
-  String get autoModeDescription => 'Monitora impatti violenti.';
-
-  @override
   String get inactivityModeLabel => 'Monitor Inattività';
-
-  @override
-  String get inactivityModeDescription =>
-      'Avvisa se non viene rilevato alcun movimento.';
 
   @override
   String get alertFallDetected => 'Impatto rilevato!';
@@ -177,42 +126,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Informativa sulla privacy e termini\n\n1. Nessuna raccolta dati\nOksigenia SOS opera localmente. Non carichiamo dati sul cloud né vendiamo le tue informazioni.\n\n2. Permessi\n- Posizione: Per le coordinate in caso di allerta.\n- SMS: Esclusivamente per inviare il messaggio di soccorso.\n\n3. Limitazione di responsabilità\nApp fornita \'così com\'è\'. Non siamo responsabili per mancanze di copertura o guasti hardware.';
 
   @override
-  String get advSettingsTitle => 'Funzioni Avanzate';
-
-  @override
-  String get advSettingsSubtitle => 'Multi-contatto, Tracking GPS...';
-
-  @override
-  String get dialogCommunityTitle => '💎 Comunità Oksigenia';
-
-  @override
-  String get dialogCommunityBody =>
-      'Questa è la versione Community (Gratuita).';
-
-  @override
-  String get dialogStoreTitle => '🔒 Oksigenia Pro';
-
-  @override
-  String get dialogStoreBody =>
-      'Abbonati a PRO per sbloccare contatti multipli e monitoraggio in tempo reale.';
-
-  @override
-  String get btnDonate => 'Offrimi un caffè ☕';
-
-  @override
-  String get btnSubscribe => 'Abbonati';
-
-  @override
-  String get btnClose => 'Chiudi';
-
-  @override
-  String get permSmsTitle => 'Pericolo! Permesso SMS bloccato';
-
-  @override
-  String get permSmsBody =>
-      'L\'app non può inviare avvisi anche con contatti salvati.';
-
-  @override
   String get permSmsButton => 'Attiva SMS nelle Impostazioni';
 
   @override
@@ -226,17 +139,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get contactsTitle => 'Contatti di Emergenza';
 
   @override
-  String get contactsSubtitle =>
-      'Il primo (Principale) riceverà il tracking GPS.';
-
-  @override
-  String get contactsAddHint => 'Aggiungi numero';
-
-  @override
-  String get contactsEmpty =>
-      '⚠️ Nessun contatto. L\'allerta non verrà inviata.';
-
-  @override
   String get messageTitle => 'Messaggio Personalizzato';
 
   @override
@@ -244,16 +146,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get messageHint => 'Es: Diabetico. Percorso Nord...';
-
-  @override
-  String get trackingTitle => 'Monitoraggio GPS';
-
-  @override
-  String get trackingSubtitle =>
-      'Invia la posizione al contatto Principale ogni X tempo.';
-
-  @override
-  String get trackOff => '❌ Disattivato';
 
   @override
   String get track30 => '⏱️ Ogni 30 min';
@@ -265,16 +157,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get track120 => '⏱️ Ogni 2 ore';
 
   @override
-  String get inactivityTimeTitle => 'Tempo prima dell\'Allerta';
-
-  @override
-  String get inactivityTimeSubtitle =>
-      'Quanto tempo senza movimenti prima dell\'allarme?';
-
-  @override
-  String get ina30s => '🧪 30 sec (modalità test)';
-
-  @override
   String get ina1h => '⏱️ 1 ora (Consigliato)';
 
   @override
@@ -283,9 +165,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get testModeWarning =>
       'Modalità di prova: l\'allarme scatta tra 30 s.';
-
-  @override
-  String get toastHoldToSOS => 'Tieni premuto per SOS';
 
   @override
   String get donateDialogTitle => '💎 Sostieni il Progetto';
@@ -329,10 +208,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get shadowModeBody =>
       'Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l\'allarme. Consuma un po\' più di batteria e fino a 25 MB. Si invia con «Condividi il registro». Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività).';
-
-  @override
-  String get homeAlertDndSilent =>
-      '«Non disturbare» silenzia tutto: l\'allarme non suonerà. Tocca per sistemare.';
 
   @override
   String get dndDialogTitle => 'L\'allarme non può suonare';
@@ -465,9 +340,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get smsNoPosition => 'Nessuna posizione GPS.';
 
   @override
-  String get sentYourPosition => 'La tua posizione';
-
-  @override
   String sentPositionFrom(String time) {
     return 'La tua posizione alle $time';
   }
@@ -569,9 +441,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get verbFix => 'Sistema';
-
-  @override
-  String get verbStop => 'Ferma';
 
   @override
   String get sosHoldHint => 'Tieni premuto 3 s per chiedere aiuto';
@@ -726,9 +595,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get phoneLabel => 'Telefono (es. +39...)';
 
   @override
-  String get btnAdd => 'Aggiungi';
-
-  @override
   String get noContacts => 'Nessun contatto configurato.';
 
   @override
@@ -767,40 +633,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get btnGoToSettings => 'Vai alle impostazioni';
 
   @override
-  String get timerLabel => 'Timer';
-
-  @override
-  String get timerSeconds => 'sec';
-
-  @override
-  String get permSmsOk => 'Permesso SMS Attivo';
-
-  @override
-  String get permSensorsOk => 'Sensori Attivi';
-
-  @override
-  String get permNotifOk => 'Notifiche Attive';
-
-  @override
   String get permSmsMissing => 'Permesso SMS Mancante';
 
   @override
   String get permSensorsMissing => 'Sensori Mancanti';
 
   @override
-  String get permNotifMissing => 'Notifiche Mancanti';
-
-  @override
-  String get permOverlayMissing => 'Permesso Overlay Mancante';
-
-  @override
   String get permDialogTitle => 'Permesso Richiesto';
-
-  @override
-  String get permSmsHelpTitle => 'Aiuto SMS';
-
-  @override
-  String get permGoSettings => 'Vai alle Impostaciones';
 
   @override
   String get gpsHelpTitle => 'Info sul GPS';
@@ -811,15 +650,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get holdToCancel => 'Tieni premuto per annullare';
-
-  @override
-  String get statusMonitorStopped => 'Monitoraggio fermato.';
-
-  @override
-  String get statusScreenSleep => 'Spegnimento schermo...';
-
-  @override
-  String get btnRestartSystem => 'Riavvia sistema';
 
   @override
   String get smsDyingGasp => 'BATTERIA <5%. Sistema in arresto. Pos:';
@@ -872,16 +702,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onboardingGrant => 'Concedi';
 
   @override
-  String get onboardingGranted => 'Concesso ✓';
-
-  @override
-  String get onboardingNext => 'Continua';
-
-  @override
   String get onboardingFinish => 'Pronto — apri l\'app';
-
-  @override
-  String get onboardingMandatory => 'Necessario per attivare il monitoraggio';
 
   @override
   String get onboardingSkip => 'Salta';
@@ -908,9 +729,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get pauseResumedMsg => 'Monitoraggio ripreso';
-
-  @override
-  String get pauseHoldHint => 'Tieni premuto per mettere in pausa';
 
   @override
   String get pauseSec5 => '5 secondi';
@@ -965,9 +783,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get liveTrackingCardTitle => 'Tracciamento Live Attivo';
 
   @override
-  String get liveTrackingPausedSOS => 'In pausa — SOS attivo';
-
-  @override
   String get liveTrackingTest1m => '🧪 1 min (test)';
 
   @override
@@ -1020,9 +835,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sentinelOrange => 'Allarme imminente!';
-
-  @override
-  String get sentinelRed => 'Allarme attivo';
 
   @override
   String get activityProfileTitle => 'Profilo attività';
@@ -1122,9 +934,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Invio della posizione al contatto dopo l\'SOS — tocca per fermare';
 
   @override
-  String get beaconStopped => 'Avvisi di movimento interrotti';
-
-  @override
   String get smsLimitBanner =>
       'Limite SMS troppo basso: il tuo SOS potrebbe non partire';
 
@@ -1147,11 +956,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get homeFallUnavailable => 'Non disponibile con questo profilo';
-
-  @override
-  String homeAlertPaused(String time) {
-    return 'In pausa fino alle $time';
-  }
 
   @override
   String get a11ySosHint =>
@@ -1177,17 +981,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get a11yStopCountdown =>
       'Si arresta tra 2 secondi. Tocca due volte per annullare.';
-
-  @override
-  String get a11yAlarmCancelHint =>
-      'Tieni premuto 2 secondi per annullare l\'allarme';
-
-  @override
-  String get a11yAlarmCancelLongPress => 'annullare l\'allarme';
-
-  @override
-  String get a11yAlarmCancelCountdown =>
-      'L\'allarme si annulla tra 2 secondi. Tocca due volte per mantenerlo.';
 
   @override
   String get a11yMotionOk => 'Sensore di movimento attivo';

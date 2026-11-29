@@ -9,19 +9,10 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'Oksigenia SOS';
-
-  @override
   String get sosButton => 'SOS';
 
   @override
   String get statusReady => 'Под защитой';
-
-  @override
-  String get statusConnecting => 'Подключение к спутникам...';
-
-  @override
-  String get statusLocationFixed => 'Позиция зафиксирована';
 
   @override
   String get statusSent => 'Тревога отправлена успешно.';
@@ -67,31 +58,16 @@ class AppLocalizationsRu extends AppLocalizations {
       'Если вы переместитесь более чем на 300 м, новое местоположение будет отправлено вашим контактам.';
 
   @override
-  String get sentStopExplain =>
-      'Кнопка ниже останавливает отправку местоположения и ожидающие повторные попытки. Нажимайте её, только когда будете в безопасности.';
-
-  @override
   String get btnSafeStop => 'Я в безопасности: сообщить и остановить';
 
   @override
-  String statusError(Object error) {
-    return 'Ошибка: $error';
-  }
-
-  @override
   String get menuWeb => 'Официальный сайт';
-
-  @override
-  String get menuSupport => 'Техподдержка';
 
   @override
   String get menuLanguages => 'Язык';
 
   @override
   String get menuSettings => 'Настройки';
-
-  @override
-  String get menuPrivacy => 'Конфиденциальность';
 
   @override
   String get menuDonate => 'Поддержать';
@@ -106,39 +82,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get motto => 'Respira > Inspira > Crece;';
 
   @override
-  String panicMessage(Object link) {
-    return '🆘 *ТРЕВОГА OKSIGENIA* 🆘\n\nМне нужна срочная помощь.\n📍 Местоположение: $link\n\nRespira > Inspira > Crece;';
-  }
-
-  @override
-  String get settingsTitle => 'Настройки SOS';
-
-  @override
-  String get settingsLabel => 'Аварийный телефон';
-
-  @override
-  String get settingsHint => 'Напр.: +7 900 123 4567';
-
-  @override
-  String get settingsSave => 'Сохранить';
-
-  @override
-  String get settingsSavedMsg => 'Контакт сохранён';
-
-  @override
   String get errorNoContact => '⚠️ Сначала добавьте контакт!';
 
   @override
   String get autoModeLabel => 'Детектор падений';
 
   @override
-  String get autoModeDescription => 'Отслеживает сильные удары.';
-
-  @override
   String get inactivityModeLabel => 'Монитор бездействия';
-
-  @override
-  String get inactivityModeDescription => 'Тревога при отсутствии движения.';
 
   @override
   String get alertFallDetected => 'Обнаружен удар!';
@@ -176,41 +126,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Политика конфиденциальности\n\n1. Без сбора данных\nOksigenia SOS работает локально. Мы не загружаем данные в облако и не продаём вашу информацию.\n\n2. Разрешения\n- Местоположение: для координат при тревоге.\n- SMS: исключительно для отправки сообщения о бедствии.\n\n3. Ограничение ответственности\nПриложение предоставляется «как есть». Не несём ответственности за сбои покрытия или оборудования.';
 
   @override
-  String get advSettingsTitle => 'Расширенные функции';
-
-  @override
-  String get advSettingsSubtitle => 'Несколько контактов, GPS-трекинг...';
-
-  @override
-  String get dialogCommunityTitle => '💎 Сообщество Oksigenia';
-
-  @override
-  String get dialogCommunityBody => 'Это версия Community (бесплатная).';
-
-  @override
-  String get dialogStoreTitle => '🔒 Oksigenia Pro';
-
-  @override
-  String get dialogStoreBody =>
-      'Подпишитесь на PRO, чтобы открыть несколько контактов и трекинг в реальном времени.';
-
-  @override
-  String get btnDonate => 'Купите мне кофе ☕';
-
-  @override
-  String get btnSubscribe => 'Подписаться';
-
-  @override
-  String get btnClose => 'Закрыть';
-
-  @override
-  String get permSmsTitle => 'Опасно! Разрешение на SMS заблокировано';
-
-  @override
-  String get permSmsBody =>
-      'Приложение не сможет отправлять тревоги даже с сохранёнными контактами.';
-
-  @override
   String get permSmsButton => 'Включить SMS в настройках';
 
   @override
@@ -224,15 +139,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get contactsTitle => 'Аварийные контакты';
 
   @override
-  String get contactsSubtitle => 'Первый (главный) получит GPS-трекинг.';
-
-  @override
-  String get contactsAddHint => 'Добавить номер';
-
-  @override
-  String get contactsEmpty => '⚠️ Нет контактов. Тревога не уйдёт.';
-
-  @override
   String get messageTitle => 'Своё сообщение';
 
   @override
@@ -240,16 +146,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get messageHint => 'Напр.: Диабет. Северный маршрут...';
-
-  @override
-  String get trackingTitle => 'GPS-трекинг';
-
-  @override
-  String get trackingSubtitle =>
-      'Отправляет позицию главному контакту каждые X.';
-
-  @override
-  String get trackOff => '❌ Выключено';
 
   @override
   String get track30 => '⏱️ Каждые 30 мин';
@@ -261,16 +157,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get track120 => '⏱️ Каждые 2 часа';
 
   @override
-  String get inactivityTimeTitle => 'Время до тревоги';
-
-  @override
-  String get inactivityTimeSubtitle =>
-      'Сколько времени без движения до тревоги?';
-
-  @override
-  String get ina30s => '🧪 30 с (Тестовый режим)';
-
-  @override
   String get ina1h => '⏱️ 1 час (Рекомендуется)';
 
   @override
@@ -278,9 +164,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get testModeWarning => 'Тестовый режим: тревога сработает через 30 с.';
-
-  @override
-  String get toastHoldToSOS => 'Удерживайте кнопку SOS';
 
   @override
   String get donateDialogTitle => '💎 Поддержите проект';
@@ -324,10 +207,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get shadowModeBody =>
       'Записывает толчки сильнее 4 G и то, чем они заканчиваются, вместе с данными датчика, чтобы настроить обнаружение падений. Никогда не звучит и не меняет тревогу. Расходует чуть больше заряда и до 25 МБ. Отправляется через «Поделиться журналом». В Парапланеризме записывает полёт: взлёт, посадку и то, задал бы он вопрос (включите Монитор бездействия).';
-
-  @override
-  String get homeAlertDndSilent =>
-      '«Не беспокоить» глушит всё: тревога не зазвучит. Нажмите, чтобы исправить.';
 
   @override
   String get dndDialogTitle => 'Тревога не может зазвучать';
@@ -459,9 +338,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get smsNoPosition => 'Нет GPS-позиции.';
 
   @override
-  String get sentYourPosition => 'Ваша позиция';
-
-  @override
   String sentPositionFrom(String time) {
     return 'Ваша позиция в $time';
   }
@@ -563,9 +439,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get verbFix => 'Исправить';
-
-  @override
-  String get verbStop => 'Остановить';
 
   @override
   String get sosHoldHint => 'Удерживайте 3 с, чтобы позвать на помощь';
@@ -722,9 +595,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get phoneLabel => 'Телефон (напр. +7...)';
 
   @override
-  String get btnAdd => 'Добавить';
-
-  @override
   String get noContacts => 'Контакты не настроены.';
 
   @override
@@ -760,40 +630,13 @@ class AppLocalizationsRu extends AppLocalizations {
   String get btnGoToSettings => 'Перейти в настройки';
 
   @override
-  String get timerLabel => 'Таймер';
-
-  @override
-  String get timerSeconds => 'с';
-
-  @override
-  String get permSmsOk => 'Разрешение SMS активно';
-
-  @override
-  String get permSensorsOk => 'Датчики активны';
-
-  @override
-  String get permNotifOk => 'Уведомления активны';
-
-  @override
   String get permSmsMissing => 'Нет разрешения SMS';
 
   @override
   String get permSensorsMissing => 'Нет датчиков';
 
   @override
-  String get permNotifMissing => 'Нет уведомлений';
-
-  @override
-  String get permOverlayMissing => 'Нет наложения';
-
-  @override
   String get permDialogTitle => 'Требуется разрешение';
-
-  @override
-  String get permSmsHelpTitle => 'Помощь по SMS';
-
-  @override
-  String get permGoSettings => 'В настройки';
 
   @override
   String get gpsHelpTitle => 'О GPS';
@@ -804,15 +647,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get holdToCancel => 'Удерживайте для отмены';
-
-  @override
-  String get statusMonitorStopped => 'Монитор остановлен.';
-
-  @override
-  String get statusScreenSleep => 'Экран скоро погаснет.';
-
-  @override
-  String get btnRestartSystem => 'Перезапустить';
 
   @override
   String get smsDyingGasp => 'БАТАРЕЯ <5%. Система выключается. Лок:';
@@ -865,16 +699,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get onboardingGrant => 'Разрешить';
 
   @override
-  String get onboardingGranted => 'Разрешено ✓';
-
-  @override
-  String get onboardingNext => 'Далее';
-
-  @override
   String get onboardingFinish => 'Готово — открыть приложение';
-
-  @override
-  String get onboardingMandatory => 'Требуется для активации мониторинга';
 
   @override
   String get onboardingSkip => 'Пропустить';
@@ -901,9 +726,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pauseResumedMsg => 'Мониторинг возобновлён';
-
-  @override
-  String get pauseHoldHint => 'Удерживайте для паузы';
 
   @override
   String get pauseSec5 => '5 секунд';
@@ -958,9 +780,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get liveTrackingCardTitle => 'Live Tracking активен';
 
   @override
-  String get liveTrackingPausedSOS => 'Пауза — SOS активен';
-
-  @override
   String get liveTrackingTest1m => '🧪 1 мин (тест)';
 
   @override
@@ -1013,9 +832,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sentinelOrange => 'Тревога скоро!';
-
-  @override
-  String get sentinelRed => 'Тревога активна';
 
   @override
   String get activityProfileTitle => 'Профиль активности';
@@ -1115,9 +931,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Отправка местоположения контакту после SOS — нажмите, чтобы остановить';
 
   @override
-  String get beaconStopped => 'Оповещения о перемещении остановлены';
-
-  @override
   String get smsLimitBanner =>
       'Слишком низкий лимит SMS: ваш SOS может не уйти';
 
@@ -1140,11 +953,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get homeFallUnavailable => 'Недоступно в этом профиле';
-
-  @override
-  String homeAlertPaused(String time) {
-    return 'Пауза до $time';
-  }
 
   @override
   String get a11ySosHint =>
@@ -1170,17 +978,6 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get a11yStopCountdown =>
       'Остановка через 2 секунды. Дважды коснитесь для отмены.';
-
-  @override
-  String get a11yAlarmCancelHint =>
-      'Удерживайте 2 секунды, чтобы отменить тревогу';
-
-  @override
-  String get a11yAlarmCancelLongPress => 'отменить тревогу';
-
-  @override
-  String get a11yAlarmCancelCountdown =>
-      'Тревога отменится через 2 секунды. Дважды коснитесь, чтобы оставить её.';
 
   @override
   String get a11yMotionOk => 'Датчик движения работает';

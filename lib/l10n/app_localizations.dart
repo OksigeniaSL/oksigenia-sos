@@ -116,12 +116,6 @@ abstract class AppLocalizations {
     Locale('sv')
   ];
 
-  /// No description provided for @appTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Oksigenia SOS'**
-  String get appTitle;
-
   /// No description provided for @sosButton.
   ///
   /// In en, this message translates to:
@@ -133,18 +127,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Protected'**
   String get statusReady;
-
-  /// No description provided for @statusConnecting.
-  ///
-  /// In en, this message translates to:
-  /// **'Connecting satellites...'**
-  String get statusConnecting;
-
-  /// No description provided for @statusLocationFixed.
-  ///
-  /// In en, this message translates to:
-  /// **'Location fixed'**
-  String get statusLocationFixed;
 
   /// No description provided for @statusSent.
   ///
@@ -218,35 +200,17 @@ abstract class AppLocalizations {
   /// **'If you move more than 300 m, your new location is sent to your contacts.'**
   String get sentBeaconInfo;
 
-  /// No description provided for @sentStopExplain.
-  ///
-  /// In en, this message translates to:
-  /// **'The button below stops the location updates and the pending retries. Press it only when you are safe.'**
-  String get sentStopExplain;
-
   /// No description provided for @btnSafeStop.
   ///
   /// In en, this message translates to:
   /// **'I\'m safe: tell them and stop'**
   String get btnSafeStop;
 
-  /// No description provided for @statusError.
-  ///
-  /// In en, this message translates to:
-  /// **'Error: {error}'**
-  String statusError(Object error);
-
   /// No description provided for @menuWeb.
   ///
   /// In en, this message translates to:
   /// **'Official Website'**
   String get menuWeb;
-
-  /// No description provided for @menuSupport.
-  ///
-  /// In en, this message translates to:
-  /// **'Tech Support'**
-  String get menuSupport;
 
   /// No description provided for @menuLanguages.
   ///
@@ -259,12 +223,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get menuSettings;
-
-  /// No description provided for @menuPrivacy.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy & Legal'**
-  String get menuPrivacy;
 
   /// No description provided for @menuDonate.
   ///
@@ -290,42 +248,6 @@ abstract class AppLocalizations {
   /// **'Respira > Inspira > Crece;'**
   String get motto;
 
-  /// No description provided for @panicMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'🆘 *OKSIGENIA ALERT* 🆘\n\nI need urgent help.\n📍 Location: {link}\n\nRespira > Inspira > Crece;'**
-  String panicMessage(Object link);
-
-  /// No description provided for @settingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'SOS Settings'**
-  String get settingsTitle;
-
-  /// No description provided for @settingsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Emergency Phone'**
-  String get settingsLabel;
-
-  /// No description provided for @settingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Ex: +1 555 123 456'**
-  String get settingsHint;
-
-  /// No description provided for @settingsSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get settingsSave;
-
-  /// No description provided for @settingsSavedMsg.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact saved successfully'**
-  String get settingsSavedMsg;
-
   /// No description provided for @errorNoContact.
   ///
   /// In en, this message translates to:
@@ -338,23 +260,11 @@ abstract class AppLocalizations {
   /// **'Fall Detection'**
   String get autoModeLabel;
 
-  /// No description provided for @autoModeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Monitors severe impacts.'**
-  String get autoModeDescription;
-
   /// No description provided for @inactivityModeLabel.
   ///
   /// In en, this message translates to:
   /// **'Inactivity Monitor'**
   String get inactivityModeLabel;
-
-  /// No description provided for @inactivityModeDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Alerts if no movement is detected.'**
-  String get inactivityModeDescription;
 
   /// No description provided for @alertFallDetected.
   ///
@@ -422,72 +332,6 @@ abstract class AppLocalizations {
   /// **'Privacy policy & terms\n\n1. No data collection\nOksigenia SOS operates locally. We do not upload data to the cloud nor sell your information.\n\n2. Permissions\n- Location: For coordinates in case of alert.\n- SMS: Exclusively to send the distress message.\n\n3. Limitation of liability\nApp provided \'as is\'. We are not responsible for coverage or hardware failures.'**
   String get privacyPolicyContent;
 
-  /// No description provided for @advSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced Features'**
-  String get advSettingsTitle;
-
-  /// No description provided for @advSettingsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Multi-contact, GPS Tracking...'**
-  String get advSettingsSubtitle;
-
-  /// No description provided for @dialogCommunityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'💎 Oksigenia Community'**
-  String get dialogCommunityTitle;
-
-  /// No description provided for @dialogCommunityBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This is the Community version (Free).'**
-  String get dialogCommunityBody;
-
-  /// No description provided for @dialogStoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'🔒 Oksigenia Pro'**
-  String get dialogStoreTitle;
-
-  /// No description provided for @dialogStoreBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscribe to PRO to unlock multiple contacts and real-time tracking.'**
-  String get dialogStoreBody;
-
-  /// No description provided for @btnDonate.
-  ///
-  /// In en, this message translates to:
-  /// **'Buy me a coffee ☕'**
-  String get btnDonate;
-
-  /// No description provided for @btnSubscribe.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscribe'**
-  String get btnSubscribe;
-
-  /// No description provided for @btnClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get btnClose;
-
-  /// No description provided for @permSmsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger! SMS permission blocked'**
-  String get permSmsTitle;
-
-  /// No description provided for @permSmsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'App cannot send alerts even with saved contacts.'**
-  String get permSmsBody;
-
   /// No description provided for @permSmsButton.
   ///
   /// In en, this message translates to:
@@ -512,24 +356,6 @@ abstract class AppLocalizations {
   /// **'Emergency Contacts'**
   String get contactsTitle;
 
-  /// No description provided for @contactsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'The first one (Main) will receive GPS tracking.'**
-  String get contactsSubtitle;
-
-  /// No description provided for @contactsAddHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add number'**
-  String get contactsAddHint;
-
-  /// No description provided for @contactsEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'⚠️ No contacts. Alert will not be sent.'**
-  String get contactsEmpty;
-
   /// No description provided for @messageTitle.
   ///
   /// In en, this message translates to:
@@ -547,24 +373,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ex: Diabetic. North Route...'**
   String get messageHint;
-
-  /// No description provided for @trackingTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'GPS Tracking'**
-  String get trackingTitle;
-
-  /// No description provided for @trackingSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Sends position to Main contact every X time.'**
-  String get trackingSubtitle;
-
-  /// No description provided for @trackOff.
-  ///
-  /// In en, this message translates to:
-  /// **'❌ Disabled'**
-  String get trackOff;
 
   /// No description provided for @track30.
   ///
@@ -584,24 +392,6 @@ abstract class AppLocalizations {
   /// **'⏱️ Every 2 hours'**
   String get track120;
 
-  /// No description provided for @inactivityTimeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Time before Alert'**
-  String get inactivityTimeTitle;
-
-  /// No description provided for @inactivityTimeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How long without movement before alerting?'**
-  String get inactivityTimeSubtitle;
-
-  /// No description provided for @ina30s.
-  ///
-  /// In en, this message translates to:
-  /// **'🧪 30 sec (test mode)'**
-  String get ina30s;
-
   /// No description provided for @ina1h.
   ///
   /// In en, this message translates to:
@@ -619,12 +409,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Test mode: the alarm goes off in 30 s.'**
   String get testModeWarning;
-
-  /// No description provided for @toastHoldToSOS.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold button to SOS'**
-  String get toastHoldToSOS;
 
   /// No description provided for @donateDialogTitle.
   ///
@@ -703,12 +487,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).'**
   String get shadowModeBody;
-
-  /// No description provided for @homeAlertDndSilent.
-  ///
-  /// In en, this message translates to:
-  /// **'Do Not Disturb is silencing everything: the alarm will not sound. Tap to fix.'**
-  String get homeAlertDndSilent;
 
   /// No description provided for @dndDialogTitle.
   ///
@@ -914,12 +692,6 @@ abstract class AppLocalizations {
   /// **'No GPS position.'**
   String get smsNoPosition;
 
-  /// No description provided for @sentYourPosition.
-  ///
-  /// In en, this message translates to:
-  /// **'Your position'**
-  String get sentYourPosition;
-
   /// No description provided for @sentPositionFrom.
   ///
   /// In en, this message translates to:
@@ -1087,12 +859,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fix'**
   String get verbFix;
-
-  /// No description provided for @verbStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop'**
-  String get verbStop;
 
   /// No description provided for @sosHoldHint.
   ///
@@ -1364,12 +1130,6 @@ abstract class AppLocalizations {
   /// **'Phone (e.g. +1...)'**
   String get phoneLabel;
 
-  /// No description provided for @btnAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get btnAdd;
-
   /// No description provided for @noContacts.
   ///
   /// In en, this message translates to:
@@ -1436,36 +1196,6 @@ abstract class AppLocalizations {
   /// **'Go to settings'**
   String get btnGoToSettings;
 
-  /// No description provided for @timerLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Timer'**
-  String get timerLabel;
-
-  /// No description provided for @timerSeconds.
-  ///
-  /// In en, this message translates to:
-  /// **'sec'**
-  String get timerSeconds;
-
-  /// No description provided for @permSmsOk.
-  ///
-  /// In en, this message translates to:
-  /// **'SMS Permission Active'**
-  String get permSmsOk;
-
-  /// No description provided for @permSensorsOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Sensors Active'**
-  String get permSensorsOk;
-
-  /// No description provided for @permNotifOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications Active'**
-  String get permNotifOk;
-
   /// No description provided for @permSmsMissing.
   ///
   /// In en, this message translates to:
@@ -1478,35 +1208,11 @@ abstract class AppLocalizations {
   /// **'Missing Sensors'**
   String get permSensorsMissing;
 
-  /// No description provided for @permNotifMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing Notifications'**
-  String get permNotifMissing;
-
-  /// No description provided for @permOverlayMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'Missing Overlay Permission'**
-  String get permOverlayMissing;
-
   /// No description provided for @permDialogTitle.
   ///
   /// In en, this message translates to:
   /// **'Permission Required'**
   String get permDialogTitle;
-
-  /// No description provided for @permSmsHelpTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'SMS Help'**
-  String get permSmsHelpTitle;
-
-  /// No description provided for @permGoSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to Settings'**
-  String get permGoSettings;
 
   /// No description provided for @gpsHelpTitle.
   ///
@@ -1525,24 +1231,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hold to cancel'**
   String get holdToCancel;
-
-  /// No description provided for @statusMonitorStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Monitor stopped.'**
-  String get statusMonitorStopped;
-
-  /// No description provided for @statusScreenSleep.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen sleeping soon.'**
-  String get statusScreenSleep;
-
-  /// No description provided for @btnRestartSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'Restart system'**
-  String get btnRestartSystem;
 
   /// No description provided for @smsDyingGasp.
   ///
@@ -1634,29 +1322,11 @@ abstract class AppLocalizations {
   /// **'Grant'**
   String get onboardingGrant;
 
-  /// No description provided for @onboardingGranted.
-  ///
-  /// In en, this message translates to:
-  /// **'Granted ✓'**
-  String get onboardingGranted;
-
-  /// No description provided for @onboardingNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get onboardingNext;
-
   /// No description provided for @onboardingFinish.
   ///
   /// In en, this message translates to:
   /// **'All set — open the app'**
   String get onboardingFinish;
-
-  /// No description provided for @onboardingMandatory.
-  ///
-  /// In en, this message translates to:
-  /// **'Required to activate monitoring'**
-  String get onboardingMandatory;
 
   /// No description provided for @onboardingSkip.
   ///
@@ -1705,12 +1375,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monitoring resumed'**
   String get pauseResumedMsg;
-
-  /// No description provided for @pauseHoldHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold to pause'**
-  String get pauseHoldHint;
 
   /// No description provided for @pauseSec5.
   ///
@@ -1808,12 +1472,6 @@ abstract class AppLocalizations {
   /// **'Live Tracking Active'**
   String get liveTrackingCardTitle;
 
-  /// No description provided for @liveTrackingPausedSOS.
-  ///
-  /// In en, this message translates to:
-  /// **'Paused — SOS active'**
-  String get liveTrackingPausedSOS;
-
   /// No description provided for @liveTrackingTest1m.
   ///
   /// In en, this message translates to:
@@ -1903,12 +1561,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Alert imminent!'**
   String get sentinelOrange;
-
-  /// No description provided for @sentinelRed.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarm active'**
-  String get sentinelRed;
 
   /// No description provided for @activityProfileTitle.
   ///
@@ -2078,12 +1730,6 @@ abstract class AppLocalizations {
   /// **'Sending location updates to your contact after the SOS — tap to stop'**
   String get homeBeaconBanner;
 
-  /// No description provided for @beaconStopped.
-  ///
-  /// In en, this message translates to:
-  /// **'Movement alerts stopped'**
-  String get beaconStopped;
-
   /// No description provided for @smsLimitBanner.
   ///
   /// In en, this message translates to:
@@ -2119,12 +1765,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not available in this profile'**
   String get homeFallUnavailable;
-
-  /// Home banner while monitoring is paused. time = local clock time when it resumes by itself (e.g. 14:32).
-  ///
-  /// In en, this message translates to:
-  /// **'Paused until {time}'**
-  String homeAlertPaused(String time);
 
   /// Screen-reader hint of the SOS button.
   ///
@@ -2167,24 +1807,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Closing in 2 seconds. Double-tap to cancel.'**
   String get a11yStopCountdown;
-
-  /// Screen-reader hint of the alarm screen's hold-to-cancel control.
-  ///
-  /// In en, this message translates to:
-  /// **'Hold for 2 seconds to cancel the alert'**
-  String get a11yAlarmCancelHint;
-
-  /// Screen readers say 'Double-tap and hold to …' followed by this (infinitive, lower case).
-  ///
-  /// In en, this message translates to:
-  /// **'cancel the alert'**
-  String get a11yAlarmCancelLongPress;
-
-  /// Read by screen readers while the cancel countdown started from an accessibility long press runs. A double-tap stops it and the alert goes on.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancelling the alert in 2 seconds. Double-tap to keep it.'**
-  String get a11yAlarmCancelCountdown;
 
   /// Screen-reader name of the motion (G-force) indicator on Home when the sensor works.
   ///

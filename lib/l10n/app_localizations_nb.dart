@@ -9,19 +9,10 @@ class AppLocalizationsNb extends AppLocalizations {
   AppLocalizationsNb([String locale = 'nb']) : super(locale);
 
   @override
-  String get appTitle => 'Oksigenia SOS';
-
-  @override
   String get sosButton => 'SOS';
 
   @override
   String get statusReady => 'Beskyttet';
-
-  @override
-  String get statusConnecting => 'Kobler til satellitter...';
-
-  @override
-  String get statusLocationFixed => 'Posisjon fastsatt';
 
   @override
   String get statusSent => 'Varsel sendt.';
@@ -67,31 +58,16 @@ class AppLocalizationsNb extends AppLocalizations {
       'Hvis du flytter deg mer enn 300 m, sendes den nye posisjonen din til kontaktene dine.';
 
   @override
-  String get sentStopExplain =>
-      'Knappen nedenfor stopper posisjonsoppdateringene og de ventende nye forsøkene. Trykk først når du er i sikkerhet.';
-
-  @override
   String get btnSafeStop => 'Jeg er trygg: gi beskjed og stopp';
 
   @override
-  String statusError(Object error) {
-    return 'Feil: $error';
-  }
-
-  @override
   String get menuWeb => 'Offisielt nettsted';
-
-  @override
-  String get menuSupport => 'Teknisk støtte';
 
   @override
   String get menuLanguages => 'Språk';
 
   @override
   String get menuSettings => 'Innstillinger';
-
-  @override
-  String get menuPrivacy => 'Personvern og juridisk';
 
   @override
   String get menuDonate => 'Doner';
@@ -106,40 +82,13 @@ class AppLocalizationsNb extends AppLocalizations {
   String get motto => 'Respira > Inspira > Crece;';
 
   @override
-  String panicMessage(Object link) {
-    return '🆘 *OKSIGENIA-VARSEL* 🆘\n\nJeg trenger akutt hjelp.\n📍 Posisjon: $link\n\nRespira > Inspira > Crece;';
-  }
-
-  @override
-  String get settingsTitle => 'SOS-innstillinger';
-
-  @override
-  String get settingsLabel => 'Nødtelefon';
-
-  @override
-  String get settingsHint => 'F.eks.: +47 900 12 345';
-
-  @override
-  String get settingsSave => 'Lagre';
-
-  @override
-  String get settingsSavedMsg => 'Kontakt lagret';
-
-  @override
   String get errorNoContact => '⚠️ Konfigurer en kontakt først!';
 
   @override
   String get autoModeLabel => 'Falldeteksjon';
 
   @override
-  String get autoModeDescription => 'Overvåker kraftige støt.';
-
-  @override
   String get inactivityModeLabel => 'Inaktivitetsmonitor';
-
-  @override
-  String get inactivityModeDescription =>
-      'Varsler hvis ingen bevegelse oppdages.';
 
   @override
   String get alertFallDetected => 'Støt oppdaget!';
@@ -177,41 +126,6 @@ class AppLocalizationsNb extends AppLocalizations {
       'Personvernspolicy og vilkår\n\n1. Ingen datainnsamling\nOksigenia SOS fungerer lokalt. Vi laster ikke opp data til skyen og selger ikke informasjonen din.\n\n2. Tillatelser\n- Posisjon: for koordinater ved varsel.\n- SMS: utelukkende for å sende nødmeldingen.\n\n3. Ansvarsbegrensning\nApp levert «som den er». Vi er ikke ansvarlige for dekning eller maskinvarefeil.';
 
   @override
-  String get advSettingsTitle => 'Avanserte funksjoner';
-
-  @override
-  String get advSettingsSubtitle => 'Flerkontakter, GPS-sporing...';
-
-  @override
-  String get dialogCommunityTitle => '💎 Oksigenia-fellesskap';
-
-  @override
-  String get dialogCommunityBody => 'Dette er Community-versjonen (gratis).';
-
-  @override
-  String get dialogStoreTitle => '🔒 Oksigenia Pro';
-
-  @override
-  String get dialogStoreBody =>
-      'Abonner på PRO for å låse opp flere kontakter og sanntidssporing.';
-
-  @override
-  String get btnDonate => 'Spander en kaffe ☕';
-
-  @override
-  String get btnSubscribe => 'Abonner';
-
-  @override
-  String get btnClose => 'Lukk';
-
-  @override
-  String get permSmsTitle => 'Fare! SMS-tillatelse blokkert';
-
-  @override
-  String get permSmsBody =>
-      'Appen kan ikke sende varsler selv med lagrede kontakter.';
-
-  @override
   String get permSmsButton => 'Aktiver SMS i innstillinger';
 
   @override
@@ -225,15 +139,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get contactsTitle => 'Nødkontakter';
 
   @override
-  String get contactsSubtitle => 'Den første (hoved) får GPS-sporing.';
-
-  @override
-  String get contactsAddHint => 'Legg til nummer';
-
-  @override
-  String get contactsEmpty => '⚠️ Ingen kontakter. Varsel sendes ikke.';
-
-  @override
   String get messageTitle => 'Tilpasset melding';
 
   @override
@@ -241,15 +146,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get messageHint => 'F.eks.: Diabetiker. Nordrute...';
-
-  @override
-  String get trackingTitle => 'GPS-sporing';
-
-  @override
-  String get trackingSubtitle => 'Sender posisjon til hovedkontakt hver X.';
-
-  @override
-  String get trackOff => '❌ Deaktivert';
 
   @override
   String get track30 => '⏱️ Hvert 30. min';
@@ -261,15 +157,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get track120 => '⏱️ Hver 2. time';
 
   @override
-  String get inactivityTimeTitle => 'Tid før varsel';
-
-  @override
-  String get inactivityTimeSubtitle => 'Hvor lenge uten bevegelse før varsel?';
-
-  @override
-  String get ina30s => '🧪 30 sek (testmodus)';
-
-  @override
   String get ina1h => '⏱️ 1 time (anbefalt)';
 
   @override
@@ -277,9 +164,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get testModeWarning => 'Testmodus: alarmen går om 30 s.';
-
-  @override
-  String get toastHoldToSOS => 'Hold knappen for SOS';
 
   @override
   String get donateDialogTitle => '💎 Støtt prosjektet';
@@ -323,10 +207,6 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get shadowModeBody =>
       'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen». Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor).';
-
-  @override
-  String get homeAlertDndSilent =>
-      '«Ikke forstyrr» demper alt: alarmen vil ikke lyde. Trykk for å endre.';
 
   @override
   String get dndDialogTitle => 'Alarmen kan ikke lyde';
@@ -458,9 +338,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get smsNoPosition => 'Ingen GPS-posisjon.';
 
   @override
-  String get sentYourPosition => 'Din posisjon';
-
-  @override
   String sentPositionFrom(String time) {
     return 'Din posisjon kl. $time';
   }
@@ -562,9 +439,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get verbFix => 'Fiks';
-
-  @override
-  String get verbStop => 'Stopp';
 
   @override
   String get sosHoldHint => 'Hold inne 3 s for å be om hjelp';
@@ -721,9 +595,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get phoneLabel => 'Telefon (f.eks. +47...)';
 
   @override
-  String get btnAdd => 'Legg til';
-
-  @override
   String get noContacts => 'Ingen kontakter konfigurert.';
 
   @override
@@ -760,40 +631,13 @@ class AppLocalizationsNb extends AppLocalizations {
   String get btnGoToSettings => 'Gå til innstillinger';
 
   @override
-  String get timerLabel => 'Tidtaker';
-
-  @override
-  String get timerSeconds => 'sek';
-
-  @override
-  String get permSmsOk => 'SMS-tillatelse aktiv';
-
-  @override
-  String get permSensorsOk => 'Sensorer aktive';
-
-  @override
-  String get permNotifOk => 'Varsler aktive';
-
-  @override
   String get permSmsMissing => 'Mangler SMS-tillatelse';
 
   @override
   String get permSensorsMissing => 'Mangler sensorer';
 
   @override
-  String get permNotifMissing => 'Mangler varsler';
-
-  @override
-  String get permOverlayMissing => 'Mangler overlegg';
-
-  @override
   String get permDialogTitle => 'Tillatelse kreves';
-
-  @override
-  String get permSmsHelpTitle => 'SMS-hjelp';
-
-  @override
-  String get permGoSettings => 'Gå til innstillinger';
 
   @override
   String get gpsHelpTitle => 'Om GPS';
@@ -804,15 +648,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get holdToCancel => 'Hold for å avbryte';
-
-  @override
-  String get statusMonitorStopped => 'Monitor stoppet.';
-
-  @override
-  String get statusScreenSleep => 'Skjermen slukker snart.';
-
-  @override
-  String get btnRestartSystem => 'Start system på nytt';
 
   @override
   String get smsDyingGasp => 'BATTERI <5%. Systemet slår seg av. Pos:';
@@ -865,16 +700,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get onboardingGrant => 'Gi tilgang';
 
   @override
-  String get onboardingGranted => 'Gitt ✓';
-
-  @override
-  String get onboardingNext => 'Fortsett';
-
-  @override
   String get onboardingFinish => 'Klart — åpne appen';
-
-  @override
-  String get onboardingMandatory => 'Kreves for å aktivere overvåking';
 
   @override
   String get onboardingSkip => 'Hopp over';
@@ -901,9 +727,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get pauseResumedMsg => 'Overvåking gjenopptatt';
-
-  @override
-  String get pauseHoldHint => 'Hold for å pause';
 
   @override
   String get pauseSec5 => '5 sekunder';
@@ -958,9 +781,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get liveTrackingCardTitle => 'Live Tracking aktiv';
 
   @override
-  String get liveTrackingPausedSOS => 'Pause — SOS aktiv';
-
-  @override
   String get liveTrackingTest1m => '🧪 1 min (test)';
 
   @override
@@ -1013,9 +833,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get sentinelOrange => 'Alarm om få sekunder!';
-
-  @override
-  String get sentinelRed => 'Alarm aktiv';
 
   @override
   String get activityProfileTitle => 'Aktivitetsprofil';
@@ -1115,9 +932,6 @@ class AppLocalizationsNb extends AppLocalizations {
       'Sender posisjonsoppdateringer til kontakten din etter SOS — trykk for å stoppe';
 
   @override
-  String get beaconStopped => 'Bevegelsesvarsler stoppet';
-
-  @override
   String get smsLimitBanner =>
       'For lav SMS-grense: SOS-en din blir kanskje ikke sendt';
 
@@ -1140,11 +954,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get homeFallUnavailable => 'Ikke tilgjengelig i denne profilen';
-
-  @override
-  String homeAlertPaused(String time) {
-    return 'Pauset til $time';
-  }
 
   @override
   String get a11ySosHint =>
@@ -1170,17 +979,6 @@ class AppLocalizationsNb extends AppLocalizations {
   @override
   String get a11yStopCountdown =>
       'Slås av om 2 sekunder. Dobbelttrykk for å avbryte.';
-
-  @override
-  String get a11yAlarmCancelHint =>
-      'Hold inne i 2 sekunder for å avbryte alarmen';
-
-  @override
-  String get a11yAlarmCancelLongPress => 'avbryte alarmen';
-
-  @override
-  String get a11yAlarmCancelCountdown =>
-      'Alarmen avbrytes om 2 sekunder. Dobbelttrykk for å beholde den.';
 
   @override
   String get a11yMotionOk => 'Bevegelsessensor aktiv';
