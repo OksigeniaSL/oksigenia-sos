@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
 import 'package:oksigenia_sos/logic/alert_cause.dart';
+import 'package:oksigenia_sos/widgets/paraglider_glyph.dart';
 import 'package:oksigenia_sos/widgets/status_band.dart';
 import 'package:vibration/vibration.dart';
 
@@ -149,10 +150,15 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(isError ? Icons.sms_failed_rounded : _causeIcon(cause),
-                            // The wing at 72 (DESIGN.md); the other causes at 60.
-                            size: compact ? 44 : (cause == AlertCause.landing && !isError ? 72 : 60),
-                            color: isError ? SosPalette.sosText : SosPalette.ink),
+                        // The landing check has its own wing, drawn for it at
+                        // 72 (44 on short screens): Material's glyph, made for
+                        // 24, looked crude that large. The other causes at 60.
+                        if (cause == AlertCause.landing && !isError)
+                          ParagliderGlyph(size: compact ? 44 : 72, color: SosPalette.ink)
+                        else
+                          Icon(isError ? Icons.sms_failed_rounded : _causeIcon(cause),
+                              size: compact ? 44 : 60,
+                              color: isError ? SosPalette.sosText : SosPalette.ink),
                         SizedBox(height: compact ? 8 : 14),
                         Text(question,
                             style: TextStyle(
