@@ -945,10 +945,10 @@ void onStart(ServiceInstance service) async {
   // "Back at 17:45" / "If not, I'll alert your contacts at 18:15"; once the
   // return time has come, "Are you back?" / "Answer before 18:15 or I'll
   // alert your contacts." (DESIGN.md §4).
-  (String, String) planNotifTexts() {
+  (String, String) planNotifTexts({bool? asReminder}) {
     final DateTime back = planBackAt ?? DateTime.now();
     final DateTime deadline = planDeadlineAt ?? DateTime.now();
-    if (planReminded) {
+    if (asReminder ?? planReminded) {
       return (
         _texts['planReminderTitle'] ?? 'Are you back?',
         (_texts['planReminderBody'] ?? "Answer before {time} or I'll alert your contacts.")
@@ -1022,8 +1022,10 @@ void onStart(ServiceInstance service) async {
 
   void showReadyNotification() {
     // Nothing watching but the plan: the plan is the status notification.
+    // Always "Back at 17:45": the question, once due, goes in the plan's own
+    // heads-up with its two actions, not twice (Pixel, 29-11).
     if (!_isMonitoringImpact && !_isMonitoringInactivity && planBackAt != null) {
-      final (String title, String body) = planNotifTexts();
+      final (String title, String body) = planNotifTexts(asReminder: false);
       try {
         flutterLocalNotificationsPlugin.show(
             id: notificationId,

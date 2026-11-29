@@ -2284,8 +2284,10 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           String hm(DateTime d) =>
               '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
           statusIcon = "plan";
-          title = _planReminded ? t.planReminderTitle : t.planCardBack(hm(_planBack!));
-          content = _planReminded ? t.planReminderBody(hm(_planDeadline!)) : t.planCardIfNot(hm(_planDeadline!));
+          // "Back at 17:45" also once due: the question is in Sylvia's own
+          // heads-up, with its actions.
+          title = t.planCardBack(hm(_planBack!));
+          content = t.planCardIfNot(hm(_planDeadline!));
         } else if (!isActive) {
           // The same three states as the band, in its words (DESIGN.md §4).
           statusIcon = "off";
