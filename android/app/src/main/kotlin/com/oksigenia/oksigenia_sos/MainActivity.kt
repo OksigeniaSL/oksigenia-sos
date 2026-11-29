@@ -144,7 +144,7 @@ class MainActivity: FlutterActivity() {
                                         .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
                                 }
                                 send.type = if (files.first().name.endsWith(".zip")) "application/zip" else "text/plain"
-                                send.putExtra(Intent.EXTRA_SUBJECT, "Oksigenia SOS · sentinel.log")
+                                send.putExtra(Intent.EXTRA_SUBJECT, "Oksigenia SOS: sentinel.log")
                                 send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 runOnUiThread {
                                     startActivity(Intent.createChooser(send, title))

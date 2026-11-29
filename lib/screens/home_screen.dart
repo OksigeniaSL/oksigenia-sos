@@ -967,11 +967,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       onTap = () => _resumeFromBanner(l10n);
     } else {
       state = BandState.protected;
-      line = [
-        if (_sosLogic.fallDetectionEffective) l10n.modeFalls,
-        if (_sosLogic.isInactivityMonitorActive)
-          l10n.modeInactivity(_durationShort(_sosLogic.currentInactivityLimit)),
-      ].join(' · ');
+      line = _sosLogic.activeModesText(l10n);
       // What changes this state: a pause.
       onTap = () => _showPauseSheet(context, l10n);
     }

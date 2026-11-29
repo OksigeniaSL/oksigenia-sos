@@ -210,14 +210,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   /// Something automatic is watching: what "protected" may honestly mean.
   bool get protectionEffective => fallDetectionEffective || _isInactivityMonitorActive;
 
-  /// What is watching, as the notification and Home's status band say it:
-  /// "Fall Detection + Inactivity Monitor".
-  // "Falls · Inactivity 1 h": what watches, as the band, the notification and
-  // the widget say it.
-  String activeModesText(AppLocalizations t) => [
-        if (fallDetectionEffective) t.modeFalls,
-        if (_isInactivityMonitorActive) t.modeInactivity(durationShort(_currentInactivityLimit)),
-      ].join(" · ");
+  /// What is watching, as the band and the notification say it: "Falls and
+  /// inactivity 1 h", "Falls", "Inactivity 1 h". Joined with words, not a
+  /// middle dot (Jujol, 29-11: AI tells list).
+  String activeModesText(AppLocalizations t) {
+    final String d = durationShort(_currentInactivityLimit);
+    if (fallDetectionEffective && _isInactivityMonitorActive) return t.modeFallsAndInactivity(d);
+    if (fallDetectionEffective) return t.modeFalls;
+    if (_isInactivityMonitorActive) return t.modeInactivity(d);
+    return '';
+  }
 
   /// "1 h", "30 min", "30 s".
   static String durationShort(int seconds) {
@@ -247,14 +249,14 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'holdToCancel': l10n.holdToCancel,
         'landingQuestion': l10n.landingQuestion,
         'alarmQuestion': l10n.alarmQuestion,
-        'alarmIfNoAnswer': l10n.alarmIfNoAnswer,
-        'notifTapToAnswer': l10n.notifTapToAnswer,
+        'notifAnswerWithin': l10n.notifAnswerWithin('{time}'),
         'landingWalkHint': l10n.landingWalkHint,
         'alertLandingBody': l10n.alertLandingBody,
         'bandProtected': l10n.bandProtected,
         'bandPaused': l10n.bandPaused,
         'modeFalls': l10n.modeFalls,
         'modeInactivity': l10n.modeInactivity('{time}'),
+        'modeFallsAndInactivity': l10n.modeFallsAndInactivity('{time}'),
         'alertSendingIn': l10n.alertSendingIn,
         'statusSent': l10n.statusSent,
         'statusSendFailed': l10n.statusSendFailed,

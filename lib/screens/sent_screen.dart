@@ -246,20 +246,16 @@ class _SentScreenState extends State<SentScreen> {
                 const SizedBox(height: 6),
                 coordLine(lat, ns),
                 coordLine(lon, ew),
-                const SizedBox(height: 4),
-                Text.rich(TextSpan(
-                  style: const TextStyle(color: SosPalette.ink2, fontSize: 14),
-                  children: [
-                    if (fix.accuracyM > 0) ...[
-                      const TextSpan(text: '± '),
-                      TextSpan(text: '${fix.accuracyM.round()} m', style: sosMono(15)),
-                    ],
-                    if (alt != null && alt != 0) ...[
-                      TextSpan(text: fix.accuracyM > 0 ? ' · ${l10n.sentAltitude} ' : '${l10n.sentAltitude} '),
-                      TextSpan(text: '${alt.round()} m', style: sosMono(15)),
-                    ],
-                  ],
-                )),
+                // Accuracy and altitude: two readings side by side, apart,
+                // each with its word under it; no sign between them (Jujol,
+                // 29-11: middle dots are on the AI tells list).
+                if (fix.accuracyM > 0 || (alt != null && alt != 0)) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 32, runSpacing: 8, children: [
+                    if (fix.accuracyM > 0) _reading('± ${fix.accuracyM.round()} m', l10n.sentAccuracy),
+                    if (alt != null && alt != 0) _reading('${alt.round()} m', l10n.sentAltitude),
+                  ]),
+                ],
               ],
             ),
           ),
@@ -267,6 +263,15 @@ class _SentScreenState extends State<SentScreen> {
       ),
     );
   }
+
+  Widget _reading(String value, String word) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(value, style: sosMono(20)),
+          Text(word, style: const TextStyle(color: SosPalette.ink2, fontSize: 13)),
+        ],
+      );
 
   /// The dialler with the emergency number of where the SOS was sent from
   /// typed (112 near a border or without a position): nothing is called

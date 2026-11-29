@@ -399,11 +399,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Android может приостановить Oksigenia, если вы не открываете её месяцами. Нажмите, чтобы предотвратить.';
 
   @override
-  String homeStatusProtected(String modes) {
-    return 'Под защитой · $modes';
-  }
-
-  @override
   String get indicatorSensor => 'Датчик';
 
   @override
@@ -529,8 +524,13 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String modeFallsAndInactivity(String time) {
+    return 'Падения и неподвижность $time';
+  }
+
+  @override
   String toggleFallsSub(String profile, String g) {
-    return '$profile · удар $g G';
+    return '$profile, удар $g G';
   }
 
   @override
@@ -589,7 +589,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String sentStatusRetrying(String time) {
-    return 'Нет сети · $time';
+    return 'Нет сети, повтор через $time';
   }
 
   @override
@@ -600,6 +600,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get sentAltitude => 'высота';
+
+  @override
+  String get sentAccuracy => 'точность';
 
   @override
   String get tileBattery => 'Батарея';
@@ -686,7 +689,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsLandingWindow => 'Время на ответ';
 
   @override
-  String get notifTapToAnswer => 'Нажмите, чтобы ответить.';
+  String notifAnswerWithin(String time) {
+    return 'Ответьте в течение $time, иначе я сообщу вашим контактам.';
+  }
 
   @override
   String get aboutVersion => 'Версия';
@@ -892,11 +897,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get pauseTitle => 'Мониторинг приостановлен';
 
   @override
-  String pauseResumesIn(Object time) {
-    return 'Пауза · осталось $time';
-  }
-
-  @override
   String get pauseResumeNow => 'Возобновить';
 
   @override
@@ -1009,7 +1009,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sentinelGreen => 'Система активна';
 
   @override
-  String get sentinelYellow => 'Удар обнаружен · анализ...';
+  String get sentinelYellow => 'Удар обнаружен. Анализ…';
 
   @override
   String get sentinelOrange => 'Тревога скоро!';
@@ -1081,19 +1081,6 @@ class AppLocalizationsRu extends AppLocalizations {
       'Расширенное окно наблюдения 120 секунд для продвинутого оперативного использования, когда время восстановления после падения может превышать стандартные таймауты.';
 
   @override
-  String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Тревога, если вы неподвижны $obs с после удара $imp G · GPS каждые $gps';
-  }
-
-  @override
-  String homeSummaryNoImpact(String gps) {
-    return 'Без обнаружения падений · GPS каждые $gps';
-  }
-
-  @override
-  String get homeAlertNotArmed => 'Без защиты · включите оповещение ниже';
-
-  @override
   String get homeAlertSensorPermDenied => 'Разрешение на датчики отклонено';
 
   @override
@@ -1107,11 +1094,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'Вкл · ${threshold}G';
+    return 'Включено, $threshold G';
   }
 
   @override
-  String get homeConfirmValueOff => 'Выкл';
+  String get homeConfirmValueOff => 'Выключено';
 
   @override
   String get homeProfileNoFallWarning =>

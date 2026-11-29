@@ -8,9 +8,12 @@
     <string name="widget_status_orange">Alerta inminente</string>
     <string name="widget_status_alarm">Alarma sonando</string>
     <string name="widget_mode_fall">Caídas</string>
-    <string name="widget_mode_inactivity_fmt">Inactividad %1$s</string>
+    <string name="widget_mode_inactivity_fmt">Inactividad de %1$s</string>
     <string name="widget_mode_tracking">Tracking</string>
     <string name="widget_modes_none">Sin modos activos</string>
+    <string name="widget_modes_two">%1$s y %2$s</string>
+    <string name="widget_modes_and_inactivity">%1$s e %2$s</string>
+    <string name="widget_modes_three">%1$s, %2$s y %3$s</string>
     <string name="widget_profile_trekking">Trekking</string>
     <string name="widget_profile_running">Running</string>
     <string name="widget_profile_trail_mtb">Trail/MTB</string>

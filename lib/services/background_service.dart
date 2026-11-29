@@ -482,14 +482,18 @@ void onStart(ServiceInstance service) async {
   }
 
   // The alarm's and the landing question's notification (Jujol, 29-11): the
-  // question as title, the time left and "tap to answer" as text, since with
-  // another app in front (the vario after landing) it is all one sees. A
-  // notification cannot be held, so it says tap, not hold.
+  // question alone as title, and the text starts with the time left, since
+  // with another app in front (the vario after landing) it is all one sees,
+  // and the folded heads-up cut "…your contacts in 0…" before the time. No
+  // "tap to answer": tapping it already opens the question. The time as its
+  // screen shows it: m:ss for the landing question, seconds for the alarm.
   String _mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
-  String _answerBody(int secondsLeft) =>
-      "${_texts['alarmIfNoAnswer'] ?? "If you don't answer, I'll alert your contacts in"} "
-      "${_mmss(secondsLeft < 0 ? 0 : secondsLeft)}. ${_texts['notifTapToAnswer'] ?? 'Tap to answer.'}";
+  String _answerBody(int secondsLeft, {bool minutes = false}) {
+    final int s = secondsLeft < 0 ? 0 : secondsLeft;
+    return (_texts['notifAnswerWithin'] ?? "Answer within {time} or I'll alert your contacts.")
+        .replaceAll('{time}', minutes ? _mmss(s) : '$s s');
+  }
 
   String _questionFor(AlertCause cause) => cause == AlertCause.landing
       ? (_texts['landingQuestion'] ?? 'Did you land safely?')
@@ -903,7 +907,7 @@ void onStart(ServiceInstance service) async {
   // The plain status notification of an armed Sylvia. When the UI is alive it
   // repaints it with more detail right after (updateNotification); when it is
   // not, this is what replaces a pause or an alarm that ended.
-  // "Falls · Inactivity 1 h", as the band says it.
+  // "Falls and inactivity 1 h", as the band says it.
   String _readyLine() {
     final int l = _inactivityLimitSeconds;
     final String d = l < 60
@@ -911,13 +915,14 @@ void onStart(ServiceInstance service) async {
         : l < 3600
             ? "${l ~/ 60} min"
             : (l % 3600 == 0 ? "${l ~/ 3600} h" : "${l ~/ 3600} h ${(l % 3600) ~/ 60} min");
-    final parts = [
-      if (_isMonitoringImpact) _texts['modeFalls'] ?? 'Falls',
-      if (_isMonitoringInactivity) (_texts['modeInactivity'] ?? 'Inactivity {time}').replaceAll('{time}', d),
-    ];
     // Empty before the armed modes are known (the boot path paints it early):
     // then the title alone, not "Protected Protected" (Pixel, 29-11).
-    return parts.join(' · ');
+    if (_isMonitoringImpact && _isMonitoringInactivity) {
+      return (_texts['modeFallsAndInactivity'] ?? 'Falls and inactivity {time}').replaceAll('{time}', d);
+    }
+    if (_isMonitoringImpact) return _texts['modeFalls'] ?? 'Falls';
+    if (_isMonitoringInactivity) return (_texts['modeInactivity'] ?? 'Inactivity {time}').replaceAll('{time}', d);
+    return '';
   }
 
   void showReadyNotification() {
@@ -2081,7 +2086,7 @@ void onStart(ServiceInstance service) async {
       await flutterLocalNotificationsPlugin.show(
         id: landingNotifId,
         title: _questionFor(AlertCause.landing),
-        body: _answerBody(until.difference(DateTime.now()).inSeconds),
+        body: _answerBody(until.difference(DateTime.now()).inSeconds, minutes: true),
         notificationDetails: _alarmNotifDetails(fullScreen: first, color: const Color(0xFFFFB21A)),
       );
     } catch (e) {

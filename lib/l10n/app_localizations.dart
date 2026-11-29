@@ -824,12 +824,6 @@ abstract class AppLocalizations {
   /// **'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.'**
   String get homeAlertUnusedPause;
 
-  /// No description provided for @homeStatusProtected.
-  ///
-  /// In en, this message translates to:
-  /// **'Protected · {modes}'**
-  String homeStatusProtected(String modes);
-
   /// No description provided for @indicatorSensor.
   ///
   /// In en, this message translates to:
@@ -1028,10 +1022,16 @@ abstract class AppLocalizations {
   /// **'Inactivity {time}'**
   String modeInactivity(String time);
 
+  /// No description provided for @modeFallsAndInactivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Falls and inactivity {time}'**
+  String modeFallsAndInactivity(String time);
+
   /// No description provided for @toggleFallsSub.
   ///
   /// In en, this message translates to:
-  /// **'{profile} · impact of {g} G'**
+  /// **'{profile}, impact of {g} G'**
   String toggleFallsSub(String profile, String g);
 
   /// No description provided for @toggleInactivitySub.
@@ -1133,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @sentStatusRetrying.
   ///
   /// In en, this message translates to:
-  /// **'No signal · {time}'**
+  /// **'No signal, retrying in {time}'**
   String sentStatusRetrying(String time);
 
   /// No description provided for @sentStatusNotSent.
@@ -1153,6 +1153,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'altitude'**
   String get sentAltitude;
+
+  /// No description provided for @sentAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'accuracy'**
+  String get sentAccuracy;
 
   /// No description provided for @tileBattery.
   ///
@@ -1298,11 +1304,11 @@ abstract class AppLocalizations {
   /// **'Time to answer'**
   String get settingsLandingWindow;
 
-  /// No description provided for @notifTapToAnswer.
+  /// No description provided for @notifAnswerWithin.
   ///
   /// In en, this message translates to:
-  /// **'Tap to answer.'**
-  String get notifTapToAnswer;
+  /// **'Answer within {time} or I\'ll alert your contacts.'**
+  String notifAnswerWithin(String time);
 
   /// No description provided for @aboutVersion.
   ///
@@ -1688,12 +1694,6 @@ abstract class AppLocalizations {
   /// **'Monitoring paused'**
   String get pauseTitle;
 
-  /// No description provided for @pauseResumesIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Paused · {time} remaining'**
-  String pauseResumesIn(Object time);
-
   /// No description provided for @pauseResumeNow.
   ///
   /// In en, this message translates to:
@@ -1895,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @sentinelYellow.
   ///
   /// In en, this message translates to:
-  /// **'Impact detected · analysing...'**
+  /// **'Impact detected. Analysing…'**
   String get sentinelYellow;
 
   /// No description provided for @sentinelOrange.
@@ -2018,24 +2018,6 @@ abstract class AppLocalizations {
   /// **'Extended 120-second observation window for advanced operational use where recovery time after a fall may exceed standard timeouts.'**
   String get profileProfessionalDesc;
 
-  /// No description provided for @homeSummaryWithImpact.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarm if you stay still {obs} s after a {imp} G knock · GPS every {gps}'**
-  String homeSummaryWithImpact(int imp, int obs, String gps);
-
-  /// No description provided for @homeSummaryNoImpact.
-  ///
-  /// In en, this message translates to:
-  /// **'No fall detection · GPS every {gps}'**
-  String homeSummaryNoImpact(String gps);
-
-  /// No description provided for @homeAlertNotArmed.
-  ///
-  /// In en, this message translates to:
-  /// **'Not protected · turn on an alert below'**
-  String get homeAlertNotArmed;
-
   /// No description provided for @homeAlertSensorPermDenied.
   ///
   /// In en, this message translates to:
@@ -2063,7 +2045,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeConfirmValueOn.
   ///
   /// In en, this message translates to:
-  /// **'On · {threshold}G'**
+  /// **'On, {threshold} G'**
   String homeConfirmValueOn(int threshold);
 
   /// No description provided for @homeConfirmValueOff.

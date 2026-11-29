@@ -398,11 +398,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.';
 
   @override
-  String homeStatusProtected(String modes) {
-    return 'Protected · $modes';
-  }
-
-  @override
   String get indicatorSensor => 'Sensor';
 
   @override
@@ -529,8 +524,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String modeFallsAndInactivity(String time) {
+    return 'Falls and inactivity $time';
+  }
+
+  @override
   String toggleFallsSub(String profile, String g) {
-    return '$profile · impact of $g G';
+    return '$profile, impact of $g G';
   }
 
   @override
@@ -589,7 +589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sentStatusRetrying(String time) {
-    return 'No signal · $time';
+    return 'No signal, retrying in $time';
   }
 
   @override
@@ -600,6 +600,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sentAltitude => 'altitude';
+
+  @override
+  String get sentAccuracy => 'accuracy';
 
   @override
   String get tileBattery => 'Battery';
@@ -685,7 +688,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLandingWindow => 'Time to answer';
 
   @override
-  String get notifTapToAnswer => 'Tap to answer.';
+  String notifAnswerWithin(String time) {
+    return 'Answer within $time or I\'ll alert your contacts.';
+  }
 
   @override
   String get aboutVersion => 'Version';
@@ -891,11 +896,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pauseTitle => 'Monitoring paused';
 
   @override
-  String pauseResumesIn(Object time) {
-    return 'Paused · $time remaining';
-  }
-
-  @override
   String get pauseResumeNow => 'Resume now';
 
   @override
@@ -1008,7 +1008,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sentinelGreen => 'System active';
 
   @override
-  String get sentinelYellow => 'Impact detected · analysing...';
+  String get sentinelYellow => 'Impact detected. Analysing…';
 
   @override
   String get sentinelOrange => 'Alert imminent!';
@@ -1080,19 +1080,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Extended 120-second observation window for advanced operational use where recovery time after a fall may exceed standard timeouts.';
 
   @override
-  String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Alarm if you stay still $obs s after a $imp G knock · GPS every $gps';
-  }
-
-  @override
-  String homeSummaryNoImpact(String gps) {
-    return 'No fall detection · GPS every $gps';
-  }
-
-  @override
-  String get homeAlertNotArmed => 'Not protected · turn on an alert below';
-
-  @override
   String get homeAlertSensorPermDenied => 'Sensor permission denied';
 
   @override
@@ -1106,7 +1093,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'On · ${threshold}G';
+    return 'On, $threshold G';
   }
 
   @override

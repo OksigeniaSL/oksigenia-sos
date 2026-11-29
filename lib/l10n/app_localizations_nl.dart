@@ -400,11 +400,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Android kan Oksigenia pauzeren als je hem maandenlang niet opent. Tik om dit te voorkomen.';
 
   @override
-  String homeStatusProtected(String modes) {
-    return 'Beschermd · $modes';
-  }
-
-  @override
   String get indicatorSensor => 'Sensor';
 
   @override
@@ -530,8 +525,13 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String modeFallsAndInactivity(String time) {
+    return 'Vallen en inactiviteit $time';
+  }
+
+  @override
   String toggleFallsSub(String profile, String g) {
-    return '$profile · klap van $g G';
+    return '$profile, klap van $g G';
   }
 
   @override
@@ -590,7 +590,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String sentStatusRetrying(String time) {
-    return 'Geen bereik · $time';
+    return 'Geen bereik, nieuwe poging over $time';
   }
 
   @override
@@ -601,6 +601,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get sentAltitude => 'hoogte';
+
+  @override
+  String get sentAccuracy => 'nauwkeurigheid';
 
   @override
   String get tileBattery => 'Batterij';
@@ -687,7 +690,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsLandingWindow => 'Tijd om te reageren';
 
   @override
-  String get notifTapToAnswer => 'Tik om te antwoorden.';
+  String notifAnswerWithin(String time) {
+    return 'Reageer binnen $time of ik waarschuw je contacten.';
+  }
 
   @override
   String get aboutVersion => 'Versie';
@@ -894,11 +899,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pauseTitle => 'Bewaking gepauzeerd';
 
   @override
-  String pauseResumesIn(Object time) {
-    return 'Gepauzeerd · hervat in $time';
-  }
-
-  @override
   String get pauseResumeNow => 'Nu hervatten';
 
   @override
@@ -1011,7 +1011,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sentinelGreen => 'Systeem actief';
 
   @override
-  String get sentinelYellow => 'Impact gedetecteerd · analyseren...';
+  String get sentinelYellow => 'Impact gedetecteerd. Analyseren…';
 
   @override
   String get sentinelOrange => 'Alarm nadert!';
@@ -1083,20 +1083,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verlengd observatievenster van 120 seconden voor geavanceerd operationeel gebruik waarbij herstel na een val de standaard time-outs kan overschrijden.';
 
   @override
-  String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Alarm als je $obs s stil blijft na een stoot van $imp G · GPS elke $gps';
-  }
-
-  @override
-  String homeSummaryNoImpact(String gps) {
-    return 'Geen valdetectie · GPS elke $gps';
-  }
-
-  @override
-  String get homeAlertNotArmed =>
-      'Niet beschermd · zet hieronder een alarm aan';
-
-  @override
   String get homeAlertSensorPermDenied => 'Sensortoegang geweigerd';
 
   @override
@@ -1110,7 +1096,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'Aan · ${threshold}G';
+    return 'Aan, $threshold G';
   }
 
   @override

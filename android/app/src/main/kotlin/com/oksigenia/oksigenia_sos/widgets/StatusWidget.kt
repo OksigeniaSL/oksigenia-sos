@@ -118,7 +118,10 @@ class StatusWidget : AppWidgetProvider() {
         }
         views.setTextViewText(R.id.status_text, statusText)
 
-        // Active modes line: "Caídas · Inactividad 1h · Tracking"
+        // Active modes line: "Falls and inactivity 1 h", "Falls, inactivity 1 h
+        // and live tracking". Joined with the language's "and", not a middle
+        // dot (Jujol, 29-11: AI tells list); the modes after the first in lower
+        // case, except in German, whose nouns keep their capital.
         val parts = mutableListOf<String>()
         if (fallEffective) parts.add(context.getString(R.string.widget_mode_fall))
         if (inactivityActive) {
@@ -127,10 +130,20 @@ class StatusWidget : AppWidgetProvider() {
             )
         }
         if (liveTrackingActive) parts.add(context.getString(R.string.widget_mode_tracking))
-        val modesText = if (parts.isEmpty())
-            context.getString(R.string.widget_modes_none)
-        else
-            parts.joinToString(" · ")
+        val locale = java.util.Locale.getDefault()
+        val later = { s: String ->
+            if (locale.language == "de") s else s.replaceFirstChar { it.lowercase(locale) }
+        }
+        val modesText = when (parts.size) {
+            0 -> context.getString(R.string.widget_modes_none)
+            1 -> parts[0]
+            // Spanish says "e" before "inactividad", "y" before the rest.
+            2 -> context.getString(
+                if (fallEffective && inactivityActive) R.string.widget_modes_and_inactivity
+                else R.string.widget_modes_two,
+                parts[0], later(parts[1]))
+            else -> context.getString(R.string.widget_modes_three, parts[0], later(parts[1]), later(parts[2]))
+        }
         views.setTextViewText(R.id.status_modes, modesText)
 
         // Battery

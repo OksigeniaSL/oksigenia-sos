@@ -11,6 +11,9 @@
     <string name="widget_mode_inactivity_fmt">Bezruch %1$s</string>
     <string name="widget_mode_tracking">Tracking</string>
     <string name="widget_modes_none">Brak aktywnych trybów</string>
+    <string name="widget_modes_two">%1$s i %2$s</string>
+    <string name="widget_modes_and_inactivity">%1$s i %2$s</string>
+    <string name="widget_modes_three">%1$s, %2$s i %3$s</string>
     <string name="widget_profile_trekking">Trekking</string>
     <string name="widget_profile_running">Bieganie</string>
     <string name="widget_profile_trail_mtb">Trail/MTB</string>

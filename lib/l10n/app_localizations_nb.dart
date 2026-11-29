@@ -398,11 +398,6 @@ class AppLocalizationsNb extends AppLocalizations {
       'Android kan sette Oksigenia på pause hvis du ikke åpner den på flere måneder. Trykk for å hindre det.';
 
   @override
-  String homeStatusProtected(String modes) {
-    return 'Beskyttet · $modes';
-  }
-
-  @override
   String get indicatorSensor => 'Sensor';
 
   @override
@@ -528,8 +523,13 @@ class AppLocalizationsNb extends AppLocalizations {
   }
 
   @override
+  String modeFallsAndInactivity(String time) {
+    return 'Fall og inaktivitet $time';
+  }
+
+  @override
   String toggleFallsSub(String profile, String g) {
-    return '$profile · støt på $g G';
+    return '$profile, støt på $g G';
   }
 
   @override
@@ -588,7 +588,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String sentStatusRetrying(String time) {
-    return 'Ingen dekning · $time';
+    return 'Ingen dekning, nytt forsøk om $time';
   }
 
   @override
@@ -599,6 +599,9 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get sentAltitude => 'høyde';
+
+  @override
+  String get sentAccuracy => 'nøyaktighet';
 
   @override
   String get tileBattery => 'Batteri';
@@ -685,7 +688,9 @@ class AppLocalizationsNb extends AppLocalizations {
   String get settingsLandingWindow => 'Tid til å svare';
 
   @override
-  String get notifTapToAnswer => 'Trykk for å svare.';
+  String notifAnswerWithin(String time) {
+    return 'Svar innen $time, ellers varsler jeg kontaktene dine.';
+  }
 
   @override
   String get aboutVersion => 'Versjon';
@@ -892,11 +897,6 @@ class AppLocalizationsNb extends AppLocalizations {
   String get pauseTitle => 'Overvåking på pause';
 
   @override
-  String pauseResumesIn(Object time) {
-    return 'Pause · $time igjen';
-  }
-
-  @override
   String get pauseResumeNow => 'Gjenoppta nå';
 
   @override
@@ -1009,7 +1009,7 @@ class AppLocalizationsNb extends AppLocalizations {
   String get sentinelGreen => 'System aktivt';
 
   @override
-  String get sentinelYellow => 'Støt oppdaget · analyserer...';
+  String get sentinelYellow => 'Støt oppdaget. Analyserer…';
 
   @override
   String get sentinelOrange => 'Alarm om få sekunder!';
@@ -1081,19 +1081,6 @@ class AppLocalizationsNb extends AppLocalizations {
       'Utvidet observasjonsvindu på 120 sekunder for avansert operativ bruk der gjenopprettingstid etter et fall kan overskride standard tidsgrenser.';
 
   @override
-  String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Alarm hvis du blir liggende stille $obs s etter et støt på $imp G · GPS hvert $gps';
-  }
-
-  @override
-  String homeSummaryNoImpact(String gps) {
-    return 'Ingen falloppdagelse · GPS hvert $gps';
-  }
-
-  @override
-  String get homeAlertNotArmed => 'Ikke beskyttet · slå på et varsel nedenfor';
-
-  @override
   String get homeAlertSensorPermDenied => 'Sensortillatelse avslått';
 
   @override
@@ -1107,7 +1094,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String homeConfirmValueOn(int threshold) {
-    return 'På · ${threshold}G';
+    return 'På, $threshold G';
   }
 
   @override

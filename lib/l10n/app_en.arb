@@ -119,8 +119,6 @@
     "keepAliveUnusedOk": "Android will not pause it, even if you don't open it.",
     "keepAliveUnusedFix": "Prevent it",
     "homeAlertUnusedPause": "Android may pause Oksigenia if you don't open it for months. Tap to prevent it.",
-    "homeStatusProtected": "Protected · {modes}",
-    "@homeStatusProtected": {"placeholders": {"modes": {"type": "String"}}},
     "indicatorSensor": "Sensor",
     "indicatorNoSensor": "No sensor",
     "gpsSearching": "Searching…",
@@ -165,7 +163,9 @@
     "modeFalls": "Falls",
     "modeInactivity": "Inactivity {time}",
     "@modeInactivity": {"placeholders": {"time": {"type": "String"}}},
-    "toggleFallsSub": "{profile} · impact of {g} G",
+    "modeFallsAndInactivity": "Falls and inactivity {time}",
+    "@modeFallsAndInactivity": {"placeholders": {"time": {"type": "String"}}},
+    "toggleFallsSub": "{profile}, impact of {g} G",
     "@toggleFallsSub": {"placeholders": {"profile": {"type": "String"}, "g": {"type": "String"}}},
     "toggleInactivitySub": "No movement for {time}",
     "@toggleInactivitySub": {"placeholders": {"time": {"type": "String"}}},
@@ -186,11 +186,12 @@
     "@sentReachedOf": {"placeholders": {"sent": {"type": "String"}, "total": {"type": "String"}}},
     "sentRetryingRest": "I keep trying the rest.",
     "sentStatusSent": "Sent",
-    "sentStatusRetrying": "No signal · {time}",
+    "sentStatusRetrying": "No signal, retrying in {time}",
     "@sentStatusRetrying": {"placeholders": {"time": {"type": "String"}}},
     "sentStatusNotSent": "Not sent",
     "sentCopy": "Copy",
     "sentAltitude": "altitude",
+    "sentAccuracy": "accuracy",
     "tileBattery": "Battery",
     "alarmQuestion": "Are you OK?",
     "alarmWhatFall": "A hard knock, then no movement.",
@@ -218,7 +219,8 @@
     "settingsLandingTitle": "Ask after landing (testing)",
     "settingsLandingBody": "After a flight, if you stay still or don't walk off, it asks whether you're OK. If you don't answer, it alerts your contacts. Needs the inactivity monitor on.",
     "settingsLandingWindow": "Time to answer",
-    "notifTapToAnswer": "Tap to answer.",
+    "notifAnswerWithin": "Answer within {time} or I'll alert your contacts.",
+    "@notifAnswerWithin": {"placeholders": {"time": {"type": "String"}}},
     "@sentToAllContacts": {"placeholders": {"total": {"type": "String"}}},
     "aboutVersion": "Version",
     "aboutDisclaimer": "Legal Disclaimer",
@@ -284,7 +286,6 @@
     "btnEnableFullScreenIntent": "Enable",
     "pauseMonitoringSheet": "Pause all monitoring for… (resumes by itself)",
     "pauseTitle": "Monitoring paused",
-    "pauseResumesIn": "Paused · {time} remaining",
     "pauseResumeNow": "Resume now",
     "pauseResumedMsg": "Monitoring resumed",
     "pauseHoldHint": "Hold to pause",
@@ -318,7 +319,7 @@
     "whyPermsBattery": "Prevents Android from killing the app while it monitors in the background.",
     "whyPermsFullScreen": "Shows the alarm over the lock screen so you can respond without unlocking.",
     "sentinelGreen": "System active",
-    "sentinelYellow": "Impact detected · analysing...",
+    "sentinelYellow": "Impact detected. Analysing…",
     "sentinelOrange": "Alert imminent!",
     "sentinelRed": "Alarm active",
     "activityProfileTitle": "Activity profile",
@@ -339,34 +340,11 @@
     "profileEquitationDesc": "Automatic fall detection is disabled — horse cadence (trot, canter) interferes with the human-walk detector. The inactivity monitor and manual SOS protect during the ride.",
     "profileProfessional": "Professional / Rescue",
     "profileProfessionalDesc": "Extended 120-second observation window for advanced operational use where recovery time after a fall may exceed standard timeouts.",
-    "homeSummaryWithImpact": "Alarm if you stay still {obs} s after a {imp} G knock · GPS every {gps}",
-    "@homeSummaryWithImpact": {
-        "placeholders": {
-            "imp": {
-                "type": "int"
-            },
-            "obs": {
-                "type": "int"
-            },
-            "gps": {
-                "type": "String"
-            }
-        }
-    },
-    "homeSummaryNoImpact": "No fall detection · GPS every {gps}",
-    "@homeSummaryNoImpact": {
-        "placeholders": {
-            "gps": {
-                "type": "String"
-            }
-        }
-    },
-    "homeAlertNotArmed": "Not protected · turn on an alert below",
     "homeAlertSensorPermDenied": "Sensor permission denied",
     "homeConfirmTitleImpact": "Impact detection",
     "homeConfirmTitleObservation": "Observation",
     "homeConfirmTitleGps": "GPS interval",
-    "homeConfirmValueOn": "On · {threshold}G",
+    "homeConfirmValueOn": "On, {threshold} G",
     "@homeConfirmValueOn": {
         "placeholders": {
             "threshold": {
