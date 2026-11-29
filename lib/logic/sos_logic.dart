@@ -61,6 +61,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   bool _sentinelOrange = false;
   
   AlertCause _lastTrigger = AlertCause.manual;
+  // The cause of the SOS being sent from the UI, kept for a retry after it
+  // fails.
+  AlertCause _sendCause = AlertCause.manual;
   AlertCause get lastTrigger => _lastTrigger;
 
   int _currentInactivityLimit = 3600; 
@@ -1574,7 +1577,18 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       _setStatus(SOSStatus.error, "NO_CONTACT");
       return;
     }
-    
+
+    // The same SMS Sylvia sends (decision 4). Decided here, before the status
+    // changes below: an SOS from the alarm screen keeps the alarm's cause and
+    // time, a retry after a failed send keeps the cause of that send, one from
+    // the button is a manual SOS, now. Decided after the status had changed,
+    // every SOS from the UI went out as manual, and a fallback send of a test
+    // alarm lost its test mark.
+    final AlertCause cause = _status == SOSStatus.preAlert
+        ? _lastTrigger
+        : _status == SOSStatus.error ? _sendCause : AlertCause.manual;
+    _sendCause = cause;
+
     _setStatus(SOSStatus.scanning);
     _inactivityTimer?.cancel();
     _gpsSubscription?.cancel();
@@ -1598,10 +1612,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     }
     if (sosPos != null) _setStatus(SOSStatus.locationFixed);
 
-    // The same SMS Sylvia sends (decision 4): an SOS from the alarm screen
-    // keeps the alarm's cause and time; one from the button is a manual SOS,
-    // now.
-    final AlertCause cause = _status == SOSStatus.preAlert ? _lastTrigger : AlertCause.manual;
     DateTime eventAt = DateTime.now();
     bool isTest = false;
     if (cause != AlertCause.manual) {
