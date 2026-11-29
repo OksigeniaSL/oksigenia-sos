@@ -41,7 +41,6 @@ dependencies:
   provider: ^6.1.5+1
   flutter_local_notifications: ^20.0.0
   timezone: ^0.10.1
-  slide_to_act: ^2.0.2 # 🟢 BOTÓN DESLIZANTE MODERNO Y COMPATIBLE
   path_provider: ^2.1.5 # File logger del Smart Sentinel (debug builds)
 
 dev_dependencies:
