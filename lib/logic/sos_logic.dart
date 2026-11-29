@@ -1629,9 +1629,10 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  /// The alarm screen is in front: Sylvia quiets its notification.
-  void alarmScreenShown() {
-    try { FlutterBackgroundService().invoke('alarmScreenShown'); } catch (_) {}
+  /// The alarm screen is in front ([shown]) or the app went to the
+  /// background: Sylvia quiets its notification, or makes it loud again.
+  void alarmScreenShown([bool shown = true]) {
+    try { FlutterBackgroundService().invoke('alarmScreenShown', {'shown': shown}); } catch (_) {}
   }
 
   /// "I'm OK" on the landing question.

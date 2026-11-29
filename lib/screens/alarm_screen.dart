@@ -15,7 +15,7 @@ class AlarmScreen extends StatefulWidget {
   State<AlarmScreen> createState() => _AlarmScreenState();
 }
 
-class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin {
+class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin, WidgetsBindingObserver {
   late AnimationController _countdownController;
 
   VoidCallback? _statusListener;
@@ -52,7 +52,19 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     };
     _logic.addListener(_statusListener!);
     // In front now: the notification's heads-up no longer covers the top.
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _logic.alarmScreenShown());
+  }
+
+  // Another app in front (the vario after landing): the notification is all
+  // one sees, so it goes loud again; back here, quiet.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _logic.alarmScreenShown(true);
+    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden) {
+      _logic.alarmScreenShown(false);
+    }
   }
 
   Future<void> _triggerSuccessHaptic() async {
@@ -67,6 +79,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (_statusListener != null) _logic.removeListener(_statusListener!);
     _countdownController.dispose();
     super.dispose();

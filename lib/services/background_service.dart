@@ -915,7 +915,9 @@ void onStart(ServiceInstance service) async {
       if (_isMonitoringImpact) _texts['modeFalls'] ?? 'Falls',
       if (_isMonitoringInactivity) (_texts['modeInactivity'] ?? 'Inactivity {time}').replaceAll('{time}', d),
     ];
-    return parts.isEmpty ? (_texts['statusReady'] ?? '') : parts.join(' · ');
+    // Empty before the armed modes are known (the boot path paints it early):
+    // then the title alone, not "Protected Protected" (Pixel, 29-11).
+    return parts.join(' · ');
   }
 
   void showReadyNotification() {
@@ -923,7 +925,7 @@ void onStart(ServiceInstance service) async {
       flutterLocalNotificationsPlugin.show(
           id: notificationId,
           title: _texts['bandProtected'] ?? "Oksigenia SOS",
-          body: _readyLine(),
+          body: _readyLine().isEmpty ? null : _readyLine(),
           notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
                   channelId, 'Oksigenia SOS - Active Monitor',
@@ -2749,11 +2751,17 @@ void onStart(ServiceInstance service) async {
 
     // The app's alarm screen is in front: the notification goes quiet so its
     // heads-up stops covering the top of that screen (Jujol, 29-11).
-    service.on('alarmScreenShown').listen((event) {
-      _alarmScreenInFront = true;
+    // And back in the background (another app in front, the vario): loud
+    // again, so the question does not sit unseen among the silent ones. A new
+    // post each time, not an update, or the heads-up would not come back.
+    service.on('alarmScreenShown').listen((event) async {
+      final bool shown = event?['shown'] != false;
+      if (shown == _alarmScreenInFront) return;
+      _alarmScreenInFront = shown;
       if (_isAlarmActive && (_zombieTimer?.isActive ?? false)) {
         try {
-          flutterLocalNotificationsPlugin.show(
+          await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId);
+          await flutterLocalNotificationsPlugin.show(
             id: alarmNotifId,
             title: _questionFor(_alarmCause),
             body: _answerBody(_zombieCountdown),
@@ -2761,6 +2769,7 @@ void onStart(ServiceInstance service) async {
           );
         } catch (_) {}
       } else if (_landingAskUntil != null) {
+        try { await flutterLocalNotificationsPlugin.cancel(id: landingNotifId); } catch (_) {}
         _showLandingAsk();
       }
     });
