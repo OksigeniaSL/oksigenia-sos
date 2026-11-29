@@ -59,6 +59,9 @@ class PreferencesService {
     'beacon_origin_lon',
     'beacon_last_lat',
     'beacon_last_lon',
+    // Whether the origin is still to come: a stale "pending" made the next
+    // SOS's beacon resend that SOS's position as a follow-up.
+    'beacon_origin_pending',
   ];
 
   static Future<void> clearBeaconPosition(SharedPreferences p) async {
