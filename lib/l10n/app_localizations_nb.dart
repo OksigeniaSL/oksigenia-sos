@@ -657,6 +657,34 @@ class AppLocalizationsNb extends AppLocalizations {
   String get safeDialogConfirm => 'Gi beskjed og stopp';
 
   @override
+  String get landingQuestion => 'Landet du trygt?';
+
+  @override
+  String get landingWhat => 'Du har landet og ikke gått videre.';
+
+  @override
+  String get landingWalkHint =>
+      'Går du videre, tar jeg det som at du har det bra.';
+
+  @override
+  String get alertLandingBody => 'Ikke noe svar etter landingen.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Ikke noe svar etter landingen kl. $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Spør etter landing (testes)';
+
+  @override
+  String get settingsLandingBody =>
+      'Etter en flytur spør den om du har det bra hvis du er stille eller ikke går videre. Uten svar varsles kontaktene dine. Krever inaktivitetsovervåkingen.';
+
+  @override
+  String get settingsLandingWindow => 'Tid til å svare';
+
+  @override
   String get aboutVersion => 'Versjon';
 
   @override

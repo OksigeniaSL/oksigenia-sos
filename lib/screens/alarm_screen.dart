@@ -41,7 +41,9 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     _statusListener = () {
       if (!mounted) return;
       final currentStatus = _logic.status;
-      if (currentStatus == SOSStatus.sent || currentStatus == SOSStatus.ready) {
+      // The landing question keeps the screen while the status is ready.
+      if ((currentStatus == SOSStatus.sent || currentStatus == SOSStatus.ready) &&
+          !_logic.landingAskActive) {
         if (Navigator.canPop(context)) Navigator.pop(context);
       }
     };
@@ -69,6 +71,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
         AlertCause.fall => Icons.personal_injury_rounded,
         AlertCause.inactivity => Icons.timer_outlined,
         AlertCause.manual => Icons.sos_rounded,
+        AlertCause.landing => Icons.paragliding,
       };
 
   /// The alarm asks the same question as the landing check will (DESIGN.md
@@ -82,19 +85,29 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
 
     final bool isSending = logic.status == SOSStatus.scanning;
     final bool isError = logic.status == SOSStatus.error;
-    final AlertCause cause = logic.lastTrigger;
+    // "Did you land safely?" (issue #14): the same screen, minutes to answer
+    // instead of seconds, and walking off answers it too.
+    final bool asking = logic.landingAskActive;
+    final AlertCause cause = asking ? AlertCause.landing : logic.lastTrigger;
 
-    final String question = isError ? l10n.alarmSendFailed : l10n.alarmQuestion;
+    final String question = isError
+        ? l10n.alarmSendFailed
+        : cause == AlertCause.landing
+            ? l10n.landingQuestion
+            : l10n.alarmQuestion;
     final String what = isError
         ? l10n.statusSendFailedBody
         : isSending
             ? l10n.alarmSendingNow
-            : switch (cause) {
-                AlertCause.fall => l10n.alarmWhatFall,
-                AlertCause.inactivity =>
-                  l10n.alarmWhatInactivity(SOSLogic.durationShort(logic.currentInactivityLimit)),
-                AlertCause.manual => l10n.alarmWhatManual,
-              };
+            : asking
+                ? l10n.landingWhat
+                : switch (cause) {
+                    AlertCause.fall => l10n.alarmWhatFall,
+                    AlertCause.inactivity =>
+                      l10n.alarmWhatInactivity(SOSLogic.durationShort(logic.currentInactivityLimit)),
+                    AlertCause.manual => l10n.alarmWhatManual,
+                    AlertCause.landing => l10n.alertLandingBody,
+                  };
 
     final mq = MediaQuery.of(context);
     // Short screens (360×640 and similar) get smaller pieces; the font scale
@@ -154,6 +167,31 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                               ),
                             ),
                           )
+                        else if (asking) ...[
+                          Text(l10n.alarmIfNoAnswer,
+                              style: const TextStyle(color: SosPalette.ink2, fontSize: 16, height: 1.3)),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${logic.landingAskSecondsLeft ~/ 60}:'
+                            '${(logic.landingAskSecondsLeft % 60).toString().padLeft(2, '0')}',
+                            style: sosMono(compact ? 56 : 72, color: SosPalette.amber, height: 1.0),
+                          ),
+                          const SizedBox(height: 12),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              value: logic.landingWindowS > 0
+                                  ? (logic.landingAskSecondsLeft / logic.landingWindowS).clamp(0.0, 1.0)
+                                  : 0,
+                              minHeight: 6,
+                              backgroundColor: Colors.white12,
+                              valueColor: const AlwaysStoppedAnimation<Color>(SosPalette.amber),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(l10n.landingWalkHint,
+                              style: const TextStyle(color: SosPalette.ink2, fontSize: 15, height: 1.3)),
+                        ]
                         else ...[
                           Text(l10n.alarmIfNoAnswer,
                               style: const TextStyle(color: SosPalette.ink2, fontSize: 16, height: 1.3)),
@@ -205,7 +243,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                           labelSize: 22,
                           fill: SosPalette.sosText.withValues(alpha: 0.30),
                           duration: const Duration(seconds: 1),
-                          onConfirmed: () => logic.sendNow(),
+                          onConfirmed: () => asking ? logic.landingHelpNow() : logic.sendNow(),
                         ),
                         const SizedBox(height: 14),
                       ],
@@ -223,7 +261,11 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                         duration: const Duration(seconds: 1),
                         onConfirmed: () {
                           _triggerSuccessHaptic();
-                          logic.cancelSOS();
+                          if (asking) {
+                            logic.landingOk();
+                          } else {
+                            logic.cancelSOS();
+                          }
                         },
                       ),
                       const SizedBox(height: 10),

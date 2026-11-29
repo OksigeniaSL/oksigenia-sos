@@ -9,14 +9,21 @@
 // After landing: walking for ~30 s means fine; completely still for ~90 s,
 // ask at once; moving without walking (folding the wing), wait up to 5 min.
 //
-// Here it only watches and writes down what it would have done: it never
-// sounds. Every number below is a first guess for the record-mode flights to
-// correct. Pure Dart; FlightRecorder (flight_recorder.dart) feeds it.
+// In record mode it only writes down what it would have done. With the
+// landing check on (step 6, built 29-11-2026 and off until the pilot's flights
+// tune it) an "it would ask" becomes the question: the phase turns to asking
+// until the pilot answers, walks off, or takes off again. An impact on the
+// ground (27-11: it never raises the alarm by itself) marks a possible
+// accident and waits, as a flight does, until the pilot is stopped. Every
+// number below is a first guess for the record-mode flights to correct. Pure
+// Dart; FlightRecorder (flight_recorder.dart) feeds it.
 import 'dart:math';
 
 typedef FlightLog = void Function(String line);
 
-enum FlightPhase { ground, flying, landed }
+/// [flying] also covers the wait after an impact on the ground; [asking] is
+/// the landing question, only with the landing check on.
+enum FlightPhase { ground, flying, landed, asking }
 
 /// What it would have done after a landing.
 enum LandingVerdict {
@@ -56,10 +63,22 @@ class FlightStep {
 }
 
 class FlightTracker {
-  FlightTracker({required this.log, this.onVerdict});
+  FlightTracker({required this.log, this.onVerdict, this.onAskEnded});
 
   final FlightLog log;
   final void Function(LandingVerdict verdict, int landedAtMs, int atMs)? onVerdict;
+
+  /// The question ended by itself: "walked" (the pilot walked off) or
+  /// "flying" (took off again: it cannot be answered in the air).
+  final void Function(String reason)? onAskEnded;
+
+  /// The landing check is on: an "it would ask" verdict opens the question
+  /// (phase [FlightPhase.asking]) instead of going back to the ground.
+  bool askEnabled = false;
+
+  /// An impact this hard on the ground marks a possible accident (Trekking's
+  /// observation threshold).
+  static const double impactMarkG = 6.0;
 
   // First guesses, to be corrected with the record-mode flights.
   static const double takeoffClimbM = 25; // height change in the last minute
@@ -101,13 +120,53 @@ class FlightTracker {
 
     switch (phase) {
       case FlightPhase.ground:
-        _checkTakeoff(s);
+        if (_checkTakeoff(s)) return;
+        if (s.peakG >= impactMarkG) _impactOnGround(s);
       case FlightPhase.flying:
         _checkLanding(s);
       case FlightPhase.landed:
         if (_checkTakeoff(s)) return; // a relaunch
         _afterLanding(s);
+      case FlightPhase.asking:
+        _whileAsking(s);
     }
+  }
+
+  // 27-11: in this profile an impact never raises the alarm by itself. It
+  // marks a possible accident and waits, as after a flight, until the pilot is
+  // stopped on the ground; then the three cases after a landing apply.
+  void _impactOnGround(FlightStep s) {
+    phase = FlightPhase.flying;
+    _takeoffAtMs = s.tMs;
+    _phaseSinceMs = s.tMs;
+    log("SYLVIA FLIGHT: impact ${s.peakG.toStringAsFixed(1)}G on the ground → "
+        "waiting until stopped, then the landing check");
+  }
+
+  // The question is open: walking off answers it, taking off again cancels it.
+  void _whileAsking(FlightStep s) {
+    if (_checkTakeoff(s)) {
+      log("SYLVIA FLIGHT: flying again while asking → question withdrawn");
+      onAskEnded?.call('flying');
+      return;
+    }
+    _walkSinceLanding.add(s.walking);
+    if (_walkSinceLanding.length > walkWindowSeconds ~/ 2) _walkSinceLanding.removeAt(0);
+    final int walkS = _walkSinceLanding.where((w) => w).length * 2;
+    if (walkS >= walkOkSeconds) {
+      phase = FlightPhase.ground;
+      _phaseSinceMs = s.tMs;
+      log("SYLVIA FLIGHT: walking ${walkS}s while asking → answered, fine");
+      onAskEnded?.call('walked');
+    }
+  }
+
+  /// The person answered the question (I'm OK, or asked for help): back to
+  /// the ground, armed again for a relaunch.
+  void endAsk(int nowMs) {
+    if (phase != FlightPhase.asking) return;
+    phase = FlightPhase.ground;
+    _phaseSinceMs = nowMs;
   }
 
   bool _checkTakeoff(FlightStep s) {
@@ -193,8 +252,14 @@ class FlightTracker {
     }
     if (verdict == null) return;
     log("SYLVIA FLIGHT: $what");
-    phase = FlightPhase.ground;
     _phaseSinceMs = s.tMs;
+    if (askEnabled && verdict != LandingVerdict.walkedOff) {
+      // The question: walking off answers it, a new take-off cancels it.
+      phase = FlightPhase.asking;
+      _walkSinceLanding.clear();
+    } else {
+      phase = FlightPhase.ground;
+    }
     onVerdict?.call(verdict, _landedAtMs, s.tMs);
   }
 }

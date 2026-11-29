@@ -654,6 +654,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get safeDialogConfirm => 'Bescheid geben und stoppen';
 
   @override
+  String get landingQuestion => 'Bist du gut gelandet?';
+
+  @override
+  String get landingWhat => 'Du bist gelandet und nicht losgegangen.';
+
+  @override
+  String get landingWalkHint =>
+      'Wenn du losgehst, nehme ich an, dass alles gut ist.';
+
+  @override
+  String get alertLandingBody => 'Keine Antwort nach der Landung.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Keine Antwort nach der Landung um $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Nach der Landung fragen (im Test)';
+
+  @override
+  String get settingsLandingBody =>
+      'Nach einem Flug fragt es, ob alles gut ist, wenn du still bleibst oder nicht losgehst. Ohne Antwort benachrichtigt es deine Kontakte. Braucht den Inaktivitätsmonitor.';
+
+  @override
+  String get settingsLandingWindow => 'Zeit zum Antworten';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

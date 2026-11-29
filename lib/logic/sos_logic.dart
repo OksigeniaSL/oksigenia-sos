@@ -245,6 +245,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'backstopTitle': l10n.backstopTitle,
         'backstopBody': l10n.backstopBody,
         'holdToCancel': l10n.holdToCancel,
+        'landingQuestion': l10n.landingQuestion,
+        'landingWalkHint': l10n.landingWalkHint,
+        'alertLandingBody': l10n.alertLandingBody,
         'bandProtected': l10n.bandProtected,
         'bandPaused': l10n.bandPaused,
         'modeFalls': l10n.modeFalls,
@@ -374,6 +377,17 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     }));
 
     // Sylvia ended the 30 s test limit after its SOS (decision 3).
+    // "Did you land safely?" (issue #14): Sylvia asks, the alarm screen shows
+    // it; it ends answered, walked off, flying again or unanswered.
+    _serviceSubscriptions.add(service.on("onLandingAsk").listen((event) {
+      final dynamic until = event?['untilMs'];
+      final dynamic window = event?['windowS'];
+      if (until is! int) return;
+      _startLandingAsk(DateTime.fromMillisecondsSinceEpoch(until),
+          window is int ? window : PreferencesService.defaultLandingWindowS);
+    }));
+    _serviceSubscriptions.add(service.on("onLandingAskEnded").listen((_) => _clearLandingAsk()));
+
     _serviceSubscriptions.add(service.on("inactivityLimitChanged").listen((event) async {
       final dynamic seconds = event?['seconds'];
       if (seconds is! int) return;
@@ -685,6 +699,14 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     // the phone stays still, raises the normal alarm. The siren and the
     // countdown are Sylvia's; this UI only shows them, here below, on
     // onAlarmTriggered or from _adoptServiceAlarm.
+
+    // A landing question open while the UI was closed (the full-screen
+    // notification opened it): show it.
+    final int landingUntil = rawPrefs.getInt(PreferencesService.keyLandingAskUntil) ?? 0;
+    if (landingUntil > DateTime.now().millisecondsSinceEpoch) {
+      _startLandingAsk(DateTime.fromMillisecondsSinceEpoch(landingUntil),
+          rawPrefs.getInt(PreferencesService.keyLandingWindowS) ?? PreferencesService.defaultLandingWindowS);
+    }
 
     bool isZombieAlarming = rawPrefs.getBool('is_alarm_active') ?? false;
 
@@ -1534,6 +1556,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         causeFall: l.smsCauseFall('{time}'),
         causeInactivity: l.smsCauseInactivity('{time}'),
         causeManual: l.smsCauseManual('{time}'),
+        causeLanding: l.smsCauseLanding('{time}'),
         oldFix: l.smsOldFix('{time}'),
         noFix: l.smsNoFix,
         whatToDo: l.smsWhatToDo,
@@ -1556,6 +1579,75 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     final String note = custom;
     _smsBudget = await sosSmsBudget(
         contacts: prefs.getContacts().length, note: note, texts: _smsTexts(await _l10nNow()));
+  }
+
+  // ---- "Did you land safely?" (issue #14) ----
+  DateTime? _landingAskUntil;
+  int _landingWindowS = PreferencesService.defaultLandingWindowS;
+  Timer? _landingTick;
+
+  /// The landing question is open (and no alarm has taken over).
+  bool get landingAskActive => _landingAskUntil != null && _status != SOSStatus.preAlert;
+  int get landingAskSecondsLeft => _landingAskUntil == null
+      ? 0
+      : max(0, _landingAskUntil!.difference(DateTime.now()).inSeconds);
+  int get landingWindowS => _landingWindowS;
+
+  void _startLandingAsk(DateTime until, int windowS) {
+    _landingAskUntil = until;
+    _landingWindowS = windowS;
+    _landingTick?.cancel();
+    _landingTick = Timer.periodic(const Duration(seconds: 1), (_) => notifyListeners());
+    try { platform.invokeMethod('wakeScreen'); } catch (_) {}
+    _showLandingScreen();
+    notifyListeners();
+  }
+
+  void _clearLandingAsk() {
+    if (_landingAskUntil == null) return;
+    _landingAskUntil = null;
+    _landingTick?.cancel();
+    _landingTick = null;
+    notifyListeners();
+  }
+
+  Future<void> _showLandingScreen() async {
+    for (int attempt = 0; attempt < 50; attempt++) {
+      if (!landingAskActive) return;
+      final NavigatorState? navigator = oksigeniaNavigatorKey.currentState;
+      if (navigator != null) {
+        navigator.pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => const AlarmScreen()),
+          (route) => route.isFirst,
+        );
+        return;
+      }
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
+  }
+
+  /// "I'm OK" on the landing question.
+  void landingOk() {
+    try { FlutterBackgroundService().invoke('landingAnswer', {'sos': false}); } catch (_) {}
+    _clearLandingAsk();
+  }
+
+  /// "Get help now" on the landing question: the UI sends the SOS, with the
+  /// landing as its cause and the time the pilot came to a stop.
+  Future<void> landingHelpNow() async {
+    try { FlutterBackgroundService().invoke('landingAnswer', {'sos': true}); } catch (_) {}
+    _clearLandingAsk();
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.reload();
+      final int at = p.getInt(PreferencesService.keyLandingAtMs) ?? DateTime.now().millisecondsSinceEpoch;
+      await p.setInt(PreferencesService.keySosEventMs, at);
+      await p.setBool(PreferencesService.keySosEventTest, false);
+    } catch (_) {}
+    _lastTrigger = AlertCause.landing;
+    // sendSOS takes the cause of an alarm being answered.
+    _status = SOSStatus.preAlert;
+    await sendSOS();
   }
 
   /// "Get help now" on the alarm screen: no waiting for the countdown. The UI

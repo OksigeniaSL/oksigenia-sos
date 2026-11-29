@@ -658,6 +658,34 @@ class AppLocalizationsSv extends AppLocalizations {
   String get safeDialogConfirm => 'Meddela och stoppa';
 
   @override
+  String get landingQuestion => 'Landade du säkert?';
+
+  @override
+  String get landingWhat => 'Du har landat och inte gått iväg.';
+
+  @override
+  String get landingWalkHint =>
+      'Går du iväg tolkar jag det som att du är okej.';
+
+  @override
+  String get alertLandingBody => 'Inget svar efter landningen.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Inget svar efter landningen kl. $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Fråga efter landningen (testas)';
+
+  @override
+  String get settingsLandingBody =>
+      'Efter en flygning frågar den om du är okej om du är stilla eller inte går iväg. Utan svar larmas dina kontakter. Kräver inaktivitetsövervakningen.';
+
+  @override
+  String get settingsLandingWindow => 'Tid att svara';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

@@ -8,6 +8,7 @@ import 'alert_cause.dart';
 String? alertTitle(AppLocalizations l, AlertCause cause) => switch (cause) {
       AlertCause.fall => l.alertFallDetected,
       AlertCause.inactivity => l.alertInactivityDetected,
+      AlertCause.landing => l.landingQuestion,
       AlertCause.manual => null,
     };
 
@@ -15,5 +16,6 @@ String? alertTitle(AppLocalizations l, AlertCause cause) => switch (cause) {
 String? alertBody(AppLocalizations l, AlertCause cause) => switch (cause) {
       AlertCause.fall => l.alertFallBody,
       AlertCause.inactivity => l.alertInactivityBody,
+      AlertCause.landing => l.alertLandingBody,
       AlertCause.manual => null,
     };

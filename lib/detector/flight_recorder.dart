@@ -13,14 +13,28 @@ import 'smart_sentinel.dart';
 double altitudeFromHpa(double hPa) => 44330.0 * (1 - pow(hPa / 1013.25, 1 / 5.255));
 
 class FlightRecorder {
-  FlightRecorder({required this.log, required this.onTrace}) {
-    _tracker = FlightTracker(log: log, onVerdict: _onVerdict);
+  FlightRecorder({required this.log, required this.onTrace, this.onAsk, this.onAskEnded}) {
+    _tracker = FlightTracker(
+        log: log, onVerdict: _onVerdict, onAskEnded: (reason) => onAskEnded?.call(reason));
   }
 
   final FlightLog log;
 
   /// A finished flight: a short name for the file and its CSV.
   final void Function(String name, String csv) onTrace;
+
+  /// With the landing check on: it asks now ([landedAtMs]: when the pilot
+  /// came to a stop).
+  final void Function(LandingVerdict verdict, int landedAtMs)? onAsk;
+
+  /// The question ended by itself ("walked" or "flying").
+  final void Function(String reason)? onAskEnded;
+
+  /// The landing check is on: an "it would ask" opens the question.
+  set askEnabled(bool on) => _tracker.askEnabled = on;
+
+  /// The person answered the question.
+  void endAsk(int nowMs) => _tracker.endAsk(nowMs);
 
   // Only for its horizontal-G buffer and sample rate (the walking check); a
   // threshold no knock reaches keeps it from ever reporting an impact.
@@ -131,6 +145,9 @@ class FlightRecorder {
   }
 
   void _onVerdict(LandingVerdict verdict, int landedAtMs, int atMs) {
+    if (verdict != LandingVerdict.walkedOff && _tracker.phase == FlightPhase.asking) {
+      onAsk?.call(verdict, landedAtMs);
+    }
     final rows = _flightRows;
     if (rows == null) return;
     // The verdict comes from inside _step, before that step's row is added:

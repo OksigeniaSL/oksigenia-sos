@@ -659,6 +659,34 @@ class AppLocalizationsNl extends AppLocalizations {
   String get safeDialogConfirm => 'Laten weten en stoppen';
 
   @override
+  String get landingQuestion => 'Ben je goed geland?';
+
+  @override
+  String get landingWhat => 'Je bent geland en niet weggelopen.';
+
+  @override
+  String get landingWalkHint =>
+      'Als je wegloopt, ga ik ervan uit dat het goed is.';
+
+  @override
+  String get alertLandingBody => 'Geen reactie na de landing.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Geen reactie na de landing om $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Vragen na de landing (testfase)';
+
+  @override
+  String get settingsLandingBody =>
+      'Na een vlucht vraagt het of alles goed is als je stil blijft of niet wegloopt. Zonder antwoord waarschuwt het je contacten. Vereist de inactiviteitsmonitor.';
+
+  @override
+  String get settingsLandingWindow => 'Tijd om te reageren';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

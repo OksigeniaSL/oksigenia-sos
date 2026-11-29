@@ -30,6 +30,7 @@ class SmsTexts {
   final String causeFall;
   final String causeInactivity;
   final String causeManual;
+  final String causeLanding;
   final String oldFix;
   final String noFix;
   final String whatToDo;
@@ -43,6 +44,7 @@ class SmsTexts {
     required this.causeFall,
     required this.causeInactivity,
     required this.causeManual,
+    required this.causeLanding,
     required this.oldFix,
     required this.noFix,
     required this.whatToDo,
@@ -58,6 +60,7 @@ class SmsTexts {
     causeFall: 'Possible fall at {time}, alarm not cancelled.',
     causeInactivity: 'No movement since {time}, alarm not cancelled.',
     causeManual: 'I pressed SOS at {time}.',
+    causeLanding: 'No answer after landing at {time}.',
     oldFix: 'Position from {time}, not current:',
     noFix: 'No GPS position yet: it will follow as soon as I have one.',
     whatToDo: "Call me. If I don't answer, call emergency services and give these coordinates.",
@@ -69,7 +72,7 @@ class SmsTexts {
   );
 
   static const List<String> keys = [
-    'smsCauseFall', 'smsCauseInactivity', 'smsCauseManual', 'smsOldFix', 'smsNoFix',
+    'smsCauseFall', 'smsCauseInactivity', 'smsCauseManual', 'smsCauseLanding', 'smsOldFix', 'smsNoFix',
     'smsWhatToDo', 'smsWhatToDoNoFix', 'smsTestHeader', 'smsBatteryLow',
     'smsLastPosition', 'smsNoPosition',
   ];
@@ -78,6 +81,7 @@ class SmsTexts {
         'smsCauseFall': causeFall,
         'smsCauseInactivity': causeInactivity,
         'smsCauseManual': causeManual,
+        'smsCauseLanding': causeLanding,
         'smsOldFix': oldFix,
         'smsNoFix': noFix,
         'smsWhatToDo': whatToDo,
@@ -100,6 +104,7 @@ class SmsTexts {
       causeFall: pick('smsCauseFall', e.causeFall),
       causeInactivity: pick('smsCauseInactivity', e.causeInactivity),
       causeManual: pick('smsCauseManual', e.causeManual),
+      causeLanding: pick('smsCauseLanding', e.causeLanding),
       oldFix: pick('smsOldFix', e.oldFix),
       noFix: pick('smsNoFix', e.noFix),
       whatToDo: pick('smsWhatToDo', e.whatToDo),
@@ -115,6 +120,7 @@ class SmsTexts {
         AlertCause.fall => causeFall,
         AlertCause.inactivity => causeInactivity,
         AlertCause.manual => causeManual,
+        AlertCause.landing => causeLanding,
       };
 }
 

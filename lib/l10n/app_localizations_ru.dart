@@ -658,6 +658,34 @@ class AppLocalizationsRu extends AppLocalizations {
   String get safeDialogConfirm => 'Сообщить и остановить';
 
   @override
+  String get landingQuestion => 'Вы благополучно приземлились?';
+
+  @override
+  String get landingWhat => 'Вы приземлились и не пошли дальше.';
+
+  @override
+  String get landingWalkHint =>
+      'Если вы пойдёте дальше, я пойму, что всё в порядке.';
+
+  @override
+  String get alertLandingBody => 'Нет ответа после приземления.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Нет ответа после приземления в $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Спрашивать после приземления (тест)';
+
+  @override
+  String get settingsLandingBody =>
+      'После полёта, если вы не двигаетесь или не идёте дальше, спрашивает, всё ли в порядке. Без ответа сообщает вашим контактам. Нужен включённый монитор неподвижности.';
+
+  @override
+  String get settingsLandingWindow => 'Время на ответ';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

@@ -657,6 +657,33 @@ class AppLocalizationsEs extends AppLocalizations {
   String get safeDialogConfirm => 'Avisar y parar';
 
   @override
+  String get landingQuestion => '¿Has aterrizado bien?';
+
+  @override
+  String get landingWhat => 'Has aterrizado y no te has puesto a andar.';
+
+  @override
+  String get landingWalkHint => 'Si echas a andar, entiendo que estás bien.';
+
+  @override
+  String get alertLandingBody => 'Sin respuesta tras aterrizar.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Sin respuesta tras aterrizar a las $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Preguntar al aterrizar (en pruebas)';
+
+  @override
+  String get settingsLandingBody =>
+      'Tras un vuelo, si te quedas quieto o no echas a andar, pregunta si estás bien. Si no respondes, avisa a tus contactos. Necesita el monitor de inactividad encendido.';
+
+  @override
+  String get settingsLandingWindow => 'Tiempo para responder';
+
+  @override
   String get aboutVersion => 'Versión';
 
   @override

@@ -663,6 +663,33 @@ class AppLocalizationsIt extends AppLocalizations {
   String get safeDialogConfirm => 'Avvisa e ferma';
 
   @override
+  String get landingQuestion => 'Sei atterrato bene?';
+
+  @override
+  String get landingWhat => 'Sei atterrato e non ti sei incamminato.';
+
+  @override
+  String get landingWalkHint => 'Se ti incammini, capisco che stai bene.';
+
+  @override
+  String get alertLandingBody => 'Nessuna risposta dopo l\'atterraggio.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Nessuna risposta dopo l\'atterraggio alle $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Chiedere dopo l\'atterraggio (in prova)';
+
+  @override
+  String get settingsLandingBody =>
+      'Dopo un volo, se resti fermo o non ti incammini, chiede se stai bene. Senza risposta avvisa i tuoi contatti. Serve il monitor di inattività acceso.';
+
+  @override
+  String get settingsLandingWindow => 'Tempo per rispondere';
+
+  @override
   String get aboutVersion => 'Versione';
 
   @override

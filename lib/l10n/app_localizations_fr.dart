@@ -655,6 +655,34 @@ class AppLocalizationsFr extends AppLocalizations {
   String get safeDialogConfirm => 'Prévenir et arrêter';
 
   @override
+  String get landingQuestion => 'Avez-vous bien atterri ?';
+
+  @override
+  String get landingWhat => 'Vous avez atterri et n\'êtes pas reparti à pied.';
+
+  @override
+  String get landingWalkHint =>
+      'Si vous repartez à pied, je considère que tout va bien.';
+
+  @override
+  String get alertLandingBody => 'Pas de réponse après l\'atterrissage.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Pas de réponse après l\'atterrissage à $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Demander après l\'atterrissage (en test)';
+
+  @override
+  String get settingsLandingBody =>
+      'Après un vol, si vous restez immobile ou ne repartez pas à pied, il demande si tout va bien. Sans réponse, il prévient vos contacts. Nécessite le moniteur d\'inactivité.';
+
+  @override
+  String get settingsLandingWindow => 'Délai pour répondre';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

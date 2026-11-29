@@ -9,19 +9,25 @@ import 'package:oksigenia_sos/detector/flight_tracker.dart';
 class _Session {
   final logs = <String>[];
   final verdicts = <LandingVerdict>[];
-  late final FlightTracker t =
-      FlightTracker(log: logs.add, onVerdict: (v, _, __) => verdicts.add(v));
+  final askEnds = <String>[];
+  late final FlightTracker t = FlightTracker(
+      log: logs.add, onVerdict: (v, _, __) => verdicts.add(v), onAskEnded: askEnds.add);
   int ms = 0;
   double alt = 1500;
 
   /// [seconds] of steps; [climb] m/s of height change; [speed] m/s ground speed.
   void run(int seconds,
-      {double climb = 0, double? speed, bool walking = false, bool still = false, bool baro = true}) {
+      {double climb = 0,
+      double? speed,
+      bool walking = false,
+      bool still = false,
+      bool baro = true,
+      double peak = 1.0}) {
     for (int i = 0; i < seconds ~/ 2; i++) {
       ms += 2000;
       alt += climb * 2;
       t.step(FlightStep(ms,
-          altM: baro ? alt : null, speedMps: speed, walking: walking, still: still));
+          altM: baro ? alt : null, speedMps: speed, walking: walking, still: still, peakG: peak));
     }
   }
 }
@@ -100,5 +106,77 @@ void main() {
       ..run(40, speed: 0.5, baro: false)
       ..run(40, walking: true, speed: 1.3, baro: false);
     expect(s.verdicts, [LandingVerdict.walkedOff]);
+  });
+
+  // ---- The landing check (step 6): asking, and what ends the question ----
+
+  _Session flownAndStill() => _Session()
+    ..t.askEnabled = true
+    ..run(30, still: true)
+    ..run(60, climb: 1.5, speed: 6)
+    ..run(600, climb: -0.5, speed: 8)
+    ..run(130, speed: 0, still: true); // landed and lying still
+
+  test('with the landing check on, lying still opens the question', () {
+    final s = flownAndStill();
+    expect(s.verdicts, [LandingVerdict.stillAsk]);
+    expect(s.t.phase, FlightPhase.asking);
+  });
+
+  test('without it (record mode) the same landing only notes what it would do', () {
+    final s = _Session()
+      ..run(30, still: true)
+      ..run(60, climb: 1.5, speed: 6)
+      ..run(600, climb: -0.5, speed: 8)
+      ..run(130, speed: 0, still: true);
+    expect(s.verdicts, [LandingVerdict.stillAsk]);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test('walking off while asked answers the question', () {
+    final s = flownAndStill()..run(40, walking: true, speed: 1.2);
+    expect(s.askEnds, ['walked']);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test('a few steps are not walking off: the question stays', () {
+    final s = flownAndStill()..run(10, walking: true, speed: 1.2)..run(20, still: true);
+    expect(s.askEnds, isEmpty);
+    expect(s.t.phase, FlightPhase.asking);
+  });
+
+  test('flying again withdraws the question (a top landing and relaunch)', () {
+    final s = flownAndStill()..run(40, climb: 1.2, speed: 0.5);
+    expect(s.askEnds, ['flying']);
+    expect(s.t.phase, FlightPhase.flying);
+  });
+
+  test('an answer on the screen closes the question, armed for a relaunch', () {
+    final s = flownAndStill();
+    s.t.endAsk(s.ms);
+    expect(s.t.phase, FlightPhase.ground);
+    s.run(40, climb: 1.2, speed: 0.5);
+    expect(s.t.phase, FlightPhase.flying);
+  });
+
+  test('an impact on the ground waits until stopped, then asks if still', () {
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, speed: 1.2) // hiking up
+      ..run(2, peak: 8.0) // a hard knock (dragged by the wing, a fall)
+      ..run(140, speed: 0, still: true);
+    expect(s.logs.any((l) => l.contains('impact 8.0G on the ground')), isTrue);
+    expect(s.verdicts, [LandingVerdict.stillAsk]);
+    expect(s.t.phase, FlightPhase.asking);
+  });
+
+  test('an impact on the ground and walking on: fine, nothing asked', () {
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, speed: 1.2)
+      ..run(2, peak: 8.0)
+      ..run(120, walking: true, speed: 1.2);
+    expect(s.verdicts, [LandingVerdict.walkedOff]);
+    expect(s.t.phase, FlightPhase.ground);
   });
 }

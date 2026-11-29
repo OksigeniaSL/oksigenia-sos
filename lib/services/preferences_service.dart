@@ -48,6 +48,16 @@ class PreferencesService {
   // retry of a test must never become a real SOS.
   static const String keySosEventTest = 'sos_event_test';
 
+  // The landing check of Paragliding (issue #14, step 6): on/off and the time
+  // to answer, set in the UI; while a question is open, its deadline and when
+  // the pilot came to a stop (Sylvia writes them, so a respawn or the UI
+  // opening later resume it, and the SMS gives that time).
+  static const String keyLandingCheck = 'landing_check';
+  static const String keyLandingWindowS = 'landing_window_s';
+  static const int defaultLandingWindowS = 300;
+  static const String keyLandingAskUntil = 'landing_ask_until_ms';
+  static const String keyLandingAtMs = 'landing_at_ms';
+
   /// The 30 s test limit of the inactivity monitor.
   static const int testInactivitySeconds = 30;
 
@@ -246,6 +256,18 @@ class PreferencesService {
   static const String keyShadowMode = 'shadow_mode_enabled';
 
   bool getShadowMode() => _prefs?.getBool(keyShadowMode) ?? false;
+
+  bool getLandingCheck() => _prefs?.getBool(keyLandingCheck) ?? false;
+
+  Future<void> saveLandingCheck(bool on) async {
+    await _prefs?.setBool(keyLandingCheck, on);
+  }
+
+  int getLandingWindowS() => _prefs?.getInt(keyLandingWindowS) ?? defaultLandingWindowS;
+
+  Future<void> saveLandingWindowS(int seconds) async {
+    await _prefs?.setInt(keyLandingWindowS, seconds);
+  }
 
   Future<void> saveShadowMode(bool enabled) async {
     await _prefs?.setBool(keyShadowMode, enabled);

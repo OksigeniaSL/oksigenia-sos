@@ -24,7 +24,13 @@ enum AlertCause {
   inactivity(
       titleKey: 'alertInactivityDetected',
       bodyKey: 'alertInactivityBody',
-      fallbackTitle: 'INACTIVITY DETECTED!');
+      fallbackTitle: 'INACTIVITY DETECTED!'),
+
+  /// Paragliding: no answer to "Did you land safely?" (issue #14).
+  landing(
+      titleKey: 'landingQuestion',
+      bodyKey: 'alertLandingBody',
+      fallbackTitle: 'Did you land safely?');
 
   const AlertCause({
     required this.titleKey,

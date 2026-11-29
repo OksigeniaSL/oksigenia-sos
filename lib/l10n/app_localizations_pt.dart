@@ -652,6 +652,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get safeDialogConfirm => 'Avisar e parar';
 
   @override
+  String get landingQuestion => 'Você pousou bem?';
+
+  @override
+  String get landingWhat => 'Você pousou e não saiu andando.';
+
+  @override
+  String get landingWalkHint => 'Se sair andando, entendo que está tudo bem.';
+
+  @override
+  String get alertLandingBody => 'Sem resposta após o pouso.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Sem resposta após o pouso às $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Perguntar após o pouso (em teste)';
+
+  @override
+  String get settingsLandingBody =>
+      'Após um voo, se você ficar parado ou não sair andando, pergunta se está bem. Sem resposta, avisa seus contatos. Precisa do monitor de inatividade ligado.';
+
+  @override
+  String get settingsLandingWindow => 'Tempo para responder';
+
+  @override
   String get aboutVersion => 'Versão';
 
   @override

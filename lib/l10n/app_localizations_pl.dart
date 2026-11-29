@@ -657,6 +657,34 @@ class AppLocalizationsPl extends AppLocalizations {
   String get safeDialogConfirm => 'Powiadom i zatrzymaj';
 
   @override
+  String get landingQuestion => 'Wylądowałeś bezpiecznie?';
+
+  @override
+  String get landingWhat => 'Wylądowałeś i nie ruszyłeś w drogę.';
+
+  @override
+  String get landingWalkHint =>
+      'Jeśli ruszysz w drogę, uznam, że wszystko w porządku.';
+
+  @override
+  String get alertLandingBody => 'Brak odpowiedzi po lądowaniu.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'Brak odpowiedzi po lądowaniu o $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Pytaj po lądowaniu (testy)';
+
+  @override
+  String get settingsLandingBody =>
+      'Po locie, jeśli się nie ruszasz albo nie ruszysz w drogę, zapyta, czy wszystko w porządku. Bez odpowiedzi powiadomi Twoje kontakty. Wymaga włączonego monitora bezruchu.';
+
+  @override
+  String get settingsLandingWindow => 'Czas na odpowiedź';
+
+  @override
   String get aboutVersion => 'Wersja';
 
   @override

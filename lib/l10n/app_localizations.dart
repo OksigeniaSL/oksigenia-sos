@@ -1250,6 +1250,54 @@ abstract class AppLocalizations {
   /// **'Tell them and stop'**
   String get safeDialogConfirm;
 
+  /// No description provided for @landingQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you land safely?'**
+  String get landingQuestion;
+
+  /// No description provided for @landingWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'You landed and haven\'t walked off.'**
+  String get landingWhat;
+
+  /// No description provided for @landingWalkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If you walk off, I\'ll take it you\'re fine.'**
+  String get landingWalkHint;
+
+  /// No description provided for @alertLandingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer after landing.'**
+  String get alertLandingBody;
+
+  /// No description provided for @smsCauseLanding.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer after landing at {time}.'**
+  String smsCauseLanding(String time);
+
+  /// No description provided for @settingsLandingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask after landing (testing)'**
+  String get settingsLandingTitle;
+
+  /// No description provided for @settingsLandingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'After a flight, if you stay still or don\'t walk off, it asks whether you\'re OK. If you don\'t answer, it alerts your contacts. Needs the inactivity monitor on.'**
+  String get settingsLandingBody;
+
+  /// No description provided for @settingsLandingWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to answer'**
+  String get settingsLandingWindow;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

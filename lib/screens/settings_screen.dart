@@ -7,6 +7,7 @@ import '../logic/sos_logic.dart';
 import '../logic/activity_profile.dart';
 import '../utils/phone_utils.dart';
 import 'package:oksigenia_device/oksigenia_device.dart';
+import 'package:flutter_background_service/flutter_background_service.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -27,6 +28,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   int _liveTrackingShutdown = 0;
   ActivityProfile _selectedProfile = ActivityProfile.trekking;
   bool _shadowMode = false;
+  bool _landingCheck = false;
+  int _landingWindowS = PreferencesService.defaultLandingWindowS;
 
   @override
   void initState() {
@@ -163,6 +166,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       _liveTrackingShutdown = prefs.getLiveTrackingShutdownMinutes();
       _selectedProfile = prefs.getActivityProfile();
       _shadowMode = prefs.getShadowMode();
+      _landingCheck = prefs.getLandingCheck();
+      _landingWindowS = prefs.getLandingWindowS();
     });
   }
 
@@ -515,6 +520,41 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
               _profileDescription(l10n, _selectedProfile),
               style: const TextStyle(fontSize: 12, color: Colors.white70, fontStyle: FontStyle.italic),
             ),
+
+            // The landing check (issue #14, step 6): only in Paragliding, off
+            // until the pilot's flights tune it.
+            if (_selectedProfile == ActivityProfile.paragliding) ...[
+              const SizedBox(height: 12),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.settingsLandingTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(l10n.settingsLandingBody, style: const TextStyle(fontSize: 13)),
+                value: _landingCheck,
+                onChanged: (v) async {
+                  setState(() => _landingCheck = v);
+                  await PreferencesService().saveLandingCheck(v);
+                  try { FlutterBackgroundService().invoke('landingConfig'); } catch (_) {}
+                },
+              ),
+              if (_landingCheck) ...[
+                const SizedBox(height: 4),
+                Text(l10n.settingsLandingWindow, style: const TextStyle(fontSize: 14)),
+                const SizedBox(height: 6),
+                SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 120, label: Text('2 min')),
+                    ButtonSegment(value: 300, label: Text('5 min')),
+                  ],
+                  selected: {_landingWindowS},
+                  onSelectionChanged: (sel) async {
+                    final int v = sel.first;
+                    setState(() => _landingWindowS = v);
+                    await PreferencesService().saveLandingWindowS(v);
+                    try { FlutterBackgroundService().invoke('landingConfig'); } catch (_) {}
+                  },
+                ),
+              ],
+            ],
 
             const Divider(height: 40),
 

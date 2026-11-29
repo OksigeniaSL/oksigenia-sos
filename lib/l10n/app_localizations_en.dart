@@ -658,6 +658,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get safeDialogConfirm => 'Tell them and stop';
 
   @override
+  String get landingQuestion => 'Did you land safely?';
+
+  @override
+  String get landingWhat => 'You landed and haven\'t walked off.';
+
+  @override
+  String get landingWalkHint => 'If you walk off, I\'ll take it you\'re fine.';
+
+  @override
+  String get alertLandingBody => 'No answer after landing.';
+
+  @override
+  String smsCauseLanding(String time) {
+    return 'No answer after landing at $time.';
+  }
+
+  @override
+  String get settingsLandingTitle => 'Ask after landing (testing)';
+
+  @override
+  String get settingsLandingBody =>
+      'After a flight, if you stay still or don\'t walk off, it asks whether you\'re OK. If you don\'t answer, it alerts your contacts. Needs the inactivity monitor on.';
+
+  @override
+  String get settingsLandingWindow => 'Time to answer';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

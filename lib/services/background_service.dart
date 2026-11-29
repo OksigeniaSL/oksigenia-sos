@@ -16,6 +16,7 @@ import 'package:another_telephony/telephony.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import '../detector/flight_recorder.dart';
+import '../detector/flight_tracker.dart';
 import '../detector/shadow_recorder.dart';
 import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
@@ -42,6 +43,8 @@ const String channelId = 'oksigenia_service';
 const String alarmChannelId = 'oksigenia_alarm';
 const int notificationId = 888;
 const int alarmNotifId = 890;
+// "Did you land safely?" (issue #14).
+const int landingNotifId = 891;
 const int _liveTrackingAlarmId = 891;
 const int _liveTrackingShutdownAlarmId = 892;
 // Only Sylvia reads and writes it: when the shutdown reminder is due (epoch ms).
@@ -310,6 +313,13 @@ void onStart(ServiceInstance service) async {
   // Record mode in Paragliding (lib/detector/flight_recorder.dart): flight
   // phases from the accelerometer, the barometer and the GPS speed.
   FlightRecorder? _flight;
+  // The landing check (issue #14, step 6): on only when the person turns it
+  // on in Paragliding. While the question is open, its deadline and when the
+  // pilot came to a stop.
+  bool _landingCheck = false;
+  int _landingWindowS = PreferencesService.defaultLandingWindowS;
+  DateTime? _landingAskUntil;
+  DateTime? _landingAt;
   StreamSubscription<BarometerEvent>? _baroSub;
   StreamSubscription<Position>? _flightGpsSub;
   Timer? _yellowTimer;
@@ -1618,6 +1628,7 @@ void onStart(ServiceInstance service) async {
           AlertCause.fall => now.difference(_lastImpactAt).inMinutes < 10 ? _lastImpactAt : now,
           AlertCause.inactivity => _lastMovementTime,
           AlertCause.manual => now,
+          AlertCause.landing => _landingAt ?? now,
         };
         await prefs.setInt(PreferencesService.keySosEventMs, eventAt.millisecondsSinceEpoch);
         await prefs.setBool(PreferencesService.keySosEventTest,
@@ -1872,7 +1883,15 @@ void onStart(ServiceInstance service) async {
 
   // Record mode in Paragliding: the flight phases need the walking check, so
   // the sensors run at the full rate there too.
-  bool flightRecordWanted() => _shadowEnabled && activeProfileName == 'paragliding';
+  // The landing check needs the same flight phases.
+  bool flightRecordWanted() =>
+      (_shadowEnabled || _landingCheck) && activeProfileName == 'paragliding';
+
+  void _readLandingSettings(SharedPreferences prefs) {
+    _landingCheck = prefs.getBool(PreferencesService.keyLandingCheck) ?? false;
+    _landingWindowS =
+        prefs.getInt(PreferencesService.keyLandingWindowS) ?? PreferencesService.defaultLandingWindowS;
+  }
 
   void _startSensorListener() {
     if (_accSub != null) return;
@@ -2004,23 +2023,112 @@ void onStart(ServiceInstance service) async {
       // Wall-clock time of the impact, for the file name.
       at: DateTime.now().subtract(Duration(milliseconds: nowMs() - rec.impactAtMs)));
 
+  // ---------------------------------------------------------------------------
+  // "Did you land safely?" (issue #14, step 6). The pilot has _landingWindowS
+  // to answer (5 min by default: 3-4 to reach the phone after landing);
+  // walking off answers it, flying again withdraws it, and no answer leads
+  // into the normal 30 s alarm, as any other cause.
+  // ---------------------------------------------------------------------------
+  void _vibrateLandingAsk() {
+    try { Vibration.vibrate(pattern: [0, 700, 300, 700, 300, 700]); } catch (_) {}
+  }
+
+  Future<void> _showLandingAsk() async {
+    try {
+      await flutterLocalNotificationsPlugin.show(
+        id: landingNotifId,
+        title: _texts['landingQuestion'] ?? 'Did you land safely?',
+        body: _texts['landingWalkHint'] ?? "If you walk off, I'll take it you're fine.",
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            alarmChannelId, 'Oksigenia SOS Alarm',
+            icon: 'ic_stat_oksigenia',
+            ongoing: true,
+            importance: Importance.max,
+            priority: Priority.max,
+            fullScreenIntent: true,
+            category: AndroidNotificationCategory.alarm,
+            color: Color(0xFFFFB21A),
+            playSound: false,
+            enableVibration: false,
+          ),
+        ),
+      );
+    } catch (e) {
+      _logSentinel("SYLVIA FLIGHT: landing question notification failed: $e");
+    }
+  }
+
+  void _openLandingAsk(DateTime landedAt, DateTime until) {
+    _landingAt = landedAt;
+    _landingAskUntil = until;
+    SharedPreferences.getInstance().then((p) async {
+      await p.setInt(PreferencesService.keyLandingAskUntil, until.millisecondsSinceEpoch);
+      await p.setInt(PreferencesService.keyLandingAtMs, landedAt.millisecondsSinceEpoch);
+    }).catchError((_) {});
+    _showLandingAsk();
+    _vibrateLandingAsk();
+    _reproducirConfirmacion();
+    service.invoke('onLandingAsk', {
+      'untilMs': until.millisecondsSinceEpoch,
+      'windowS': _landingWindowS,
+    });
+  }
+
+  void _onLandingAsk(LandingVerdict verdict, int landedAtMs) {
+    if (!_landingCheck || _isAlarmActive || _pausedUntil.isAfter(DateTime.now())) {
+      _flight?.endAsk(nowMs());
+      return;
+    }
+    final DateTime now = DateTime.now();
+    _logSentinel("SYLVIA FLIGHT: asking \"did you land safely?\" (${verdict.name}), "
+        "${_landingWindowS}s to answer");
+    _openLandingAsk(now.subtract(Duration(milliseconds: nowMs() - landedAtMs)),
+        now.add(Duration(seconds: _landingWindowS)));
+  }
+
+  void _endLandingAsk(String reason, {bool tellTracker = true}) {
+    if (_landingAskUntil == null) return;
+    _landingAskUntil = null;
+    if (tellTracker) _flight?.endAsk(nowMs());
+    _logSentinel("SYLVIA FLIGHT: landing question closed ($reason)");
+    try { flutterLocalNotificationsPlugin.cancel(id: landingNotifId); } catch (_) {}
+    try { Vibration.cancel(); } catch (_) {}
+    SharedPreferences.getInstance()
+        .then((p) => p.remove(PreferencesService.keyLandingAskUntil))
+        .catchError((_) => false);
+    service.invoke('onLandingAskEnded', {'reason': reason});
+  }
+
   void _stopFlightRecord() {
     _baroSub?.cancel();
     _baroSub = null;
     _flightGpsSub?.cancel();
     _flightGpsSub = null;
-    if (_flight != null) _logSentinel("SYLVIA FLIGHT: record mode off");
+    if (_flight != null) _logSentinel("SYLVIA FLIGHT: flight phases off");
     _flight = null;
+    _endLandingAsk('flight phases off', tellTracker: false);
   }
 
   void _startFlightRecord() {
-    if (_flight != null) return;
+    if (_flight != null) {
+      _flight!.askEnabled = _landingCheck;
+      return;
+    }
     final FlightRecorder flight = FlightRecorder(
       log: _logSentinel,
-      onTrace: (name, csv) => _saveShadowFile(name, csv),
-    )..reset(nowMs());
+      // Traces only in record mode: the landing check alone keeps no files.
+      onTrace: (name, csv) {
+        if (_shadowEnabled) _saveShadowFile(name, csv);
+      },
+      onAsk: _onLandingAsk,
+      onAskEnded: (reason) => _endLandingAsk(reason, tellTracker: false),
+    )
+      ..reset(nowMs())
+      ..askEnabled = _landingCheck;
     _flight = flight;
-    _logSentinel("SYLVIA FLIGHT: record mode on (paragliding, never sounds)");
+    _logSentinel("SYLVIA FLIGHT: flight phases on (paragliding, "
+        "${_landingCheck ? 'landing check on, ${_landingWindowS}s to answer' : 'record only, never sounds'})");
     _baroSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval).listen(
         (e) => _flight?.onPressure(e.pressure, nowMs()),
         onError: (err) {
@@ -2114,6 +2222,18 @@ void onStart(ServiceInstance service) async {
       // The SOS retry queue, like the beacon, is rescue protocol: a pause does
       // not hold it back.
       _sosRetryTick();
+
+      // The landing question: buzz until answered; no answer in time leads
+      // into the normal alarm, with its 30 s countdown before any SMS.
+      if (_landingAskUntil != null && !_isAlarmActive) {
+        if (DateTime.now().isAfter(_landingAskUntil!)) {
+          _endLandingAsk('no answer');
+          _isAlarmActive = true;
+          _lanzarAlarma(cause: AlertCause.landing);
+        } else {
+          _vibrateLandingAsk();
+        }
+      }
 
       // A1: watchdog de streams. Si el monitoreo está activo pero los sensores
       // llevan >8s mudos (stream muerto por error de plataforma/HAL), resuscribir.
@@ -2344,8 +2464,31 @@ void onStart(ServiceInstance service) async {
         _isMonitoringImpact = savedFall;
         _isMonitoringInactivity = savedInactivity;
         _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _readLandingSettings(prefs);
         _ensureSensorListener();
         _configureShadow();
+        // A landing question open when the service died: still in time, it is
+        // asked again; past its deadline (within the last half hour), nobody
+        // answered, so the alarm goes on as it would have.
+        final int askUntil = prefs.getInt(PreferencesService.keyLandingAskUntil) ?? 0;
+        if (askUntil > 0 && _landingCheck) {
+          final DateTime until = DateTime.fromMillisecondsSinceEpoch(askUntil);
+          final DateTime landedAt = DateTime.fromMillisecondsSinceEpoch(
+              prefs.getInt(PreferencesService.keyLandingAtMs) ?? askUntil);
+          if (until.isAfter(DateTime.now())) {
+            _logSentinel("SYLVIA BOOT: landing question restored "
+                "(${until.difference(DateTime.now()).inSeconds}s left)");
+            _openLandingAsk(landedAt, until);
+          } else {
+            await prefs.remove(PreferencesService.keyLandingAskUntil);
+            if (DateTime.now().difference(until).inMinutes < 30 && !_isAlarmActive) {
+              _logSentinel("SYLVIA BOOT: landing question expired while down → alarm");
+              _landingAt = landedAt;
+              _isAlarmActive = true;
+              _lanzarAlarma(cause: AlertCause.landing);
+            }
+          }
+        }
         if (_isMonitoringInactivity) {
           _scheduleInactivityAlarmClock();
         }
@@ -2503,6 +2646,7 @@ void onStart(ServiceInstance service) async {
         // the sensors start (Paragliding record mode needs the full rate).
         try { await prefs.reload(); } catch (_) {}
         _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _readLandingSettings(prefs);
         _ensureSensorListener();
         _configureShadow();
         if (changed) {
@@ -2568,6 +2712,24 @@ void onStart(ServiceInstance service) async {
     // timer). Without a cause it is an older caller: a fall, as before.
     service.on('startAlarm').listen(
         (event) => _lanzarAlarma(cause: AlertCause.parse(event?['cause'])));
+
+    // The landing question answered on the screen: I'm OK, or help now (the
+    // UI then sends the SOS itself, as "Get help now" on an alarm does).
+    service.on('landingAnswer').listen((event) {
+      _endLandingAsk(event?['sos'] == true ? 'help asked' : 'fine');
+    });
+
+    // The landing check switched in Settings (Paragliding).
+    service.on('landingConfig').listen((event) async {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.reload();
+        _readLandingSettings(prefs);
+      } catch (_) {}
+      _ensureSensorListener();
+      _configureShadow();
+      if (!_landingCheck) _endLandingAsk('landing check off');
+    });
 
     service.on('stopAlarm').listen((event) async {
       _logSentinel("SYLVIA SERVICE: 🛑 Recibida orden de STOP ALARM");
