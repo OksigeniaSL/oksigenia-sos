@@ -2794,11 +2794,12 @@ void onStart(ServiceInstance service) async {
       // vigilar (OksigeniaBootReceiver ya gatea el boot, pero el watchdog u otro
       // camino podrían levantarlo), parar ANTES de mostrar "System Ready" para
       // no mantener el wakelock permanente del plugin drenando batería en vacío.
-      final bool bootBeacon = prefs.getBool('beacon_active') ?? false;
+      // The same list as the watchdog and _shouldStayAlive: a hand-written one
+      // here missed the exit plan, and Sylvia stopped right after the plan
+      // started her (Pixel, 29-11).
+      final bool bootArmed = PreferencesService.armedKeys.any((k) => prefs.getBool(k) ?? false);
       final bool bootAlarm = prefs.getBool('is_alarm_active') ?? false;
-      final bool bootRetry = prefs.getBool(PreferencesService.keySosRetryActive) ?? false;
-      if (!savedFall && !savedInactivity && !_isLiveTrackingActive &&
-          !bootBeacon && !bootAlarm && !bootRetry) {
+      if (!savedFall && !savedInactivity && !_isLiveTrackingActive && !bootArmed) {
         _logSentinel("SYLVIA BOOT: 🌙 Nada activo al arrancar → deteniendo (no revivir en vacío)");
         try { await flutterLocalNotificationsPlugin.cancelAll(); } catch (_) {}
         service.stopSelf();

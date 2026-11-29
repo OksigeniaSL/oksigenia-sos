@@ -533,7 +533,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       // muerta, la UI mentiría mostrando protección inexistente. Revivir el
       // servicio y reenviar config (máx. un intento cada 30s para no
       // encadenar startForegroundService).
-      if (isSystemArmed &&
+      // An exit plan needs Sylvia too: she keeps its reminder and its alarm.
+      if ((isSystemArmed || _planActive) &&
           DateTime.now().difference(_lastServiceRevive).inSeconds > 30) {
         final service = FlutterBackgroundService();
         if (!(await service.isRunning())) {
