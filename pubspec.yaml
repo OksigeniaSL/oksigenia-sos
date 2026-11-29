@@ -30,7 +30,7 @@ dependencies:
   # Sensors & Audio
   sensors_plus: ^7.1.1       
   audioplayers: ^6.8.1       
-  vibration: ^3.1.5          
+  vibration: ^3.2.1          
 
   # State & UI
   shared_preferences: ^2.5.4 
