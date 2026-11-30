@@ -1,0 +1,9 @@
+v4.5.0 — What your contacts get, and an exit plan
+
+- A new SOS text: the cause and the time with its zone, your note, readable coordinates with accuracy and altitude, Google and OpenStreetMap links, and what to do. Two SMS in every language but Russian.
+- After an SOS the screen shows your position in large type (tap to copy) and a button to call the emergency number of the country you are in.
+- "I'm safe" sends one SMS to the contacts who got the SOS, then stops the beacon and the retries.
+- The test SMS says it is a test. Lying still after an SOS: one SOS, then the beacon.
+- When you add a contact, the app offers to text them what they will receive.
+- Exit plan: say when you'll be back and your contacts get an SMS with the time and your route. If you are not back, the app asks you, then raises the alarm. "I'm back" and "+30 min" work from the notification.
+- A new look: its own theme, a status band and a clearer alarm screen.
