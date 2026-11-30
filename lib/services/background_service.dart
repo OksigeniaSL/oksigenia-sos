@@ -538,12 +538,9 @@ void onStart(ServiceInstance service) async {
         .replaceAll('{time}', minutes ? _mmss(s) : '$s s');
   }
 
-  // The alarm's text: with the seconds while the alarm screen is in front;
-  // fixed while the notification carries the siren, whose countdown runs in
-  // Android's own timer (an update would stop the siren).
-  String _alarmBody(int secondsLeft) => _alarmScreenInFront
-      ? _answerBody(secondsLeft)
-      : (_texts['notifAnswerOrAlert'] ?? "Answer or I'll alert your contacts.");
+  // The alarm's text, fixed: its countdown is Android's own timer (see
+  // _alarmNotifDetails).
+  String _alarmBody() => _texts['notifAnswerOrAlert'] ?? "Answer or I'll alert your contacts.";
 
   String _questionFor(AlertCause cause) => cause == AlertCause.landing
       ? (_texts['landingQuestion'] ?? 'Did you land safely?')
@@ -552,44 +549,55 @@ void onStart(ServiceInstance service) async {
   // Loud (alarm channel, heads-up, full screen) until the app's screen is in
   // front; then quiet in the service channel: still in the shade, covering
   // nothing. With [siren] (the alarm, not the landing question) the loud one
-  // is also the siren: the siren channel's sound, looping.
-  NotificationDetails _alarmNotifDetails({required bool fullScreen, required Color color, bool siren = false}) =>
-      _alarmScreenInFront
-          ? NotificationDetails(
-              android: AndroidNotificationDetails(channelId, 'Oksigenia SOS - Active Monitor',
-                  icon: 'ic_stat_oksigenia',
-                  ongoing: true,
-                  importance: Importance.defaultImportance,
-                  priority: Priority.defaultPriority,
-                  category: AndroidNotificationCategory.alarm,
-                  color: color,
-                  playSound: false,
-                  enableVibration: false,
-                  onlyAlertOnce: true))
-          : NotificationDetails(
-              android: AndroidNotificationDetails(
-                  siren ? sirenChannelId : alarmChannelId, siren ? sirenChannel.name : 'Oksigenia SOS Alarm',
-                  icon: 'ic_stat_oksigenia',
-                  ongoing: true,
-                  importance: Importance.max,
-                  priority: Priority.max,
-                  fullScreenIntent: fullScreen,
-                  // Without the alarm category, Do Not Disturb intercepts it and
-                  // suppresses the full-screen alarm (AOSP ZenModeFiltering).
-                  category: AndroidNotificationCategory.alarm,
-                  color: color,
-                  playSound: siren,
-                  sound: siren ? sirenChannel.sound : null,
-                  audioAttributesUsage: siren ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
-                  additionalFlags: siren ? Int32List.fromList(const [_flagInsistent]) : null,
-                  // Android stops a notification's sound at any update to it
-                  // (checked on a Pixel 7a, Android 17, 30-11-2026), so the
-                  // siren one is never updated: Android's timer counts down.
-                  when: siren ? _alarmDeadline?.millisecondsSinceEpoch : null,
-                  usesChronometer: siren && _alarmDeadline != null,
-                  chronometerCountDown: siren && _alarmDeadline != null,
-                  enableVibration: false,
-                  onlyAlertOnce: true));
+  // is also the siren: the siren channel's sound, looping. Android stops a
+  // notification's sound at any update to it (checked on a Pixel 7a, Android
+  // 17, 30-11-2026), so the alarm's notification is never rewritten, loud or
+  // quiet (Jujol, 30-11: one notification wherever it is seen): its countdown
+  // is Android's own timer, and Android takes it away at the deadline, so the
+  // timer never goes below zero.
+  NotificationDetails _alarmNotifDetails({required bool fullScreen, required Color color, bool siren = false}) {
+    final DateTime? deadline = siren ? _alarmDeadline : null;
+    final int? leftMs = deadline?.difference(DateTime.now()).inMilliseconds;
+    final bool timer = deadline != null && leftMs != null && leftMs > 0;
+    return _alarmScreenInFront
+        ? NotificationDetails(
+            android: AndroidNotificationDetails(channelId, 'Oksigenia SOS - Active Monitor',
+                icon: 'ic_stat_oksigenia',
+                ongoing: true,
+                importance: Importance.defaultImportance,
+                priority: Priority.defaultPriority,
+                category: AndroidNotificationCategory.alarm,
+                color: color,
+                playSound: false,
+                enableVibration: false,
+                when: timer ? deadline.millisecondsSinceEpoch : null,
+                usesChronometer: timer,
+                chronometerCountDown: timer,
+                timeoutAfter: timer ? leftMs : null,
+                onlyAlertOnce: true))
+        : NotificationDetails(
+            android: AndroidNotificationDetails(
+                siren ? sirenChannelId : alarmChannelId, siren ? sirenChannel.name : 'Oksigenia SOS Alarm',
+                icon: 'ic_stat_oksigenia',
+                ongoing: true,
+                importance: Importance.max,
+                priority: Priority.max,
+                fullScreenIntent: fullScreen,
+                // Without the alarm category, Do Not Disturb intercepts it and
+                // suppresses the full-screen alarm (AOSP ZenModeFiltering).
+                category: AndroidNotificationCategory.alarm,
+                color: color,
+                playSound: siren,
+                sound: siren ? sirenChannel.sound : null,
+                audioAttributesUsage: siren ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
+                additionalFlags: siren ? Int32List.fromList(const [_flagInsistent]) : null,
+                when: timer ? deadline.millisecondsSinceEpoch : null,
+                usesChronometer: timer,
+                chronometerCountDown: timer,
+                timeoutAfter: timer ? leftMs : null,
+                enableVibration: false,
+                onlyAlertOnce: true));
+  }
 
   // The landing question's chime, every 15 s until it is answered: short, on
   // the alarm stream like the siren, on a player of its own.
@@ -1901,7 +1909,7 @@ void onStart(ServiceInstance service) async {
       await flutterLocalNotificationsPlugin.show(
         id: alarmNotifId,
         title: _questionFor(cause),
-        body: _alarmBody(resumeCountdown ?? 30),
+        body: _alarmBody(),
         notificationDetails: _alarmNotifDetails(fullScreen: true, color: const Color(0xFFD7261E), siren: true),
       );
     } catch (e) {
@@ -1945,23 +1953,30 @@ void onStart(ServiceInstance service) async {
 
       _zombieCountdown--;
 
-      // The seconds in the quiet notification only: the siren one is left
-      // alone, or Android would stop the siren.
-      if (_alarmScreenInFront) {
-        try {
-          flutterLocalNotificationsPlugin.show(
-            id: alarmNotifId,
-            title: _questionFor(cause),
-            body: _answerBody(_zombieCountdown),
-            notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E), siren: true),
-          );
-        } catch (_) {}
-      }
+      // The notification is not rewritten: Android's timer counts down.
 
       if (_zombieCountdown <= 0) {
         timer.cancel();
         try { await _detenerSonido(); } catch (_) {}
         Vibration.cancel();
+        // From the alarm to the SOS (Jujol, 30-11): the alarm's notification
+        // is gone (Android took it at the deadline, or _detenerSonido did) and
+        // the status one says it is sending, until it says how it went.
+        try {
+          await flutterLocalNotificationsPlugin.show(
+            id: notificationId,
+            title: _texts['alarmSendingNow'] ?? 'Sending alert…',
+            body: null,
+            notificationDetails: const NotificationDetails(
+                android: AndroidNotificationDetails(
+                    channelId, 'Oksigenia SOS',
+                    icon: 'ic_stat_oksigenia',
+                    ongoing: true,
+                    importance: Importance.high,
+                    color: Color(0xFFD7261E),
+                    category: AndroidNotificationCategory.alarm)),
+          );
+        } catch (_) {}
 
         int sentCount = 0;
         try {
@@ -3172,7 +3187,7 @@ void onStart(ServiceInstance service) async {
           await flutterLocalNotificationsPlugin.show(
             id: alarmNotifId,
             title: _questionFor(_alarmCause),
-            body: _alarmBody(_zombieCountdown),
+            body: _alarmBody(),
             notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E), siren: true),
           );
         } catch (_) {}
