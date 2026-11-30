@@ -6,4 +6,5 @@ v4.4.0 — Gasta menos batería, se hace notar en silencio total y trae un modo 
 - Consejos y un botón para la marca de tu móvil, para que no cierre la app, y un aviso si Android puede pausarla tras meses sin abrirla.
 - El último SMS antes de quedarse sin batería sale al 8 %, también con la app cerrada. Tras un reinicio durante una alarma, la cuenta atrás vuelve entera.
 - Una franja dice qué te está protegiendo, con palabras claras.
+- La baliza ya no reenvía como «seguimiento» la posición de un SOS anterior.
 - Un permiso nuevo, que solo se usa si lo concedes: el acceso a «No molestar» (Android 14 y anteriores).

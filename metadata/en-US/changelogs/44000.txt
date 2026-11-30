@@ -6,4 +6,5 @@ v4.4.0 — Lighter on the battery, heard in total silence, and a record mode for
 - Advice and a button for your phone's brand so it doesn't close the app, and a warning if Android may pause it after months unused.
 - The last SMS before the battery dies leaves at 8 %, also with the app closed. After a reboot during an alarm the countdown starts again in full.
 - A status band says what is protecting you, in plain words.
+- The beacon no longer sends an earlier SOS position again as a "follow-up".
 - One new permission, used only if you grant it: Do Not Disturb access (Android 14 and earlier).
