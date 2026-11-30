@@ -1,0 +1,22 @@
+name: oksigenia_device
+description: >-
+  Oksigenia SOS's own Android bridge for what no published plugin offers and
+  the background service (Sylvia) needs: the Do Not Disturb state, the torch,
+  and lifting Do Not Disturb during an alarm on Android 14 and earlier.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.oksigenia.device
+        pluginClass: OksigeniaDevicePlugin

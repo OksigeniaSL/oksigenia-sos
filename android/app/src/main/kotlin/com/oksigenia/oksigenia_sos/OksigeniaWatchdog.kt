@@ -45,16 +45,26 @@ class OksigeniaWatchdog : BroadcastReceiver() {
         private const val REQUEST_CODE = 7301
         private const val SERVICE = "id.flutter.flutter_background_service.BackgroundService"
 
-        /** Same conditions as OksigeniaBootReceiver. */
+        /**
+         * What keeps the service alive: any of these true. The one list for the
+         * watchdog and OksigeniaBootReceiver; Dart has the same one in
+         * PreferencesService.armedKeys, and test/armed_keys_test.dart fails if
+         * they differ. A new kind of watch is added in both, or Android will not
+         * bring the service back for it.
+         */
+        val ARMED_KEYS = listOf(
+            "flutter.fall_detection_enabled",
+            "flutter.inactivity_monitor_enabled",
+            "flutter.live_tracking_enabled",
+            "flutter.beacon_active",
+            "flutter.is_alarm_active",
+            "flutter.sos_retry_active",
+        )
+
         fun somethingArmed(context: Context): Boolean {
             // Flutter's shared_preferences live in this file, keys prefixed "flutter.".
             val p = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
-            return p.getBoolean("flutter.fall_detection_enabled", false) ||
-                p.getBoolean("flutter.inactivity_monitor_enabled", false) ||
-                p.getBoolean("flutter.live_tracking_enabled", false) ||
-                p.getBoolean("flutter.beacon_active", false) ||
-                p.getBoolean("flutter.is_alarm_active", false) ||
-                p.getBoolean("flutter.sos_retry_active", false)
+            return ARMED_KEYS.any { p.getBoolean(it, false) }
         }
 
         // Only our own services are listed, which is all this needs. Checked

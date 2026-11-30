@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
+import 'package:oksigenia_sos/logic/alert_cause_texts.dart';
 import 'package:vibration/vibration.dart';
 
 class AlarmScreen extends StatefulWidget {
@@ -100,16 +101,8 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     final bool isSending = logic.status == SOSStatus.scanning;
     final bool isError = logic.status == SOSStatus.error;
 
-    String titleText = "SOS";
-    String bodyText = l10n.alertSendingIn;
-
-    if (logic.lastTrigger == AlertCause.fall) {
-      titleText = l10n.alertFallDetected;
-      bodyText = l10n.alertFallBody;
-    } else if (logic.lastTrigger == AlertCause.inactivity) {
-      titleText = l10n.alertInactivityDetected;
-      bodyText = l10n.alertInactivityBody;
-    }
+    String titleText = alertTitle(l10n, logic.lastTrigger) ?? "SOS";
+    String bodyText = alertBody(l10n, logic.lastTrigger) ?? l10n.alertSendingIn;
 
     if (isError) {
       titleText = l10n.alarmSendFailed;

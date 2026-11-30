@@ -15,7 +15,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Système Oksigenia Prêt.';
+  String get statusReady => 'Protégé';
 
   @override
   String get statusConnecting => 'Connexion satellites...';
@@ -304,6 +304,113 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutTitle => 'À propos';
+
+  @override
+  String get menuShareLog => 'Partager le journal';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Pour signaler un problème. Numéros masqués, positions arrondies à environ 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Il n\'y a pas encore de journal.';
+
+  @override
+  String get shadowModeTitle => 'Mode enregistrement (bêta)';
+
+  @override
+  String get shadowModeBody =>
+      'Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute. Ne sonne jamais et ne change pas l\'alarme. Consomme un peu plus de batterie et jusqu\'à 25 Mo. S\'envoie avec « Partager le journal ». En Parapente, il note le vol : décollage, atterrissage et s\'il aurait posé la question (activez le Moniteur d\'Inactivité).';
+
+  @override
+  String get homeAlertDndSilent =>
+      '« Ne pas déranger » coupe tout : l\'alarme ne sonnera pas. Touchez pour corriger.';
+
+  @override
+  String get dndDialogTitle => 'L\'alarme ne peut pas sonner';
+
+  @override
+  String get dndDialogBody =>
+      '« Ne pas déranger » est en silence total (ou dans un mode qui ne laisse pas passer les alarmes). Android coupe alors toute alarme, la vibration et l\'écran. Le SMS de SOS part quand même à la fin du compte à rebours, et la lampe torche clignote pendant l\'alarme. Laissez passer les alarmes dans les réglages de « Ne pas déranger ».';
+
+  @override
+  String get dndOpenSettings => 'Réglages « Ne pas déranger »';
+
+  @override
+  String get dndAllowAccess => 'Laisser passer l\'alarme';
+
+  @override
+  String get dndAccessExplain =>
+      'Sur cette version d\'Android, l\'application peut passer outre « Ne pas déranger » pendant que son alarme sonne, si vous lui donnez l\'accès à « Ne pas déranger ».';
+
+  @override
+  String get backstopTitle => 'Oksigenia SOS a cessé de surveiller';
+
+  @override
+  String get backstopBody =>
+      'Android a fermé l\'application. Ouvrez-la pour être de nouveau protégé.';
+
+  @override
+  String get keepAliveTitle => 'Empêcher Android de la fermer';
+
+  @override
+  String get keepAliveIntro =>
+      'Certains téléphones ferment les applications en arrière-plan même avec la batterie sans restriction, et la protection s\'arrête sans prévenir.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung : Paramètres › Batterie › Limites d\'utilisation en arrière-plan › « Applications jamais mises en veille », et ajoutez Oksigenia SOS. Dans la batterie de l\'application, « Sans restriction ».';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi et POCO : activez son « Démarrage automatique », mettez son économiseur de batterie sur « Sans restriction » et verrouillez-la avec le cadenas dans les applications récentes.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei et Honor : dans « Lancement des applications », gérez-la manuellement avec les trois interrupteurs activés, et verrouillez-la avec le cadenas dans les applications récentes.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme et OnePlus : autorisez le démarrage automatique et l\'activité en arrière-plan, et n\'optimisez pas sa batterie. Vérifiez-le après chaque mise à jour.';
+
+  @override
+  String get keepAliveOther =>
+      'Dans la batterie de l\'application, « Sans restriction ». Si vous utilisez l\'économiseur extrême, ajoutez-la aux applications essentielles.';
+
+  @override
+  String get keepAliveOpenSettings => 'Ouvrir les réglages';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android peut la mettre en pause et lui retirer ses autorisations si vous ne l\'ouvrez pas pendant des mois.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android ne la mettra pas en pause même si vous ne l\'ouvrez pas.';
+
+  @override
+  String get keepAliveUnusedFix => 'L\'éviter';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android peut mettre Oksigenia en pause si vous ne l\'ouvrez pas pendant des mois. Touchez pour l\'éviter.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Protégé · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Capteur';
+
+  @override
+  String get indicatorNoSensor => 'Pas de capteur';
+
+  @override
+  String get gpsSearching => 'Recherche…';
+
+  @override
+  String get gpsNoPermission => 'Sans autorisation';
 
   @override
   String get aboutVersion => 'Version';
@@ -642,7 +749,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Adapte la détection du Smart Sentinel à votre sport. Choisissez le plus proche — un mauvais profil provoque des fausses alarmes ou rate de vraies chutes.';
+      'Choisissez l\'activité la plus proche de la vôtre : elle décide quel choc compte comme une chute et combien de temps attendre avant l\'alarme.';
 
   @override
   String get profileTrekking => 'Randonnée';
@@ -702,17 +809,16 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Observ ${obs}s · GPS $gps';
+    return 'Alarme si vous restez immobile $obs s après un choc de $imp G · GPS toutes les $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact OFF · GPS $gps';
+    return 'Pas de détection de chute · GPS toutes les $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'NON ARMÉ — touchez un interrupteur ci-dessous pour activer';
+  String get homeAlertNotArmed => 'Non protégé · activez une alerte ci-dessous';
 
   @override
   String get homeAlertSensorPermDenied => 'Permission capteurs refusée';

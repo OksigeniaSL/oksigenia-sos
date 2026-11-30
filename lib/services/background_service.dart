@@ -15,11 +15,16 @@ import 'package:geolocator/geolocator.dart';
 import 'package:another_telephony/telephony.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import '../detector/flight_recorder.dart';
+import '../detector/shadow_recorder.dart';
+import '../detector/smart_sentinel.dart';
 import '../logic/activity_profile.dart';
+import '../logic/alert_cause.dart';
 import '../utils/beacon_fix.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
 import 'package:oksigenia_sms/oksigenia_sms.dart';
+import 'package:oksigenia_device/oksigenia_device.dart';
 import '../utils/geo_links.dart';
 import '../utils/inactivity_backstop.dart';
 import '../utils/sms_budget.dart';
@@ -158,11 +163,6 @@ const int _beaconMinIntervalSeconds = 300;
 const int _beaconMaxUpdates = 20;
 const int _beaconWindowSeconds = 14400;
 
-// The alarm causes Sylvia knows. Anything else (a missing or older value)
-// counts as a fall, the previous default.
-String _alarmCause(Object? raw) =>
-    (raw == 'inactivity' || raw == 'manual') ? raw as String : 'fall';
-
 // Variables Globales
 Timer? _zombieTimer;
 DateTime _lastStopTimestamp = DateTime.fromMillisecondsSinceEpoch(0);
@@ -287,13 +287,26 @@ void onStart(ServiceInstance service) async {
   double _cvUpperBound = 1.30;
   bool _impactDetectionEnabled = true;
   double _lastG = 1.0;
-  final List<double> _gBuffer = [];
-  // Effective sample rate of the userAccelerometer stream. Android negotiates
-  // SensorInterval.gameInterval (~50Hz target) but actually delivers anywhere
-  // from 50–200Hz. Updated once per second from inside the listener.
-  double _measuredHz = 50.0;
+  // Smart Sentinel (lib/detector/smart_sentinel.dart): the horizontal-G buffer
+  // and the measured sample rate live in it. Its clock is monotonic: a change
+  // of the wall clock must not move the warm-up or the raw-peak window.
+  final Stopwatch _monoClock = Stopwatch()..start();
+  int nowMs() => _monoClock.elapsedMilliseconds;
+  final ImpactDetector _detector = ImpactDetector(log: _logSentinel);
   bool _sentinelYellow = false;
-  int _yellowCountdown = 60;
+  // Whether the sensors run at the fall-detection rate (see _startSensorListener).
+  bool _sensorRateFast = true;
+  // Record mode (lib/detector/shadow_recorder.dart): a 4 G detector that never
+  // sounds, for the detector study. On when the person turns it on in settings
+  // and the profile detects impacts.
+  ShadowRecorder? _shadow;
+  bool _shadowEnabled = false;
+  String _shadowProfile = '';
+  // Record mode in Paragliding (lib/detector/flight_recorder.dart): flight
+  // phases from the accelerometer, the barometer and the GPS speed.
+  FlightRecorder? _flight;
+  StreamSubscription<BarometerEvent>? _baroSub;
+  StreamSubscription<Position>? _flightGpsSub;
   Timer? _yellowTimer;
   Timer? _shieldTimer;
 
@@ -306,6 +319,17 @@ void onStart(ServiceInstance service) async {
   // no pedir un fix en frío con 5s de margen justo cuando sale el SOS.
   StreamSubscription<Position>? _warmGpsSub;
   Position? _warmPos;
+  // Breadcrumb (decision 5, 28-11-2026): a position every ~2 min while something
+  // is armed, so the SOS has a recent one even when the fall happens where there
+  // is no sky. The UI no longer runs a GPS in the background; this replaces it
+  // for a fraction of the cost. Only after the phone moved (a still phone is
+  // where its last crumb says), and backing off up to 10 min while no fix comes
+  // (indoors), so the GPS is not kept on for nothing.
+  Position? _crumbPos;
+  DateTime _lastCrumbTry = DateTime.fromMillisecondsSinceEpoch(0);
+  int _crumbWaitSeconds = 120;
+  bool _crumbBusy = false;
+  bool _movedSinceCrumb = true;
   // A3: throttle del sondeo GPS del beacon + guard de tick concurrente.
   DateTime _beaconLastProbe = DateTime.fromMillisecondsSinceEpoch(0);
   bool _beaconTickBusy = false;
@@ -336,6 +360,62 @@ void onStart(ServiceInstance service) async {
   // ---------------------------------------------------------------------------
   // 1. GESTIÓN DE AUDIO ROBUSTA (Crear y Destruir)
   // ---------------------------------------------------------------------------
+
+  // Do Not Disturb in total silence (or a mode that does not let alarms
+  // through) leaves the siren mute, the phone still and the screen dark
+  // (Enrique's decision of 28-11-2026: the alarm has to make itself noticed).
+  // On Android 14 and earlier, with the access granted, Do Not Disturb lets
+  // alarms through while the alarm lasts and goes back to what it was; from
+  // Android 15 no app can change it, so the torch flashes instead. The SOS SMS
+  // leaves either way.
+  Timer? _strobeTimer;
+  bool _torchOn = false;
+  int? _dndLiftedFrom;
+
+  Future<void> _alarmBreaksSilence() async {
+    final DndState? dnd = await OksigeniaDevice.dndState();
+    if (dnd == null || !dnd.blocksAlarm) return;
+    _logSentinel("SYLVIA ALARM: Do Not Disturb blocks the siren (filter ${dnd.filter}, Android SDK ${dnd.sdk})");
+    if (dnd.canLift) {
+      _dndLiftedFrom = await OksigeniaDevice.liftDnd();
+      if (_dndLiftedFrom != null) {
+        // Also in prefs: a respawn in the middle of the alarm must still put
+        // Do Not Disturb back when it ends.
+        try {
+          (await SharedPreferences.getInstance()).setInt('dnd_lifted_from', _dndLiftedFrom!);
+        } catch (_) {}
+        _logSentinel("SYLVIA ALARM: Do Not Disturb set to alarms only while the alarm lasts");
+        return;
+      }
+    }
+    _strobeTimer?.cancel();
+    _strobeTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      _torchOn = !_torchOn;
+      OksigeniaDevice.torch(_torchOn);
+    });
+    _logSentinel("SYLVIA ALARM: torch flashing instead of the siren");
+  }
+
+  Future<void> _alarmSilenceEnds() async {
+    final bool wasStrobing = _strobeTimer != null;
+    _strobeTimer?.cancel();
+    _strobeTimer = null;
+    if (wasStrobing || _torchOn) {
+      _torchOn = false;
+      await OksigeniaDevice.torch(false);
+    }
+    int? previous = _dndLiftedFrom;
+    _dndLiftedFrom = null;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      previous ??= prefs.getInt('dnd_lifted_from');
+      if (previous != null) await prefs.remove('dnd_lifted_from');
+    } catch (_) {}
+    if (previous != null) {
+      await OksigeniaDevice.restoreDnd(previous);
+      _logSentinel("SYLVIA ALARM: Do Not Disturb back as it was");
+    }
+  }
   
   Future<void> _reproducirSonidoAlarma() async {
     try {
@@ -349,7 +429,13 @@ void onStart(ServiceInstance service) async {
       
       await _audioPlayer!.setAudioContext(AudioContext(
         android: AudioContextAndroid(
-            isSpeakerphoneOn: true,
+            // false: an alarm-usage sound already plays on the speaker, also
+            // with headphones plugged in. audioplayers still calls setMode and
+            // setSpeakerphoneOn whenever a context is applied, whatever the
+            // values, and Android refuses both without MODIFY_AUDIO_SETTINGS:
+            // the warning in the log is harmless (the siren sounds; checked on
+            // a Pixel 7a, 28-11-2026) and not worth a permission.
+            isSpeakerphoneOn: false,
             stayAwake: true,
             contentType: AndroidContentType.sonification,
             usageType: AndroidUsageType.alarm,
@@ -366,6 +452,8 @@ void onStart(ServiceInstance service) async {
   }
 
   Future<void> _detenerSonido() async {
+    // Every end of an alarm passes here: the torch off, Do Not Disturb back.
+    try { await _alarmSilenceEnds(); } catch (_) {}
     final player = _audioPlayer;
     _audioPlayer = null;
     try { await player?.stop(); } catch (_) {}
@@ -431,9 +519,12 @@ void onStart(ServiceInstance service) async {
         limitSeconds: _inactivityLimitSeconds,
         now: DateTime.now());
     // It shows when Sylvia is not there to raise the alarm, so it must not
-    // promise a countdown ("hold to cancel"): it asks, and a tap opens the app.
-    final String title = "🚨 ${_texts['alertInactivityDetected'] ?? 'INACTIVITY DETECTED!'}";
-    final String body = _texts['alertInactivityBody'] ?? 'No movement detected. Are you okay?';
+    // promise a countdown ("hold to cancel"), and it must not claim there was
+    // no movement either: nobody was watching (decision 6, 28-11-2026). It
+    // says what is true and a tap opens the app; the restarted Sylvia then
+    // watches 45 s before any alarm (lastMovementAfterMissedBackstop).
+    final String title = "⚠️ ${_texts['backstopTitle'] ?? 'Oksigenia SOS stopped watching'}";
+    final String body = _texts['backstopBody'] ?? 'Android closed the app. Open it to be protected again.';
     return backstopOp(() async {
       final prefs = await SharedPreferences.getInstance();
       try {
@@ -585,6 +676,83 @@ void onStart(ServiceInstance service) async {
           .replaceAll('{sent}', '$reached')
           .replaceAll('{total}', '$total');
 
+  // The last SMS before the battery dies: Sylvia's own, so it leaves also
+  // with the app closed (before, only the UI sent it, and only while alive).
+  // Once per discharge: the mark clears when the battery is back over 20 %.
+  // Not while charging. Checked once a minute from the 5 s checker. At 8 %, not
+  // 5: in the cold the last few percent go in minutes (26-11 study, B4-8).
+  DateTime lastBatteryCheck = DateTime.fromMillisecondsSinceEpoch(0);
+  bool dyingGaspBusy = false;
+
+  Future<void> maybeDyingGasp() async {
+    if (dyingGaspBusy) return;
+    final DateTime now = DateTime.now();
+    if (now.difference(lastBatteryCheck).inSeconds < 60) return;
+    lastBatteryCheck = now;
+    dyingGaspBusy = true;
+    try {
+      // As the status bar shows it (the sticky battery intent): battery_plus
+      // reads a fuel-gauge property some phones do not report.
+      final battery = await OksigeniaDevice.battery();
+      final int level = battery?.percent ?? await _battery.batteryLevel;
+      final prefs = await SharedPreferences.getInstance();
+      final bool sentAlready = prefs.getBool(PreferencesService.keyDyingGaspSent) ?? false;
+      if (level > 20) {
+        if (sentAlready) await prefs.setBool(PreferencesService.keyDyingGaspSent, false);
+        return;
+      }
+      if (level > 8 || sentAlready) return;
+      if (battery != null) {
+        if (battery.charging) return;
+      } else {
+        final BatteryState state = await _battery.batteryState;
+        if (state == BatteryState.charging || state == BatteryState.full) return;
+      }
+
+      await prefs.reload();
+      final List<String> recipients = prefs.getStringList(PreferencesService.keyContacts) ?? [];
+      if (recipients.isEmpty) return;
+      _logSentinel("SYLVIA BATTERY: 🪫 $level% → last SMS before the battery dies");
+
+      String msg = _texts['smsDyingGasp'] ?? 'BATT <5%. Bye. Loc:';
+      if (msg.isEmpty) msg = 'BATT <5%. Bye. Loc:';
+      Position? pos;
+      try {
+        pos = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+                accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 10)));
+      } catch (_) {
+        Position? last;
+        try { last = await Geolocator.getLastKnownPosition(); } catch (_) {}
+        final Position? crumb = _crumbPos;
+        pos = (crumb != null && (last == null || crumb.timestamp.isAfter(last.timestamp)))
+            ? crumb
+            : last;
+      }
+      // Without any fix this used to send links to 0,0 (Gulf of Guinea).
+      if (pos != null) {
+        final int fixAgeSec = DateTime.now().difference(pos.timestamp).inSeconds;
+        msg += "\n${geoLinks(pos.latitude, pos.longitude)}";
+        if (fixAgeSec > 90) msg += "\n${(fixAgeSec / 60).round()}min";
+      } else {
+        msg += "\n(No Loc)";
+      }
+
+      int sent = 0;
+      for (final String number in recipients) {
+        if (await _sendSmsTracked(normalizePhoneE164(number), msg)) sent++;
+      }
+      _logSentinel("SYLVIA BATTERY: last SMS sent to $sent of ${recipients.length}");
+      // Only marked after a real send: without coverage it tries again next
+      // minute, while there is battery left.
+      if (sent > 0) await prefs.setBool(PreferencesService.keyDyingGaspSent, true);
+    } catch (e) {
+      _logSentinel("SYLVIA BATTERY: last SMS failed: $e");
+    } finally {
+      dyingGaspBusy = false;
+    }
+  }
+
   Future<void> _sendLiveTrackingSMS({bool isCheckin = false}) async {
     if (_recipients.isEmpty) {
       final prefs = await SharedPreferences.getInstance();
@@ -717,8 +885,11 @@ void onStart(ServiceInstance service) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.reload();
-      if (prefs.getBool('beacon_active') ?? false) return true;
-      if (prefs.getBool(PreferencesService.keySosRetryActive) ?? false) return true;
+      // The same list the Kotlin watchdog and boot receiver read: stopping
+      // while any of these is true would only have Android start it again.
+      for (final key in PreferencesService.armedKeys) {
+        if (prefs.getBool(key) ?? false) return true;
+      }
     } catch (_) {
       return true; // si no se pueden leer prefs, pecar de seguir viva
     }
@@ -767,6 +938,8 @@ void onStart(ServiceInstance service) async {
     _logSentinel("SYLVIA SERVICE: 🌙 Nada activo ($reason) → deteniendo servicio y liberando wakelock");
     _accSub?.cancel(); _accSub = null;
     _rawAccSub?.cancel(); _rawAccSub = null;
+    _baroSub?.cancel(); _baroSub = null; // record mode in Paragliding
+    _flightGpsSub?.cancel(); _flightGpsSub = null;
     _inactivityCheckTimer?.cancel();
     _zombieTimer?.cancel();
     _yellowTimer?.cancel();
@@ -845,6 +1018,27 @@ void onStart(ServiceInstance service) async {
     _warmGpsSub = null;
   }
 
+  Future<void> _maybeTakeCrumb() async {
+    if (_crumbBusy || !_movedSinceCrumb || _warmGpsSub != null) return;
+    final DateTime now = DateTime.now();
+    if (now.difference(_lastCrumbTry).inSeconds < _crumbWaitSeconds) return;
+    _crumbBusy = true;
+    _lastCrumbTry = now;
+    // Movement during this fix counts for the next one.
+    _movedSinceCrumb = false;
+    try {
+      _crumbPos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 30)));
+      _crumbWaitSeconds = 120;
+    } catch (_) {
+      _movedSinceCrumb = true;
+      _crumbWaitSeconds = (_crumbWaitSeconds * 2).clamp(120, 600);
+    } finally {
+      _crumbBusy = false;
+    }
+  }
+
   // The SOS text with the best position available now. Shared by the first
   // send and by every retry, so a retry carries a fresh fix, not the old one.
   Future<(String, Position?)> _composeSosBody() async {
@@ -879,7 +1073,15 @@ void onStart(ServiceInstance service) async {
               locationSettings: const LocationSettings(
                   accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)));
         } catch (_) {
-          sosPos = await Geolocator.getLastKnownPosition();
+          Position? last;
+          try { last = await Geolocator.getLastKnownPosition(); } catch (_) {}
+          // The breadcrumb is ours and GPS-grade: it wins unless the system
+          // holds a newer position. Either way the SMS says how old it is.
+          final Position? crumb = _crumbPos;
+          sosPos = (crumb != null &&
+                  (last == null || crumb.timestamp.isAfter(last.timestamp)))
+              ? crumb
+              : last;
           posIsStale = sosPos != null;
         }
       }
@@ -1305,9 +1507,9 @@ void onStart(ServiceInstance service) async {
   // resumeCountdown: segundos restantes al reanudar una alarma que sobrevivió
   // a un respawn del servicio (Android mató el isolate a mitad de cuenta atrás).
   //
-  // cause: 'fall', 'inactivity' or 'manual' (an SOS the user started from the
-  // UI). It names the alarm in the notification and travels to the UI.
-  Future<void> _lanzarAlarma({int? resumeCountdown, String cause = 'fall'}) async {
+  // cause (lib/logic/alert_cause.dart): it names the alarm in the notification
+  // and travels to the UI by name.
+  Future<void> _lanzarAlarma({int? resumeCountdown, AlertCause cause = AlertCause.fall}) async {
     // B6: guard de reentrada. Un segundo startAlarm con la cuenta atrás ya en
     // curso la reiniciaba a 30s. Me apoyo en el timer (no en _isAlarmActive, que
     // los llamantes internos fijan ANTES de llamar aquí). Se permite reentrar
@@ -1321,11 +1523,8 @@ void onStart(ServiceInstance service) async {
     _isAlarmActive = true;
     // What the notification says about this alarm. It used to say "impact
     // detected" for an inactivity alarm and for a manual SOS too.
-    final String causeText = switch (cause) {
-      'inactivity' => _texts['alertInactivityDetected'] ?? 'INACTIVITY DETECTED!',
-      'manual' => 'SOS',
-      _ => _texts['alertFallDetected'] ?? 'IMPACT DETECTED!',
-    };
+    final String causeText = (cause.titleKey != null ? _texts[cause.titleKey!] : null) ??
+        cause.fallbackTitle;
     final String holdText = _texts['holdToCancel'] ?? 'Hold to cancel';
     // A2: calentar el GPS ya — la cuenta atrás de 30s es la ventana de warmup.
     _startGpsWarmup();
@@ -1336,6 +1535,13 @@ void onStart(ServiceInstance service) async {
     if (_isLiveTrackingActive) {
       print("SYLVIA: 📍 Live Tracking paused during SOS");
     }
+
+    // Do Not Disturb first, before the notification: if it can be lifted, the
+    // full-screen alarm then gets through and lights the screen. Bounded, so a
+    // stuck platform call never holds the countdown back.
+    try {
+      await _alarmBreaksSilence().timeout(const Duration(milliseconds: 800));
+    } catch (_) {}
 
     // Cada paso va en su propio try: un fallo en prefs, notificación, audio o
     // vibración no puede impedir que el zombie timer (el que acaba enviando el
@@ -1351,7 +1557,7 @@ void onStart(ServiceInstance service) async {
         await prefs.setInt('alarm_start_timestamp', DateTime.now().millisecondsSinceEpoch);
         // With the UI closed nobody else writes it, and a respawn (or the UI,
         // when it opens) would name the alarm after the previous one.
-        await prefs.setString(PreferencesService.keyAlarmCause, cause);
+        await prefs.setString(PreferencesService.keyAlarmCause, cause.name);
       }
       await prefs.setBool('is_alarm_active', true);
     } catch (e) {
@@ -1395,7 +1601,7 @@ void onStart(ServiceInstance service) async {
       // se degrada al parar), así que es redundante.
       // M7: la causa acompaña al evento; sin ella la UI mostraba SIEMPRE "caída"
       // aunque la alarma fuese por inactividad.
-      service.invoke("onAlarmTriggered", {"cause": cause});
+      service.invoke("onAlarmTriggered", {"cause": cause.name});
     } catch (e) {
       print("SYLVIA: ❌ onAlarmTriggered: $e");
     }
@@ -1429,7 +1635,7 @@ void onStart(ServiceInstance service) async {
           title: "${_texts['alertSendingIn']} $_zombieCountdown s",
           // The countdown replaces the title one second in: the cause stays
           // readable here for the rest of the pre-alert.
-          body: cause == 'manual' ? holdText : "$causeText · $holdText",
+          body: cause.titleKey == null ? holdText : "$causeText · $holdText",
           notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
                   alarmChannelId, 'Oksigenia SOS Alarm',
@@ -1539,458 +1745,263 @@ void onStart(ServiceInstance service) async {
     final bool wasYellow = _sentinelYellow;
     _sentinelYellow = false;
     _yellowTimer?.cancel();
-    _yellowCountdown = _observationSeconds;
-    _gBuffer.clear();
+    _detector.clearBuffer();
     _writeWidgetState('green');
     if (wasYellow) service.invoke("sentinelGreen");
   }
 
-  // Cadence-CV "is the user alive and walking" check.
-  // Operates on horizontal-G buffer (effX² + effY², Z removed). Resting value
-  // ~1.0; walking peaks oscillate above. Z is excluded because the Pixel 8
-  // bias filter distorts vertical signal during gait — see _startSensorListener.
-  // 2-second analysis window for stable cadence stats:
-  //   - >= 4 crossings of 1.12 (above hand-tremor noise; real walking peaks ~1.3-1.5G)
-  //   - frequency >= 1.0 Hz (slow walking with heavy load is ~1-1.3Hz; pendulum still <1Hz)
-  //   - CV of inter-crossing intervals in [0.05, 1.30]
-  //       <0.05 = too regular = mechanical/pendulum
-  //       >1.30 = chaotic/random (pure vibration, vehicle on rough road)
-  //   Empirical CV from real-life logs (Pixel 7+8, phone in back pocket, walking
-  //   + stairs): median ~1.1, range 0.81–1.71. Original 0.85 cap was tuned for
-  //   trunk-mounted wearables (Bourke 2007). Smartphones in pockets see fabric
-  //   damping + secondary microimpacts that legitimately raise CV.
-  // Window length is fixed at ~2s of *real* samples — uses _measuredHz updated
-  // by the sensor listener so timing math doesn't depend on Android delivering
-  // exactly 50Hz on every device.
-  List<int> _crossingsOver(List<double> samples, double threshold) {
-    final List<int> idx = [];
-    bool above = samples[0] > threshold;
-    for (int i = 1; i < samples.length; i++) {
-      final bool curr = samples[i] > threshold;
-      if (curr != above) {
-        idx.add(i);
-        above = curr;
-      }
-    }
-    return idx;
-  }
-
-  bool _isRhythmicMovement() {
-    final int targetWindowSamples = (_measuredHz * 2).round().clamp(50, 400);
-    if (_gBuffer.length < targetWindowSamples) return false;
-    final recent = _gBuffer.length > targetWindowSamples
-        ? _gBuffer.sublist(_gBuffer.length - targetWindowSamples)
-        : List<double>.from(_gBuffer);
-
-    // Window stats. Mean is also the adaptive crossing threshold below.
-    final double meanH = recent.reduce((a, b) => a + b) / recent.length;
-    final double varH = recent
-            .map((v) => (v - meanH) * (v - meanH))
-            .reduce((a, b) => a + b) /
-        recent.length;
-    final double stdH = sqrt(varH);
-    double minH = recent[0];
-    double maxH = recent[0];
-    for (final v in recent) {
-      if (v < minH) minH = v;
-      if (v > maxH) maxH = v;
-    }
-    final String stats =
-        "mean=${meanH.toStringAsFixed(2)} std=${stdH.toStringAsFixed(2)} min=${minH.toStringAsFixed(2)} max=${maxH.toStringAsFixed(2)}";
-
-    // Primary detector: crossings over fixed 1.12 — walking baseline.
-    // Adaptive fallback: when running keeps horizontalG persistently above
-    // 1.12 (mean >1.5 = clearly elevated regime), recompute crossings over
-    // the moving mean to catch the cadence still embedded in the high-G
-    // oscillation. Validated against P8 logs 2026-04-30 and 2026-05-15.
-    const double rhythmThreshold = 1.12;
-    List<int> crossingIdx = _crossingsOver(recent, rhythmThreshold);
-    bool usingAdaptive = false;
-
-    if (crossingIdx.length < 4 && meanH > 1.5) {
-      final adaptiveIdx = _crossingsOver(recent, meanH);
-      if (adaptiveIdx.length >= 4) {
-        crossingIdx = adaptiveIdx;
-        usingAdaptive = true;
-      }
-    }
-    final String mode = usingAdaptive ? "[adapt]" : "[fixed]";
-
-    final int crossings = crossingIdx.length;
-    if (crossings < 4) {
-      _logSentinel("SYLVIA RHYTHM: $mode crossings=$crossings (< 4) $stats → NO");
-      return false;
-    }
-
-    final double timeWindowSec = recent.length / _measuredHz;
-    final double cycles = crossings / 2.0;
-    final double freqHz = cycles / timeWindowSec;
-
-    final List<double> intervals = [];
-    for (int i = 1; i < crossingIdx.length; i++) {
-      intervals.add((crossingIdx[i] - crossingIdx[i - 1]).toDouble());
-    }
-    final double mean = intervals.reduce((a, b) => a + b) / intervals.length;
-    final double variance = intervals
-            .map((v) => (v - mean) * (v - mean))
-            .reduce((a, b) => a + b) /
-        intervals.length;
-    final double cv = mean > 0 ? sqrt(variance) / mean : 0;
-
-    if (freqHz < 1.0) {
-      _logSentinel("SYLVIA RHYTHM: $mode cross=$crossings f=${freqHz.toStringAsFixed(2)}Hz cv=${cv.toStringAsFixed(2)} $stats → NO (freq<1.0)");
-      return false;
-    }
-    if (cv < 0.05 || cv > _cvUpperBound) {
-      _logSentinel("SYLVIA RHYTHM: $mode cross=$crossings f=${freqHz.toStringAsFixed(2)}Hz cv=${cv.toStringAsFixed(2)} $stats → NO (cv out of range)");
-      return false;
-    }
-
-    _logSentinel("SYLVIA RHYTHM: $mode cross=$crossings f=${freqHz.toStringAsFixed(2)}Hz cv=${cv.toStringAsFixed(2)} $stats → YES");
-    return true;
-  }
-
+  // The observation after an impact: SentinelObservation decides, one step
+  // every 2 s; the service paints the widget, tells the UI and raises the alarm.
   void _enterYellowState() {
     if (_sentinelYellow || _isAlarmActive) return;
-    _yellowCountdown = _observationSeconds;
-    _logSentinel("SYLVIA SERVICE: 🟡 Impacto detectado. Análisis Smart Sentinel ($_yellowCountdown s)...");
+    final SentinelObservation observation = SentinelObservation(
+      totalSeconds: _observationSeconds,
+      settlingSeconds: _settlingSeconds,
+      log: _logSentinel,
+    );
+    _logSentinel("SYLVIA SERVICE: 🟡 Impacto detectado. Análisis Smart Sentinel (${observation.countdown} s)...");
     _sentinelYellow = true;
     _writeWidgetState('yellow');
     service.invoke("sentinelYellow");
 
-    // Phased post-impact analysis (Bourke/Kangas/Musci-style):
-    // 1. Settling window (per Musci 2021): movement ignored — could be tumbling,
-    //    rolling, failed recovery attempts, secondary impacts.
-    // 2. Sustained rhythm check (post-settling): cancellation requires 3 consecutive
-    //    2s checks of rhythmic movement (= 6s of cadence-CV-validated gait).
-    // 3. Imminent-alert (last 10s): emit sentinelOrange so UI can warn the user.
-    final int totalObservation = _observationSeconds;
-    final int settlingSeconds = _settlingSeconds;
-    const int sustainedRhythmChecks = 3;
-    const int orangeWarningSeconds = 10;
-    int rhythmStreak = 0;
-    bool orangeEmitted = false;
-
     _yellowTimer?.cancel();
     _yellowTimer = Timer.periodic(const Duration(seconds: 2), (timer) {
-      _yellowCountdown -= 2;
-      final int elapsed = totalObservation - _yellowCountdown;
-
-      if (!orangeEmitted && _yellowCountdown <= orangeWarningSeconds && _yellowCountdown > 0) {
-        orangeEmitted = true;
-        _logSentinel("SYLVIA SERVICE: 🟠 Alerta inminente (${_yellowCountdown}s restantes)");
+      final ObservationStep step = observation.step(() => isRhythmicMovement(
+          _detector.gBuffer, _detector.measuredHz, _cvUpperBound, _logSentinel));
+      if (observation.orangeNow) {
         _writeWidgetState('orange');
         service.invoke("sentinelOrange");
       }
 
-      if (elapsed >= settlingSeconds) {
-        if (_isRhythmicMovement()) {
-          rhythmStreak++;
-          _logSentinel("SYLVIA SERVICE: 🟡 Ritmo detectado ($rhythmStreak/$sustainedRhythmChecks)");
-          if (rhythmStreak >= sustainedRhythmChecks) {
-            _logSentinel("SYLVIA SERVICE: ✅ Movimiento rítmico sostenido (${sustainedRhythmChecks * 2}s). Falso positivo.");
-            _returnToGreen();
-            timer.cancel();
-            return;
-          }
-        } else {
-          rhythmStreak = 0;
-        }
-      }
-
-      if (_yellowCountdown <= 0) {
-        timer.cancel();
-        if (!_isAlarmActive) {
-          _logSentinel("SYLVIA SERVICE: 🔴 Sin movimiento sostenido tras ${totalObservation}s. ACTIVANDO ALARMA.");
-          // Limpieza manual en vez de _returnToGreen(): ese método emite
-          // sentinelGreen y escribe el widget en verde — UI y widget dirían
-          // "todo bien" un instante antes del rojo.
-          _isAlarmActive = true;
-          _sentinelYellow = false;
-          _yellowCountdown = _observationSeconds;
-          _gBuffer.clear();
-          _lanzarAlarma();
-        } else {
+      switch (step) {
+        case ObservationStep.watching:
+          return;
+        case ObservationStep.walkedAway:
           _returnToGreen();
-        }
+          timer.cancel();
+          return;
+        case ObservationStep.expired:
+          timer.cancel();
+          if (!_isAlarmActive) {
+            _logSentinel("SYLVIA SERVICE: 🔴 Sin movimiento sostenido tras ${observation.totalSeconds}s. ACTIVANDO ALARMA.");
+            // Limpieza manual en vez de _returnToGreen(): ese método emite
+            // sentinelGreen y escribe el widget en verde — UI y widget dirían
+            // "todo bien" un instante antes del rojo.
+            _isAlarmActive = true;
+            _sentinelYellow = false;
+            _detector.clearBuffer();
+            _lanzarAlarma();
+          } else {
+            _returnToGreen();
+          }
       }
     });
   }
 
+  // Whether fall (impact) detection is armed: the switch on and a profile that
+  // detects impacts. The one place that decides it; the sensor rate, the
+  // detector and the observation all ask here. The flight phase of
+  // Paragliding (step 6 of the work order) will be added here too.
+  bool impactDetectionArmed() => _isMonitoringImpact && _impactDetectionEnabled;
+
+  // Record mode in Paragliding: the flight phases need the walking check, so
+  // the sensors run at the full rate there too.
+  bool flightRecordWanted() => _shadowEnabled && activeProfileName == 'paragliding';
+
   void _startSensorListener() {
     if (_accSub != null) return;
-    _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores...");
+    // Fall detection needs ~50 Hz and the raw stream (it confirms impacts).
+    // With only inactivity to watch (profiles without impact detection, or
+    // falls switched off) movement is all that counts: ~5 Hz and no raw
+    // stream, a tenth of the events the service handled before.
+    final bool fast = impactDetectionArmed() || flightRecordWanted();
+    _sensorRateFast = fast;
+    _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores... (${fast ? '~50 Hz' : '~5 Hz, solo inactividad'})");
     _lastRawSample = DateTime.now();
     _lastUserSample = DateTime.now();
-
-    // Z-only bias tracker. The Pixel 8 z-axis reports a stuck constant (~197 m/s²) that
-    // would otherwise dominate magnitude. X and Y on healthy sensors oscillate around 0
-    // during rest, so EMA bias on those axes contributes nothing in steady state — but
-    // it amplifies transients (e.g. backpack reorientation after sustained walking) by
-    // mismatching baseline. Keep filter only where the hardware bug demands it.
-    double zBias = 0.0;
-    int sensorSamples = 0;
-    const double biasAlpha = 0.998;
-    final DateTime sensorStreamStart = DateTime.now();
-    // Peak watcher state — throttled to one log per 2s.
-    DateTime lastPeakLog = DateTime.fromMillisecondsSinceEpoch(0);
-    double currentPeakG = 0;
-    double currentPeakX = 0, currentPeakY = 0, currentPeakZ = 0;
-    // Sample-rate measurement: count packets per 1s window, then publish to
-    // _measuredHz so _isRhythmicMovement() can compute frequency correctly
-    // regardless of what Android negotiated.
-    DateTime hzWindowStart = DateTime.now();
-    int hzWindowSamples = 0;
-    DateTime lastHzLog = DateTime.fromMillisecondsSinceEpoch(0);
-
-    // --- Instrumentación de caída libre (SOLO logging — no gatea nada) ---
-    // Una caída real lleva ~0.3-0.5s de G≈0 antes del impacto (Bourke 2007);
-    // apoyar una mochila en un mueble es un descenso controlado sin caída
-    // libre (falsas alarmas documentadas 2026-06-09 y 2026-06-10). La firma
-    // se mide en el acelerómetro RAW (con gravedad: |a|≈9.81 en reposo, →0
-    // cayendo) — el stream lineal del detector no la ve. Si los datos de
-    // campo confirman la separación, se calibrará un gate del amarillo.
-    DateTime lastFreefallEnd = DateTime.fromMillisecondsSinceEpoch(0);
-    int lastFreefallMs = 0;
-    DateTime freefallStart = DateTime.fromMillisecondsSinceEpoch(0);
-    double freefallMinA = 99;
-    bool inFreefall = false;
-    // Salud del stream raw: si el bug de z-atascado del P8 afecta también al
-    // raw, rawMag se clava en ~197 y la instrumentación quedaría muerta en
-    // silencio. Se publica en el log HZ cada 30s para verificarlo en campo.
-    double lastRawMag = 0;
-    // Throttle: el running tiene fase aérea por zancada (~100ms, 3/s) — sin
-    // esto, una carrera generaría miles de escrituras con flush.
-    DateTime lastFfLogTime = DateTime.fromMillisecondsSinceEpoch(0);
-    int ffSuppressed = 0;
-    int ffSupMaxMs = 0;
-    double ffSupMinA = 99;
-
-    // Pico raw reciente (~400ms): corrobora la magnitud de los impactos del
-    // stream lineal. Sospecha empírica 2026-06-10: dos caídas casi idénticas
-    // al cojín dieron effZ=49 y effZ=164 — el bias EMA del Z atascado tarda
-    // ~7s en converger tras un volteo y puede fabricar G fantasma. El raw del
-    // P8 está sano y no tiene ese problema: si lineal dice 21G y raw dice
-    // ~60 m/s², el impacto es artefacto del filtro.
-    double recentRawMax = 0;
-    // An impact the raw stream has not confirmed yet. The linear sample is
-    // processed before the raw one of the same instant (seen on a Pixel 7a), so
-    // judging it at once discarded real impacts as "phantoms": in the field
-    // logs both such discards were real, and one (6.30 G) was lost. It waits
-    // up to 300 ms for the raw peak instead.
-    double pendingImpactG = 0;
-    DateTime pendingImpactAt = DateTime.fromMillisecondsSinceEpoch(0);
-    DateTime recentRawMaxAt = DateTime.fromMillisecondsSinceEpoch(0);
-
-    String freefallInfo() {
-      final String raw = "rawPk=${recentRawMax.toStringAsFixed(0)}";
-      // Un dip EN CURSO es el caso de la caída real (el impacto interrumpe la
-      // caída libre, y el cierre llega por otro stream sin orden garantizado):
-      // hay que reportarlo, no decir "none".
-      if (inFreefall) {
-        final int ms = DateTime.now().difference(freefallStart).inMilliseconds;
-        return "freefall=ONGOING ${ms}ms minA=${freefallMinA.toStringAsFixed(1)} $raw";
-      }
-      final int agoMs = DateTime.now().difference(lastFreefallEnd).inMilliseconds;
-      return (lastFreefallMs > 0 && agoMs < 3000)
-          ? "freefall=${lastFreefallMs}ms@-${agoMs}ms $raw"
-          : "freefall=none $raw";
+    if (fast) {
+      _detector.reset(nowMs());
+    } else {
+      // The same ~10 s bias filter and ~4 s warm-up at a tenth of the rate.
+      _detector.reset(nowMs(), biasAlpha: 0.98, warmupSamples: 20);
     }
 
     _rawAccSub?.cancel();
-    _rawAccSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
-        .listen((e) {
-      _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
-      final double rawMag = sqrt(e.x * e.x + e.y * e.y + e.z * e.z);
-      lastRawMag = rawMag;
-      if (rawMag >= recentRawMax ||
-          DateTime.now().difference(recentRawMaxAt).inMilliseconds > 400) {
-        recentRawMax = rawMag;
-        recentRawMaxAt = DateTime.now();
-      }
-      if (rawMag < 4.0) {
-        if (!inFreefall) {
-          inFreefall = true;
-          freefallStart = DateTime.now();
-          freefallMinA = rawMag;
-        } else if (rawMag < freefallMinA) {
-          freefallMinA = rawMag;
-        }
-      } else if (inFreefall) {
-        inFreefall = false;
-        final int ms = DateTime.now().difference(freefallStart).inMilliseconds;
-        if (ms >= 60) {
-          final DateTime now = DateTime.now();
-          lastFreefallEnd = now;
-          lastFreefallMs = ms;
-          if (now.difference(lastFfLogTime).inSeconds >= 2) {
-            final String extra = ffSuppressed > 0
-                ? " (+$ffSuppressed dips, max=${ffSupMaxMs}ms, minA=${ffSupMinA.toStringAsFixed(1)})"
-                : "";
-            _logSentinel("SYLVIA FREEFALL: ${ms}ms minA=${freefallMinA.toStringAsFixed(1)} m/s²$extra");
-            lastFfLogTime = now;
-            ffSuppressed = 0;
-            ffSupMaxMs = 0;
-            ffSupMinA = 99;
-          } else {
-            ffSuppressed++;
-            if (ms > ffSupMaxMs) ffSupMaxMs = ms;
-            if (freefallMinA < ffSupMinA) ffSupMinA = freefallMinA;
-          }
-        }
-      }
-    }, onError: (err) {
-      // A1: sin esto, un error de plataforma cancelaba la suscripción en
-      // silencio y la corroboración raw (recentRawMax) quedaba congelada,
-      // convirtiendo TODO impacto futuro en "fantasma". El watchdog de 5s
-      // detecta el mutismo y resuscribe.
-      _logSentinel("SYLVIA SENSOR: ❌ stream RAW error: $err");
-    });
+    _rawAccSub = null;
+    if (fast) {
+      _rawAccSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
+          .listen((e) {
+        _lastRawSample = DateTime.now(); // A1: liveness para el watchdog de 5s
+        _detector.onRaw(e.x, e.y, e.z, nowMs());
+        _shadow?.onRaw(e.x, e.y, e.z, nowMs());
+        _flight?.onRaw(e.x, e.y, e.z, nowMs());
+      }, onError: (err) {
+        // A1: sin esto, un error de plataforma cancelaba la suscripción en
+        // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
+        // impacto futuro en "fantasma". El watchdog de 5s detecta el mutismo y
+        // resuscribe.
+        _logSentinel("SYLVIA SENSOR: ❌ stream RAW error: $err");
+      });
+    }
 
-    _accSub = userAccelerometerEventStream(samplingPeriod: SensorInterval.gameInterval)
+    _accSub = userAccelerometerEventStream(
+            samplingPeriod: fast ? SensorInterval.gameInterval : SensorInterval.normalInterval)
         .listen((event) {
       _lastUserSample = DateTime.now(); // A1: liveness para el watchdog de 5s
 
-      if (DateTime.now().difference(_lastStopTimestamp).inSeconds < 10 ||
-          _isAlarmActive ||
-          _sensorCooldown) {
-        // Reinicia la ventana de medición de Hz: si no, la primera ventana al
-        // salir del bloqueo abarca el hueco y publica un Hz absurdamente bajo
-        // que distorsiona la frecuencia del detector de ritmo.
-        hzWindowStart = DateTime.now();
-        hzWindowSamples = 0;
-        return;
-      }
-
-      sensorSamples++;
-      if (sensorSamples == 1) {
-        zBias = event.z;
-      } else {
-        zBias = biasAlpha * zBias + (1 - biasAlpha) * event.z;
-      }
-
-      hzWindowSamples++;
-      final int hzWindowElapsedMs =
-          DateTime.now().difference(hzWindowStart).inMilliseconds;
-      if (hzWindowElapsedMs >= 1000) {
-        _measuredHz = hzWindowSamples * 1000.0 / hzWindowElapsedMs;
-        hzWindowStart = DateTime.now();
-        hzWindowSamples = 0;
-        if (DateTime.now().difference(lastHzLog).inSeconds >= 30) {
-          // raw≈9.8 en reposo = stream raw sano; raw≈197 = bug z-atascado del
-          // P8 también en el raw → la instrumentación freefall no puede operar.
-          _logSentinel("SYLVIA HZ: ${_measuredHz.toStringAsFixed(1)} Hz raw=${lastRawMag.toStringAsFixed(1)}");
-          lastHzLog = DateTime.now();
-        }
-      }
-
-      // Need 100 samples (~2s) AND 4s elapsed before trusting bias-removed signal.
-      if (sensorSamples < 100 ||
-          DateTime.now().difference(sensorStreamStart).inMilliseconds < 4000) {
-        return;
-      }
-
-      final double effX = event.x;
-      final double effY = event.y;
-      final double effZ = event.z - zBias;
-      // Full magnitude (with bias-corrected Z) drives impact detection.
-      final double userMagnitude = sqrt(effX * effX + effY * effY + effZ * effZ);
-      final double instantG = 1.0 + userMagnitude / 9.81;
-      // Horizontal-only magnitude drives cadence detection. The Pixel 8 z-axis
-      // bias filter introduces asymmetric damping when Z varies during real
-      // walking (steps), distorting magnitude and inflating the inter-crossing
-      // CV. Walking-in-pocket signal is dominated by lateral sway + fore/aft
-      // pitch (XY plane); Z amplitude is heavily damped by fabric anyway.
-      // Removing Z from cadence yields a much more uniform CV across devices.
-      final double horizontalMagnitude = sqrt(effX * effX + effY * effY);
-      final double horizontalG = 1.0 + horizontalMagnitude / 9.81;
-
       final bool isPaused = _pausedUntil.isAfter(DateTime.now());
-
-      // Peak watcher: track significant motion peaks (above 2.5G) and log the highest
-      // every 2s so we can see what "normal use" looks like vs. what triggers the alarm.
-      if (instantG > 2.5 && !_sentinelYellow) {
-        if (instantG > currentPeakG) {
-          currentPeakG = instantG;
-          currentPeakX = effX;
-          currentPeakY = effY;
-          currentPeakZ = effZ;
-        }
-        if (DateTime.now().difference(lastPeakLog).inSeconds >= 2) {
-          _logSentinel("SYLVIA PEAK: ${currentPeakG.toStringAsFixed(2)}G (effX=${currentPeakX.toStringAsFixed(1)} effY=${currentPeakY.toStringAsFixed(1)} effZ=${currentPeakZ.toStringAsFixed(1)}) rawPk=${recentRawMax.toStringAsFixed(0)}");
-          lastPeakLog = DateTime.now();
-          currentPeakG = 0;
-        }
+      // Record mode sees the same samples; it stops while an alarm runs, in the
+      // 10 s after a cancel and during a pause, as the real detector does.
+      final bool recordBlocked = _isAlarmActive ||
+          isPaused ||
+          DateTime.now().difference(_lastStopTimestamp).inSeconds < 10;
+      _shadow?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
+      _flight?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
+      final LinearOutcome? out = _detector.onLinear(
+        event.x, event.y, event.z, nowMs(),
+        // The 10 s after a cancel, an alarm in course, the 3 s shield.
+        blocked: DateTime.now().difference(_lastStopTimestamp).inSeconds < 10 ||
+            _isAlarmActive ||
+            _sensorCooldown,
+        detecting: impactDetectionArmed() && !isPaused,
+        observing: _sentinelYellow || _isAlarmActive,
+        yellowThreshold: _yellowThreshold,
+        orangeThreshold: _orangeThreshold,
+      );
+      if (out == null) return; // blocked or warming up
+      if (out.impact) {
+        _activarEscudo(segundos: 3);
+        _enterYellowState();
       }
+      final double instantG = out.instantG;
 
-      if (_isMonitoringImpact && _impactDetectionEnabled && !isPaused) {
-        // Buffer holds horizontal G for the cadence detector; impact still uses
-        // full instantG (line below). Decoupling the two signals fixes Pixel 8.
-        _gBuffer.add(horizontalG);
-        // Keep ~3s of margin even at 200Hz (some Pixels deliver that with
-        // gameInterval); _isRhythmicMovement only uses last 2s of real samples.
-        if (_gBuffer.length > 600) _gBuffer.removeAt(0);
+      // Movement, as the inactivity monitor has always measured it. It also
+      // tells the breadcrumb that the phone may be somewhere new.
+      final bool moved =
+          (instantG - _lastG).abs() > 0.15 || instantG > 1.15 || instantG < 0.85;
+      _lastG = instantG;
+      if (moved) _movedSinceCrumb = true;
 
-        if (pendingImpactG > 0) {
-          final int waitedMs = DateTime.now().difference(pendingImpactAt).inMilliseconds;
-          if (_sentinelYellow || _isAlarmActive) {
-            pendingImpactG = 0;
-          } else if (recentRawMax >= 25.0) {
-            _logSentinel("SYLVIA BACKGROUND: ⚡ Impacto ${pendingImpactG.toStringAsFixed(2)}G corroborado ${waitedMs}ms después (rawPk=${recentRawMax.toStringAsFixed(0)}) → Smart Sentinel ${freefallInfo()}");
-            pendingImpactG = 0;
-            _activarEscudo(segundos: 3);
-            _enterYellowState();
-          } else if (waitedMs > 300) {
-            _logSentinel("SYLVIA BACKGROUND: 👻 Impacto ${pendingImpactG.toStringAsFixed(2)}G DESCARTADO — rawPk=${recentRawMax.toStringAsFixed(0)} < 25 m/s² tras ${waitedMs}ms, fantasma del stream lineal ${freefallInfo()}");
-            pendingImpactG = 0;
-          }
+      if (_isMonitoringInactivity && moved) {
+        _lastMovementTime = DateTime.now(); // always update, even while paused
+        if (!isPaused && DateTime.now().difference(_lastAlarmReschedule).inSeconds > backstopRescheduleSeconds) {
+          _scheduleInactivityAlarmClock();
         }
-
-        if (instantG > _yellowThreshold && !_sentinelYellow && !_isAlarmActive) {
-          // Corroboración física: el stream lineal fabrica impactos fantasma
-          // durante volteos/caída libre — medido 2026-06-10: "17.5G" con
-          // rawPk=2, el móvil aún EN EL AIRE. Un impacto real tiene que
-          // haberse visto también en el acelerómetro raw (impactos reales
-          // contra colchón midieron rawPk=119-167; reposo=9.8; caída libre≈0).
-          final bool rawCorroborated = recentRawMax >= 25.0;
-          final bool isOrange = _orangeThreshold > 0 && instantG >= _orangeThreshold;
-
-          if (!rawCorroborated) {
-            // Not yet: give the raw stream up to 300 ms (see pendingImpactG).
-            if (pendingImpactG == 0) pendingImpactAt = DateTime.now();
-            if (instantG > pendingImpactG) pendingImpactG = instantG;
-          } else {
-            pendingImpactG = 0;
-            // Decisión de diseño 2026-06-10: NINGÚN impacto dispara la alarma
-            // directamente — siempre vigilancia primero. El antiguo
-            // orange-direct saltaba el amarillo; ahora un impacto crítico
-            // entra en la misma ventana de observación (se conserva el log
-            // 🟠 para el análisis de campo). La pre-alerta de 30s y el
-            // monitor de inactividad siguen siendo las redes de seguridad.
-            if (isOrange) {
-              _logSentinel("SYLVIA BACKGROUND: 🟠 Impacto crítico ${instantG.toStringAsFixed(2)}G ≥ ${_orangeThreshold}G → VIGILANCIA (effX=${effX.toStringAsFixed(1)} effY=${effY.toStringAsFixed(1)} effZ=${effZ.toStringAsFixed(1)}) ${freefallInfo()}");
-            } else {
-              _logSentinel("SYLVIA BACKGROUND: ⚡ Impacto ${instantG.toStringAsFixed(2)}G → Smart Sentinel (effX=${effX.toStringAsFixed(1)} effY=${effY.toStringAsFixed(1)} effZ=${effZ.toStringAsFixed(1)}) ${freefallInfo()}");
-            }
-            _activarEscudo(segundos: 3);
-            _enterYellowState();
-          }
-        }
-      }
-
-      if (_isMonitoringInactivity) {
-        double delta = (instantG - _lastG).abs();
-        if (delta > 0.15 || instantG > 1.15 || instantG < 0.85) {
-          _lastMovementTime = DateTime.now(); // always update, even while paused
-          if (!isPaused && DateTime.now().difference(_lastAlarmReschedule).inSeconds > backstopRescheduleSeconds) {
-            _scheduleInactivityAlarmClock();
-          }
-        }
-        _lastG = instantG;
       }
     }, onError: (err) {
       _logSentinel("SYLVIA SENSOR: ❌ stream USER error: $err");
     });
+  }
+
+  // Starts the sensors, or restarts them when what is armed now needs the
+  // other rate (falls switched on or off, a profile with or without impact
+  // detection).
+  void _ensureSensorListener() {
+    final bool wantFast = impactDetectionArmed() || flightRecordWanted();
+    if (_accSub != null && _sensorRateFast != wantFast) {
+      _accSub?.cancel(); _accSub = null;
+      _rawAccSub?.cancel(); _rawAccSub = null;
+    }
+    _startSensorListener();
+  }
+
+  // Writes one record-mode file to shadow/ and keeps the folder under ~25 MB,
+  // the oldest out first. [what] goes after the time and the profile.
+  Future<void> _saveShadowFile(String what, String content, {DateTime? at}) async {
+    try {
+      Directory? base = await getExternalStorageDirectory();
+      base ??= await getApplicationDocumentsDirectory();
+      final Directory dir = Directory('${base.path}/shadow');
+      await dir.create(recursive: true);
+      final DateTime when = at ?? DateTime.now();
+      String two(int v) => v.toString().padLeft(2, '0');
+      final String stamp = '${when.year}${two(when.month)}${two(when.day)}-'
+          '${two(when.hour)}${two(when.minute)}${two(when.second)}';
+      final String name = '${stamp}_${activeProfileName}_$what.csv';
+      await File('${dir.path}/$name').writeAsString(content);
+      final List<File> files = dir.listSync().whereType<File>().toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+      int total = files.fold(0, (sum, f) => sum + f.lengthSync());
+      while (total > 25 * 1024 * 1024 && files.length > 1) {
+        final File oldest = files.removeAt(0);
+        total -= oldest.lengthSync();
+        oldest.deleteSync();
+      }
+      _logSentinel("SYLVIA SHADOW: saved shadow/$name");
+    } catch (e) {
+      _logSentinel("SYLVIA SHADOW: could not save the recording: $e");
+    }
+  }
+
+  Future<void> _saveShadowRecording(ShadowRecording rec) => _saveShadowFile(
+      '${rec.impactG.toStringAsFixed(1)}G_${rec.outcome.name}', rec.toCsv(),
+      // Wall-clock time of the impact, for the file name.
+      at: DateTime.now().subtract(Duration(milliseconds: nowMs() - rec.impactAtMs)));
+
+  void _stopFlightRecord() {
+    _baroSub?.cancel();
+    _baroSub = null;
+    _flightGpsSub?.cancel();
+    _flightGpsSub = null;
+    if (_flight != null) _logSentinel("SYLVIA FLIGHT: record mode off");
+    _flight = null;
+  }
+
+  void _startFlightRecord() {
+    if (_flight != null) return;
+    final FlightRecorder flight = FlightRecorder(
+      log: _logSentinel,
+      onTrace: (name, csv) => _saveShadowFile(name, csv),
+    )..reset(nowMs());
+    _flight = flight;
+    _logSentinel("SYLVIA FLIGHT: record mode on (paragliding, never sounds)");
+    _baroSub = barometerEventStream(samplingPeriod: SensorInterval.normalInterval).listen(
+        (e) => _flight?.onPressure(e.pressure, nowMs()),
+        onError: (err) {
+      // No barometer: GPS speed alone tells take-off and landing.
+      _logSentinel("SYLVIA FLIGHT: no barometer ($err), GPS speed only");
+      _baroSub?.cancel();
+      _baroSub = null;
+    }, cancelOnError: true);
+    try {
+      _flightGpsSub = Geolocator.getPositionStream(
+        locationSettings: AndroidSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 0,
+          forceLocationManager: true,
+          intervalDuration: const Duration(seconds: 2),
+        ),
+      ).listen((p) => _flight?.onGps(p.speed, p.accuracy, nowMs()), onError: (_) {});
+    } catch (_) {}
+  }
+
+  // Starts, refreshes or stops record mode for what is armed now. A new
+  // profile brings its own observation time and rhythm bound; the shadow
+  // threshold stays at 4 G.
+  void _configureShadow() {
+    // Paragliding: flight phases, while the sensors run (inactivity armed).
+    if (flightRecordWanted() && _accSub != null) {
+      _startFlightRecord();
+    } else {
+      _stopFlightRecord();
+    }
+    final bool want = _shadowEnabled && impactDetectionArmed();
+    if (!want) {
+      if (_shadow != null) _logSentinel("SYLVIA SHADOW: record mode off");
+      _shadow = null;
+      _shadowProfile = '';
+      return;
+    }
+    if (_shadow != null && _shadowProfile == activeProfileName) return;
+    _shadowProfile = activeProfileName;
+    _shadow = ShadowRecorder(
+      log: _logSentinel,
+      onRecording: (rec) => _saveShadowRecording(rec),
+      observationSeconds: _observationSeconds,
+      settlingSeconds: _settlingSeconds,
+      cvUpperBound: _cvUpperBound,
+    )..reset(nowMs());
+    _logSentinel("SYLVIA SHADOW: record mode on ($activeProfileName, 4.0G, never sounds)");
   }
 
   void _startInactivityChecker() {
@@ -2047,7 +2058,10 @@ void onStart(ServiceInstance service) async {
           !_isAlarmActive &&
           DateTime.now().difference(_lastStopTimestamp).inSeconds > 10) {
         final int userAge = DateTime.now().difference(_lastUserSample).inSeconds;
-        final int rawAge = DateTime.now().difference(_lastRawSample).inSeconds;
+        // No raw stream at the inactivity-only rate: nothing to watch there.
+        final int rawAge = _rawAccSub == null
+            ? 0
+            : DateTime.now().difference(_lastRawSample).inSeconds;
         if (userAge > 8 || rawAge > 8) {
           _logSentinel("SYLVIA WATCHDOG: ⚠️ Sensores mudos (user=${userAge}s raw=${rawAge}s) → resuscribiendo streams");
           _accSub?.cancel(); _accSub = null;
@@ -2055,6 +2069,11 @@ void onStart(ServiceInstance service) async {
           _startSensorListener();
         }
       }
+
+      // The last SMS before the battery dies. Sylvia only runs while something
+      // is armed (monitoring, live tracking, the beacon, a retry), and all of
+      // them count; also during a pause, which is why it goes before it.
+      maybeDyingGasp();
 
       // M4: barrido de inactividad. Si no queda NADA activo (p. ej. la UI apagó
       // el beacon o el live-tracking en otro isolate, o terminó su ventana),
@@ -2069,6 +2088,12 @@ void onStart(ServiceInstance service) async {
       if (_pausedUntil.isAfter(DateTime.now())) {
         _updatePausedNotification();
         return;
+      }
+
+      // Breadcrumb position (decision 5). Not awaited: a fix can take up to
+      // 30 s and this tick must keep its 5 s rhythm.
+      if ((_isMonitoringImpact || _isMonitoringInactivity) && !_isAlarmActive) {
+        _maybeTakeCrumb();
       }
 
       // Live Tracking watchdog: fire when AlarmClock-scheduled time is reached
@@ -2087,7 +2112,7 @@ void onStart(ServiceInstance service) async {
       if (secondsInactive > _inactivityLimitSeconds) {
         print("SYLVIA BACKGROUND: 💤 INACTIVIDAD DETECTADA ($secondsInactive s)");
         _isAlarmActive = true;
-        _lanzarAlarma(cause: 'inactivity');
+        _lanzarAlarma(cause: AlertCause.inactivity);
       }
     });
   }
@@ -2225,7 +2250,9 @@ void onStart(ServiceInstance service) async {
       if (savedFall || savedInactivity) {
         _isMonitoringImpact = savedFall;
         _isMonitoringInactivity = savedInactivity;
-        _startSensorListener();
+        _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _ensureSensorListener();
+        _configureShadow();
         if (_isMonitoringInactivity) {
           _scheduleInactivityAlarmClock();
         }
@@ -2245,13 +2272,22 @@ void onStart(ServiceInstance service) async {
             ? (DateTime.now().millisecondsSinceEpoch - startMs) ~/ 1000
             : 9999;
         _logSentinel("SYLVIA BOOT: 🚨 Alarma activa detectada tras respawn (${elapsed}s transcurridos)");
-        final String savedCause = _alarmCause(prefs.getString(PreferencesService.keyAlarmCause));
-        if (elapsed <= 120) {
+        final AlertCause savedCause = AlertCause.parse(prefs.getString(PreferencesService.keyAlarmCause));
+        // A reboot since the alarm started means someone switched the phone
+        // off and on: they are at it, and sending 2 s after the PIN would give
+        // them no chance to cancel. Only a service killed by Android resumes.
+        final int bootMs = prefs.getInt(PreferencesService.keyLastBootWallMs) ?? 0;
+        final bool rebootedSince = startMs > 0 && bootMs > startMs;
+        if (rebootedSince) {
+          _logSentinel("SYLVIA BOOT: reboot since the alarm started → full countdown");
+        }
+        if (elapsed <= 120 && !rebootedSince) {
           _lanzarAlarma(resumeCountdown: (30 - elapsed).clamp(2, 30), cause: savedCause);
         } else {
-          // The countdown was interrupted long ago (phone switched off, battery
-          // gone): sending 2 s after power-on would give nobody a chance to
-          // cancel a false alarm. Start a full, audible 30 s countdown instead;
+          // The countdown was interrupted long ago or by a reboot (phone
+          // switched off, battery gone): sending 2 s after power-on would give
+          // nobody a chance to cancel a false alarm. Start a full, audible 30 s
+          // countdown instead;
           // _lanzarAlarma rewrites alarm_start_timestamp so the UI shows it too.
           _lanzarAlarma(cause: savedCause);
         }
@@ -2274,6 +2310,7 @@ void onStart(ServiceInstance service) async {
       await _clearSosRetry('system stopped');
       _accSub?.cancel();
       _rawAccSub?.cancel();
+      _stopFlightRecord();
       _inactivityCheckTimer?.cancel();
       _zombieTimer?.cancel();
       _yellowTimer?.cancel();
@@ -2348,7 +2385,7 @@ void onStart(ServiceInstance service) async {
       // Fall detection switched off (or a profile without it) in the middle of
       // a yellow observation: the buffer stops filling, so the observation
       // could only end in a full alarm with detection off.
-      if (_sentinelYellow && (!_isMonitoringImpact || !_impactDetectionEnabled)) {
+      if (_sentinelYellow && !impactDetectionArmed()) {
         _returnToGreen();
       }
 
@@ -2369,7 +2406,12 @@ void onStart(ServiceInstance service) async {
           _activarEscudo(segundos: 4);
           _lastMovementTime = DateTime.now();
         }
-        _startSensorListener();
+        // Record mode is a setting of the UI isolate: read it fresh, before
+        // the sensors start (Paragliding record mode needs the full rate).
+        try { await prefs.reload(); } catch (_) {}
+        _shadowEnabled = prefs.getBool(PreferencesService.keyShadowMode) ?? false;
+        _ensureSensorListener();
+        _configureShadow();
         if (changed) {
           if (_isMonitoringInactivity) {
             _scheduleInactivityAlarmClock();
@@ -2382,6 +2424,7 @@ void onStart(ServiceInstance service) async {
         _accSub = null;
         _rawAccSub?.cancel();
         _rawAccSub = null;
+        _configureShadow(); // nothing armed: record mode off too
         _cancelInactivityAlarmClock();
         // Sensor apagado: si tampoco hay live-tracking/beacon/alarma, Sylvia no
         // tiene nada que vigilar → parar y liberar el wakelock permanente
@@ -2429,9 +2472,9 @@ void onStart(ServiceInstance service) async {
     });
 
     // The UI says why it starts the alarm (a manual SOS, or its own inactivity
-    // timer). Without a cause it is an older caller: 'fall', as before.
+    // timer). Without a cause it is an older caller: a fall, as before.
     service.on('startAlarm').listen(
-        (event) => _lanzarAlarma(cause: _alarmCause(event?['cause'])));
+        (event) => _lanzarAlarma(cause: AlertCause.parse(event?['cause'])));
 
     service.on('stopAlarm').listen((event) async {
       _logSentinel("SYLVIA SERVICE: 🛑 Recibida orden de STOP ALARM");
@@ -2498,6 +2541,15 @@ void onStart(ServiceInstance service) async {
 
     service.on('sendLiveCheckin').listen((event) async {
       await _sendLiveTrackingSMS(isCheckin: true);
+    });
+
+    // The UI stops its own accelerometer while it is not on screen, so its
+    // inactivity counter knows nothing of that time. When it comes back it
+    // asks here; Sylvia's clock is the one that decides the alarm anyway.
+    service.on('getInactivityState').listen((event) {
+      service.invoke('inactivityState', {
+        'elapsedSeconds': DateTime.now().difference(_lastMovementTime).inSeconds,
+      });
     });
 
     service.on('updateNotification').listen((event) async {

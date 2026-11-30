@@ -16,7 +16,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart'; 
 import 'package:another_telephony/telephony.dart';
 import 'package:oksigenia_sms/oksigenia_sms.dart';
+import 'package:oksigenia_device/oksigenia_device.dart';
 import 'activity_profile.dart';
+import 'alert_cause.dart';
+import 'alert_cause_texts.dart';
 import '../services/preferences_service.dart';
 import '../utils/phone_utils.dart';
 import '../utils/sentinel_log.dart';
@@ -30,10 +33,11 @@ import '../screens/alarm_screen.dart';
 import '../screens/sent_screen.dart';
 import '../screens/home_screen.dart';
 
+export 'alert_cause.dart';
+
 final GlobalKey<NavigatorState> oksigeniaNavigatorKey = GlobalKey<NavigatorState>();
 
 enum SOSStatus { ready, scanning, locationFixed, preAlert, sent, error }
-enum AlertCause { manual, fall, inactivity, dyingGasp }
 enum SentinelState { green, yellow, orange, red }
 
 class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
@@ -43,8 +47,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   final Telephony _telephony = Telephony.instance;
 
   bool _isFallDetectionActive = false;
-  bool _isDyingGaspSent = false;
-  DateTime _lastDyingGaspAttempt = DateTime.fromMillisecondsSinceEpoch(0);
   bool _isInactivityMonitorActive = false;
   DateTime? _pausedUntil;
   int _pauseFrozenElapsed = 0;
@@ -85,6 +87,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   int _batteryLevel = 0;
   double _gpsAccuracy = 0.0;
   Timer? _healthCheckTimer;
+  DateTime _lastBackgroundHealth = DateTime.fromMillisecondsSinceEpoch(0);
   DateTime _lastServiceRevive = DateTime.fromMillisecondsSinceEpoch(0);
 
   // init() se llama en main(), en cada initState de HomeScreen y en cada
@@ -121,6 +124,26 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   bool get smsRateLimitOk => _smsBudget?.ok ?? true;
   double get gpsAccuracy => _gpsAccuracy;
   bool get sensorsPermissionOk => _sensorsPermissionOk;
+
+  // Do Not Disturb would keep the alarm mute and dark, and the alarm cannot
+  // lift it itself (Android 15+, or no access granted): Home warns.
+  bool _dndBlocksAlarm = false;
+  bool get dndBlocksAlarm => _dndBlocksAlarm;
+  // Android 14 and earlier without the access: granting it would fix it.
+  bool _dndAccessHelps = false;
+  bool get dndAccessHelps => _dndAccessHelps;
+  Future<void> openDndSettings() => OksigeniaDevice.openDndSettings();
+
+  // What keeps the app alive on this phone (26-11 study, B4-6): the brand for
+  // its own advice and screen, and whether Android may pause the app after
+  // months without opening it (hibernation takes the permissions away).
+  bool _unusedExempt = true;
+  bool get unusedExempt => _unusedExempt;
+  KeepAliveBrand _brand = KeepAliveBrand.other;
+  KeepAliveBrand get brand => _brand;
+  Future<void> openUnusedAppSettings() => OksigeniaDevice.openUnusedAppSettings();
+  Future<void> openBrandBatterySettings() => OksigeniaDevice.openBrandBatterySettings();
+  Future<void> openDndAccessSettings() => OksigeniaDevice.openDndAccessSettings();
   bool get batteryOptimizationOk => _batteryOptimizationOk;
   bool get fullScreenIntentOk => _fullScreenIntentOk;
   bool get bgLocationOk => _bgLocationOk;
@@ -184,6 +207,18 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   /// Something automatic is watching: what "protected" may honestly mean.
   bool get protectionEffective => fallDetectionEffective || _isInactivityMonitorActive;
 
+  /// What is watching, as the notification and Home's status band say it:
+  /// "Fall Detection + Inactivity Monitor".
+  String activeModesText(AppLocalizations t) => [
+        if (fallDetectionEffective) t.autoModeLabel,
+        if (_isInactivityMonitorActive) t.inactivityModeLabel,
+      ].join(" + ");
+
+  // Location permission, so the GPS indicator can tell "searching" from "no
+  // permission" (it showed «--» for both).
+  bool _locationPermissionOk = true;
+  bool get locationPermissionOk => _locationPermissionOk;
+
   String? get emergencyContact {
     final contacts = PreferencesService().getContacts();
     return contacts.isNotEmpty ? contacts.first : null;
@@ -194,6 +229,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'alertFallDetected': l10n.alertFallDetected,
         'alertInactivityDetected': l10n.alertInactivityDetected,
         'alertInactivityBody': l10n.alertInactivityBody,
+        'backstopTitle': l10n.backstopTitle,
+        'backstopBody': l10n.backstopBody,
         'holdToCancel': l10n.holdToCancel,
         'alertSendingIn': l10n.alertSendingIn,
         'statusSent': l10n.statusSent,
@@ -308,6 +345,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       notifyListeners();
     }));
 
+    // Sylvia's answer to getInactivityState (sent when the app comes back to
+    // the screen): the counter resumes from Sylvia's clock, which kept going
+    // while this one was stopped.
+    _serviceSubscriptions.add(service.on("inactivityState").listen((event) {
+      final dynamic elapsed = event?['elapsedSeconds'];
+      if (elapsed is! int || !_isInactivityMonitorActive || isMonitoringPaused) return;
+      _lastMovementTime = DateTime.now().subtract(Duration(seconds: elapsed));
+      notifyListeners();
+    }));
+
     _serviceSubscriptions.add(service.on("onLiveTrackingSent").listen((_) async {
       if (_isLiveTrackingActive) {
         _liveTrackingNextSend = DateTime.now().add(Duration(minutes: _liveTrackingIntervalMinutes));
@@ -338,13 +385,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       _sentinelOrange = false;
       // M7: respetar la causa que envía Sylvia. Antes era SIEMPRE fall, así que
       // una alarma de inactividad se mostraba como "IMPACT DETECTED".
-      final String c = (event?["cause"] ?? 'fall').toString();
-      final AlertCause cause = switch (c) {
-        'inactivity' => AlertCause.inactivity,
-        'manual' => AlertCause.manual,
-        _ => AlertCause.fall,
-      };
-      _triggerPreAlert(cause, startedByService: true);
+      _triggerPreAlert(AlertCause.parse(event?["cause"]), startedByService: true);
     }));
 
     _serviceSubscriptions.add(service.on("onSosSent").listen((event) {
@@ -370,13 +411,22 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> _checkHealth() async {
+    // Off screen nobody sees the icons: once every 30 s is enough for what
+    // still matters there (the dying-gasp SMS and reviving a dead service).
+    if (!_appResumed) {
+      final DateTime now = DateTime.now();
+      if (now.difference(_lastBackgroundHealth).inSeconds < 30) return;
+      _lastBackgroundHealth = now;
+    }
     try {
       _batteryLevel = await _battery.batteryLevel;
       _smsPermissionOk = await Permission.sms.isGranted;
       _notificationPermissionOk = await Permission.notification.isGranted;
 
-      if (_isWarmingUp) {
-        _sensorsPermissionOk = true;
+      if (_isWarmingUp || !_appResumed) {
+        // Warming up, or off screen with the accelerometer stopped on purpose:
+        // a silent sensor here says nothing. Kept as it was.
+        if (_isWarmingUp) _sensorsPermissionOk = true;
       } else {
         bool permActivity = await Permission.activityRecognition.isGranted;
         if (!permActivity) {
@@ -392,6 +442,15 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       _batteryOptimizationOk = await Permission.ignoreBatteryOptimizations.isGranted;
+      _locationPermissionOk = await Permission.location.isGranted;
+      final DndState? dnd = await OksigeniaDevice.dndState();
+      _dndBlocksAlarm = dnd != null && dnd.blocksAlarm && !dnd.canLift;
+      _dndAccessHelps = dnd != null && dnd.accessHelps && !dnd.access;
+      final KeepAliveState? keep = await OksigeniaDevice.keepAlive();
+      if (keep != null) {
+        _unusedExempt = keep.unusedExempt;
+        _brand = keep.brand;
+      }
       // "Permitir siempre": sin él, en Android stock 11+ el servicio puede
       // quedarse sin GPS fresco justo cuando el SOS sale desde el bolsillo.
       // Cubre a usuarios existentes que no vuelven a pasar por el onboarding.
@@ -412,9 +471,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       } catch (_) {}
 
       bool isSystemArmed = _isFallDetectionActive || _isInactivityMonitorActive;
-      if (_batteryLevel <= 5 && !_isDyingGaspSent && emergencyContact != null && isSystemArmed) {
-        _triggerDyingGasp();
-      }
+      // The last SMS before the battery dies is Sylvia's (maybeDyingGasp in
+      // background_service.dart): one sender, also with the app closed.
 
       // Watchdog UI-side: si los toggles dicen "armado" pero Sylvia está
       // muerta, la UI mentiría mostrando protección inexistente. Revivir el
@@ -457,9 +515,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     // Over: Sylvia is sending or has sent, there is nothing left to cancel.
     if (remaining <= 0 || remaining > 30) return;
     final String causeName = p.getString(PreferencesService.keyAlarmCause) ?? '';
-    final AlertCause cause = AlertCause.values
-        .where((c) => c.name == causeName)
-        .firstOrNull ?? AlertCause.fall;
+    final AlertCause cause = AlertCause.parse(causeName);
     debugPrint("LOGIC: 🚨 Alarma de Sylvia en curso sin pantalla ($causeName, ${remaining}s). Mostrándola.");
     _triggerPreAlert(cause, startedByService: true, countdown: remaining);
   }
@@ -497,18 +553,30 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     _appResumed = state == AppLifecycleState.resumed;
     if (state == AppLifecycleState.resumed) {
+      _startGForceMonitoring();
       if (_status == SOSStatus.preAlert || _status == SOSStatus.sent) return;
-      
-      _startGForceMonitoring(); 
-      _checkHealth();
-      if (_status == SOSStatus.ready) _startPassiveGPS();
-      _syncConfigWithService();
-      
-    } else if (state == AppLifecycleState.paused) {
-      if (!_isInactivityMonitorActive && !_isFallDetectionActive) {
-         _accelerometerSubscription?.cancel();
+
+      // Off screen this clock did not run; Sylvia's did. Count from now until
+      // Sylvia answers getInactivityState, so a stale mark from before the
+      // pause cannot fire an inactivity alarm from here in the meantime.
+      _lastMovementTime = DateTime.now();
+      if (_isInactivityMonitorActive) {
+        try { FlutterBackgroundService().invoke('getInactivityState'); } catch (_) {}
       }
-    } 
+      _checkHealth();
+      if (_status == SOSStatus.ready || _status == SOSStatus.locationFixed) _startPassiveGPS();
+      _syncConfigWithService();
+
+    } else if (state == AppLifecycleState.paused) {
+      // Off screen, this accelerometer and this GPS only fed the gauge, the
+      // accuracy icon and a second inactivity clock. Sylvia has its own
+      // sensors, its own clock and its own positions (decision 5, 28-11-2026):
+      // keeping these alive cost about a fifth of a core and the GPS chip.
+      _accelerometerSubscription?.cancel();
+      _accelerometerSubscription = null;
+      _gpsSubscription?.cancel();
+      _gpsSubscription = null;
+    }
   }
 
   Future<void> _loadSettings() async {
@@ -601,9 +669,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
        // es fall, no manual: una alarma zombie sin causa conocida es casi
        // seguro del servicio, y con fall el emisor es Sylvia (sin doble SMS).
        final String causeName = rawPrefs.getString(PreferencesService.keyAlarmCause) ?? '';
-       _lastTrigger = AlertCause.values
-           .where((c) => c.name == causeName)
-           .firstOrNull ?? AlertCause.fall;
+       _lastTrigger = AlertCause.parse(causeName);
 
        int startTime = rawPrefs.getInt('alarm_start_timestamp') ?? 0;
        int now = DateTime.now().millisecondsSinceEpoch;
@@ -724,7 +790,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       _audioPlayer = AudioPlayer();
       await _audioPlayer!.setAudioContext(AudioContext(
          android: AudioContextAndroid(
-             isSpeakerphoneOn: true, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
+             isSpeakerphoneOn: false, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
          ),
          iOS: AudioContextIOS(category: AVAudioSessionCategory.playback)
       ));
@@ -772,8 +838,15 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     _syncConfigWithService();
   }
 
+  // On screen only: the accuracy icon is all it feeds. Sylvia keeps its own
+  // positions for the SOS. Every caller may run off screen (an alarm ended from
+  // the notification, a profile change), so the check is here, also after the
+  // await, in case the app went to the background in between.
   void _startPassiveGPS() async {
+    if (!_appResumed) return;
     await _gpsSubscription?.cancel();
+    _gpsSubscription = null;
+    if (!_appResumed) return;
     final cfg = activityProfileConfigs[PreferencesService().getActivityProfile()]!;
     final LocationSettings locationSettings = AndroidSettings(
         accuracy: LocationAccuracy.high,
@@ -797,8 +870,8 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // Repaint request for the G gauge: at most 10 a second, none in the
-  // background. The stream itself and the inactivity clock it feeds keep
-  // running as before; every state change still notifies on its own.
+  // background (the stream itself stops there too); every state change still
+  // notifies on its own.
   void _notifyGauge() {
     if (!_appResumed) return;
     final DateTime now = DateTime.now();
@@ -809,6 +882,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   void _startGForceMonitoring() {
     _accelerometerSubscription?.cancel();
+    _accelerometerSubscription = null;
+    // On screen only, like the GPS above: resuming starts it again.
+    if (!_appResumed) return;
     _isWarmingUp = true;
     _visualGForce = 1.0;
     final DateTime streamStart = DateTime.now();
@@ -1015,6 +1091,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
            timer.cancel();
            return;
         }
+        // Off screen its accelerometer is stopped, so this clock knows nothing:
+        // Sylvia's clock decides, and this one resumes from it on return.
+        if (!_appResumed) return;
         if (isMonitoringPaused) return;
         // A pause that just ended counts as movement, as in Sylvia. Without it
         // this clock, frozen during the pause, could fire a false inactivity
@@ -1183,50 +1262,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
       await p.setBool(PreferencesService.keySosRetryActive, false);
       await p.remove(PreferencesService.keySosRetryNumbers);
     } catch (_) {}
-  }
-
-  Future<void> _triggerDyingGasp() async {
-    // M6: NO marcar enviado antes de enviar. Si falla (sin GPS/SMS), reintentar
-    // en el siguiente health-check; throttle de 60s para no vaciar la ya escasa
-    // batería con GPS en bucle. El flag sólo se pone tras un envío real.
-    if (DateTime.now().difference(_lastDyingGaspAttempt).inSeconds < 60) return;
-    _lastDyingGaspAttempt = DateTime.now();
-    debugPrint("🪫 DYING GASP ACTIVADO");
-
-    final prefs = PreferencesService();
-    final List<String> recipients = prefs.getContacts();
-    if (recipients.isEmpty) return;
-
-    final t = await _l10nNow();
-
-    String msg = t.smsDyingGasp;
-    if (msg.isEmpty) msg = "BATT <5%. Bye. Loc:";
-
-    try {
-      Position? pos;
-      try {
-        pos = await Geolocator.getCurrentPosition(timeLimit: const Duration(seconds: 5));
-      } catch (_) {
-        pos = await Geolocator.getLastKnownPosition();
-      }
-      // Without any fix this used to send links to 0,0 (Gulf of Guinea).
-      if (pos != null) {
-        final int fixAgeSec = DateTime.now().difference(pos.timestamp).inSeconds;
-        msg += "\n${geoLinks(pos.latitude, pos.longitude)}";
-        if (fixAgeSec > 90) msg += "\n${(fixAgeSec / 60).round()}min";
-      } else {
-        msg += "\n(No Loc)";
-      }
-
-      int sent = 0;
-      for (String number in recipients) {
-        if (await _sendSmsChunked(normalizePhoneE164(number), msg)) sent++;
-      }
-      if (sent > 0) _isDyingGaspSent = true;
-    } catch (e) {
-      debugPrint("❌ Fallo Dying Gasp: $e");
-      _logSmsDiag("UI DYING GASP FAIL: $e");
-    }
   }
 
   void cancelAlert() => cancelSOS();
@@ -1501,6 +1536,22 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         await sharedPrefs.setDouble('beacon_last_lon', sosPos.longitude);
         await sharedPrefs.setInt('beacon_last_ts', now);
         await sharedPrefs.setInt('beacon_count', 0);
+        // The SOS carried a position, so the beacon has its origin. Left
+        // pending by an earlier SOS sent with no GPS, Sylvia took this one
+        // for that and texted the same position again as a "follow-up" 48 s
+        // after the SOS (Pixel, 29-11).
+        await sharedPrefs.setBool('beacon_origin_pending', false);
+      } else {
+        // No position at all: as Sylvia does for hers (M5), the beacon starts
+        // with its origin pending, and the first fix it gets goes to the
+        // contacts. Before, an SOS sent from the screen with no GPS armed no
+        // beacon, and the contacts never got a position.
+        final now = DateTime.now().millisecondsSinceEpoch;
+        await sharedPrefs.setBool('beacon_active', true);
+        await sharedPrefs.setBool('beacon_origin_pending', true);
+        await sharedPrefs.setInt('beacon_origin_ts', now);
+        await sharedPrefs.setInt('beacon_last_ts', now);
+        await sharedPrefs.setInt('beacon_count', 0);
       }
 
       try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
@@ -1509,7 +1560,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         _audioPlayer = AudioPlayer();
         await _audioPlayer!.setAudioContext(AudioContext(
            android: AudioContextAndroid(
-               isSpeakerphoneOn: true, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
+               isSpeakerphoneOn: false, stayAwake: false, contentType: AndroidContentType.sonification, usageType: AndroidUsageType.media, audioFocus: AndroidAudioFocus.gainTransient
            ),
            iOS: AudioContextIOS(category: AVAudioSessionCategory.playback)
         ));
@@ -1657,11 +1708,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         if (_status == SOSStatus.preAlert) {
           statusIcon = "alarm";
           title = "🚨 SOS";
-          content = switch (_lastTrigger) {
-            AlertCause.fall => t.alertFallDetected,
-            AlertCause.inactivity => t.alertInactivityDetected,
-            _ => t.holdToCancel,
-          };
+          content = alertTitle(t, _lastTrigger) ?? t.holdToCancel;
         } else if (isActive && isMonitoringPaused) {
           statusIcon = "paused";
           final mins = pauseRemainingSeconds ~/ 60;
@@ -1680,10 +1727,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
           content = "---";
         } else {
           title = t.statusReady;
-          List<String> activeModes = [];
-          if (fallDetectionEffective) activeModes.add(t.autoModeLabel);
-          if (_isInactivityMonitorActive) activeModes.add(t.inactivityModeLabel);
-          content = activeModes.join(" + ");
+          content = activeModesText(t);
         }
 
         service.invoke("updateNotification", {

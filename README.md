@@ -1,4 +1,4 @@
-# Oksigenia SOS 🏔️ v4.3.3 "Running"
+# Oksigenia SOS 🏔️ v4.4.0 "Field"
 
 **The Ultimate Outdoor Guardian | FOSS | Privacy-First | Autonomous**
 
@@ -47,6 +47,20 @@ The interface is designed for high-stress situations. High contrast, large touch
 |:---:|:---:|
 | <img src="screenshots/main_testmode_en.jpg" width="180" /> | <img src="screenshots/lang_en.jpg" width="180" /> |
 | *Safe testing environment* | *11 native languages* |
+
+---
+
+## What's New in v4.4.0: lighter on the battery, heard in total silence, and a record mode
+
+- **Battery.** With the screen off the app no longer keeps the GPS and a second motion sensor running, and with only the inactivity alert it listens ten times less often. Measured on a Pixel: from 22 % to 16 % of a CPU core with falls armed, 1.9 % with inactivity alone.
+- **Do Not Disturb in total silence.** Home warns you; during an alarm the torch flashes, and on Android 14 and earlier the alarm gets through if you grant Do Not Disturb access.
+- **Record mode (beta, off by default).** It notes every knock over 4 G and, in Paragliding, the phases of each flight, to tune fall detection with real data. It never sounds; "Share log" sends the recordings.
+- **Staying alive.** Advice and a button for your phone's brand so it does not close the app, and a warning if Android may pause it after months unused.
+- **The last SMS.** The last SMS before the battery dies leaves at 8 %, also with the app closed. After a reboot during an alarm, the countdown starts again in full.
+- **Plain words.** A status band says what is protecting you.
+- **Beacon.** After an SOS that left with no GPS position, a later SOS could be followed by that earlier position sent again as a "follow-up". It no longer is.
+
+One new permission, used only if you grant it: Do Not Disturb access (Android 14 and earlier). Same signing key, updates cleanly.
 
 ---
 

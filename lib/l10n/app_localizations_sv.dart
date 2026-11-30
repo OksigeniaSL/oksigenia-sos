@@ -15,7 +15,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia System Redo.';
+  String get statusReady => 'Skyddad';
 
   @override
   String get statusConnecting => 'Ansluter satelliter...';
@@ -307,6 +307,113 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get aboutTitle => 'Om';
+
+  @override
+  String get menuShareLog => 'Dela loggen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'För att rapportera ett fel. Telefonnummer dolda, positioner avrundade till cirka 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Det finns ingen logg än.';
+
+  @override
+  String get shadowModeTitle => 'Inspelningsläge (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Antecknar stötar över 4 G och hur de slutar, med sensordata, för att finjustera falldetekteringen. Låter aldrig och ändrar inte larmet. Drar lite mer batteri och upp till 25 MB. Skickas med ”Dela loggen”. Vid Skärmflygning antecknar den flygningen: start, landning och om den skulle ha frågat (slå på Inaktivitetsmonitor).';
+
+  @override
+  String get homeAlertDndSilent =>
+      'Stör ej tystar allt: larmet kommer inte att låta. Tryck för att ändra.';
+
+  @override
+  String get dndDialogTitle => 'Larmet kan inte låta';
+
+  @override
+  String get dndDialogBody =>
+      'Stör ej är inställt på total tystnad (eller ett läge som inte släpper igenom alarm). Då tystar Android alla larm, vibrationen och skärmen. SOS-sms:et skickas ändå när nedräkningen är slut, och ficklampan blinkar under larmet. Släpp igenom alarm i inställningarna för Stör ej.';
+
+  @override
+  String get dndOpenSettings => 'Inställningar för Stör ej';
+
+  @override
+  String get dndAllowAccess => 'Släpp igenom larmet';
+
+  @override
+  String get dndAccessExplain =>
+      'På den här Android-versionen kan appen gå förbi Stör ej medan larmet låter, om du ger den åtkomst till Stör ej.';
+
+  @override
+  String get backstopTitle => 'Oksigenia SOS har slutat bevaka';
+
+  @override
+  String get backstopBody =>
+      'Android stängde appen. Öppna den för att vara skyddad igen.';
+
+  @override
+  String get keepAliveTitle => 'Hindra Android från att stänga den';
+
+  @override
+  String get keepAliveIntro =>
+      'Vissa telefoner stänger appar i bakgrunden även med obegränsat batteri, och skyddet slutar utan förvarning.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Inställningar › Batteri › Gränser för bakgrundsanvändning › ”Appar som aldrig försätts i viloläge” och lägg till Oksigenia SOS. I appens batteri: ”Obegränsad”.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi och POCO: slå på ”Autostart”, sätt appens batterisparläge på ”Inga begränsningar” och lås den med hänglåset bland de senaste apparna.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei och Honor: under ”Appstart”, hantera den manuellt med de tre reglagen på, och lås den med hänglåset bland de senaste apparna.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme och OnePlus: tillåt autostart och bakgrundsaktivitet, och optimera inte dess batteri. Kontrollera efter varje uppdatering.';
+
+  @override
+  String get keepAliveOther =>
+      'I appens batteri: ”Obegränsad”. Om du använder extremt batterisparläge, lägg till den bland de viktiga apparna.';
+
+  @override
+  String get keepAliveOpenSettings => 'Öppna inställningarna';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android kan pausa den och ta bort dess behörigheter om du inte öppnar den på flera månader.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android pausar den inte även om du inte öppnar den.';
+
+  @override
+  String get keepAliveUnusedFix => 'Förhindra det';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android kan pausa Oksigenia om du inte öppnar den på flera månader. Tryck för att förhindra det.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Skyddad · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Ingen sensor';
+
+  @override
+  String get gpsSearching => 'Söker…';
+
+  @override
+  String get gpsNoPermission => 'Ingen behörighet';
 
   @override
   String get aboutVersion => 'Version';
@@ -643,7 +750,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Anpassar Smart Sentinels detektering till din sport. Välj den närmast matchande — fel profil orsakar falska larm eller missar verkliga fall.';
+      'Välj den aktivitet som liknar din mest: den avgör vilken stöt som räknas som ett fall och hur länge det dröjer innan larmet.';
 
   @override
   String get profileTrekking => 'Trekking / Vandring';
@@ -703,17 +810,16 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Stöt ${imp}G · Obs ${obs}s · GPS $gps';
+    return 'Larm om du ligger still $obs s efter en stöt på $imp G · GPS var $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Stöt AV · GPS $gps';
+    return 'Ingen falldetektering · GPS var $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'EJ AKTIVERAD — tryck på en knapp nedan för att aktivera';
+  String get homeAlertNotArmed => 'Inte skyddad · slå på ett larm nedan';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensorbehörighet nekad';

@@ -15,7 +15,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia System Bereit.';
+  String get statusReady => 'Geschützt';
 
   @override
   String get statusConnecting => 'Verbinde Satelliten...';
@@ -302,6 +302,113 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aboutTitle => 'Über';
+
+  @override
+  String get menuShareLog => 'Protokoll teilen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Um einen Fehler zu melden. Telefonnummern verborgen, Positionen auf etwa 100 m gerundet.';
+
+  @override
+  String get shareLogEmpty => 'Noch kein Protokoll vorhanden.';
+
+  @override
+  String get shadowModeTitle => 'Aufzeichnungsmodus (Beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten).';
+
+  @override
+  String get homeAlertDndSilent =>
+      '„Bitte nicht stören“ schaltet alles stumm: Der Alarm wird nicht klingeln. Zum Ändern tippen.';
+
+  @override
+  String get dndDialogTitle => 'Der Alarm kann nicht klingeln';
+
+  @override
+  String get dndDialogBody =>
+      '„Bitte nicht stören“ ist auf völliger Ruhe (oder in einem Modus, der keine Alarme durchlässt). Android schaltet dann jeden Alarm, die Vibration und den Bildschirm stumm. Die SOS-SMS wird nach dem Countdown trotzdem gesendet, und die Taschenlampe blinkt während des Alarms. Lassen Sie Alarme in den Einstellungen von „Bitte nicht stören“ durch.';
+
+  @override
+  String get dndOpenSettings => 'Einstellungen für „Bitte nicht stören“';
+
+  @override
+  String get dndAllowAccess => 'Alarm durchlassen';
+
+  @override
+  String get dndAccessExplain =>
+      'Auf dieser Android-Version kann die App „Bitte nicht stören“ umgehen, solange ihr Alarm klingelt, wenn Sie ihr Zugriff auf „Bitte nicht stören“ geben.';
+
+  @override
+  String get backstopTitle => 'Oksigenia SOS überwacht nicht mehr';
+
+  @override
+  String get backstopBody =>
+      'Android hat die App geschlossen. Öffnen Sie sie, um wieder geschützt zu sein.';
+
+  @override
+  String get keepAliveTitle => 'Verhindern, dass Android sie schließt';
+
+  @override
+  String get keepAliveIntro =>
+      'Manche Handys schließen Apps im Hintergrund, auch wenn der Akku nicht eingeschränkt ist, und der Schutz endet ohne Warnung.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Einstellungen › Akku › Einschränkungen der Hintergrundnutzung › „Nie in den Standby versetzte Apps“ und Oksigenia SOS hinzufügen. Im App-Akku „Uneingeschränkt“.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi und POCO: „Autostart“ aktivieren, den Energiesparmodus der App auf „Keine Einschränkungen“ stellen und sie mit dem Schloss in den letzten Apps sperren.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei und Honor: unter „App-Start“ manuell verwalten, alle drei Schalter an, und sie mit dem Schloss in den letzten Apps sperren.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme und OnePlus: Autostart und Hintergrundaktivität erlauben und den Akku nicht optimieren. Nach jedem Update erneut prüfen.';
+
+  @override
+  String get keepAliveOther =>
+      'Im App-Akku „Uneingeschränkt“. Wenn Sie den extremen Energiesparmodus nutzen, fügen Sie sie zu den wichtigen Apps hinzu.';
+
+  @override
+  String get keepAliveOpenSettings => 'Einstellungen öffnen';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android kann sie pausieren und ihr die Berechtigungen entziehen, wenn Sie sie monatelang nicht öffnen.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android pausiert sie nicht, auch wenn Sie sie nicht öffnen.';
+
+  @override
+  String get keepAliveUnusedFix => 'Verhindern';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android kann Oksigenia pausieren, wenn Sie sie monatelang nicht öffnen. Zum Verhindern tippen.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Geschützt · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Kein Sensor';
+
+  @override
+  String get gpsSearching => 'Suche…';
+
+  @override
+  String get gpsNoPermission => 'Keine Erlaubnis';
 
   @override
   String get aboutVersion => 'Version';
@@ -638,7 +745,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Passt die Smart-Sentinel-Erkennung an Ihren Sport an. Wählen Sie das ähnlichste — falsches Profil verursacht Fehlalarme oder verpasst echte Stürze.';
+      'Wählen Sie die Aktivität, die Ihrer am nächsten kommt: Sie legt fest, welcher Stoß als Sturz zählt und wie lange bis zum Alarm gewartet wird.';
 
   @override
   String get profileTrekking => 'Wandern / Trekking';
@@ -698,17 +805,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Beob ${obs}s · GPS $gps';
+    return 'Alarm, wenn Sie nach einem Stoß von $imp G $obs s still bleiben · GPS alle $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact AUS · GPS $gps';
+    return 'Keine Sturzerkennung · GPS alle $gps';
   }
 
   @override
   String get homeAlertNotArmed =>
-      'NICHT AKTIV — Schalter unten antippen zum Aktivieren';
+      'Nicht geschützt · unten einen Alarm einschalten';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensor-Berechtigung verweigert';

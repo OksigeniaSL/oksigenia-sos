@@ -88,6 +88,26 @@ class MainDrawer extends StatelessWidget {
               );
             },
           ),
+          // The detector's log, for a bug report or a field test (the
+          // paragliding pilot, the fall study). Android picks the app.
+          ListTile(
+            leading: const Icon(Icons.description_outlined),
+            title: Text(l10n.menuShareLog),
+            subtitle: Text(l10n.menuShareLogSubtitle),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              Navigator.pop(context);
+              bool shared = false;
+              try {
+                shared = await SOSLogic.platform
+                        .invokeMethod<bool>('shareLog', {'title': l10n.menuShareLog}) ??
+                    false;
+              } catch (_) {}
+              if (!shared) {
+                messenger.showSnackBar(SnackBar(content: Text(l10n.shareLogEmpty)));
+              }
+            },
+          ),
 
           const Divider(),
           

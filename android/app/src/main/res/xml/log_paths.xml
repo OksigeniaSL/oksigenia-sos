@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What LogFileProvider may hand out: the app's external files directory, where
+     sentinel.log and sentinel.log.1 live, and the zip "Share log" builds in the
+     cache when there are record-mode recordings. Only files MainActivity grants
+     leave. -->
+<paths>
+    <external-files-path name="logs" path="." />
+    <cache-path name="share" path="share/" />
+</paths>

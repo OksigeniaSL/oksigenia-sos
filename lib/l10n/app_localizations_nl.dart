@@ -15,7 +15,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia Systeem Klaar.';
+  String get statusReady => 'Beschermd';
 
   @override
   String get statusConnecting => 'Verbinden met satellieten...';
@@ -308,6 +308,113 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aboutTitle => 'Over';
+
+  @override
+  String get menuShareLog => 'Logboek delen';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Om een probleem te melden. Telefoonnummers verborgen, posities afgerond op ongeveer 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Er is nog geen logboek.';
+
+  @override
+  String get shadowModeTitle => 'Opnamemodus (bèta)';
+
+  @override
+  String get shadowModeBody =>
+      'Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen. Gaat nooit af en verandert het alarm niet. Kost iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’. Bij Paragliden noteert hij de vlucht: start, landing en of hij het gevraagd zou hebben (zet de Inactiviteitsmonitor aan).';
+
+  @override
+  String get homeAlertDndSilent =>
+      '‘Niet storen’ zet alles stil: het alarm gaat niet af. Tik om dit op te lossen.';
+
+  @override
+  String get dndDialogTitle => 'Het alarm kan niet afgaan';
+
+  @override
+  String get dndDialogBody =>
+      '‘Niet storen’ staat op totale stilte (of op een modus die geen alarmen doorlaat). Android legt dan elk alarm, de trilling en het scherm stil. De SOS-sms gaat na het aftellen toch weg, en de zaklamp knippert tijdens het alarm. Laat alarmen door in de instellingen van ‘Niet storen’.';
+
+  @override
+  String get dndOpenSettings => 'Instellingen van ‘Niet storen’';
+
+  @override
+  String get dndAllowAccess => 'Het alarm doorlaten';
+
+  @override
+  String get dndAccessExplain =>
+      'Op deze Android-versie kan de app ‘Niet storen’ omzeilen zolang het alarm klinkt, als je de app toegang tot ‘Niet storen’ geeft.';
+
+  @override
+  String get backstopTitle => 'Oksigenia SOS bewaakt niet meer';
+
+  @override
+  String get backstopBody =>
+      'Android heeft de app gesloten. Open hem om weer beschermd te zijn.';
+
+  @override
+  String get keepAliveTitle => 'Voorkomen dat Android hem sluit';
+
+  @override
+  String get keepAliveIntro =>
+      'Sommige telefoons sluiten apps op de achtergrond, ook met een onbeperkte batterij, en de bescherming stopt zonder waarschuwing.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Instellingen › Batterij › Limieten voor achtergrondgebruik › ‘Apps die nooit in slaapstand gaan’ en voeg Oksigenia SOS toe. Bij de batterij van de app: ‘Onbeperkt’.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi en POCO: zet ‘Automatisch starten’ aan, zet de batterijbesparing op ‘Geen beperkingen’ en zet hem vast met het slotje bij Recent.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei en Honor: beheer hem bij ‘App starten’ handmatig met de drie schakelaars aan, en zet hem vast met het slotje bij Recent.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme en OnePlus: sta automatisch starten en activiteit op de achtergrond toe, en optimaliseer de batterij niet. Controleer het na elke update.';
+
+  @override
+  String get keepAliveOther =>
+      'Bij de batterij van de app: ‘Onbeperkt’. Gebruik je extreme batterijbesparing, voeg hem dan toe aan de essentiële apps.';
+
+  @override
+  String get keepAliveOpenSettings => 'Instellingen openen';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android kan hem pauzeren en zijn rechten afnemen als je hem maandenlang niet opent.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android pauzeert hem niet, ook als je hem niet opent.';
+
+  @override
+  String get keepAliveUnusedFix => 'Voorkomen';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android kan Oksigenia pauzeren als je hem maandenlang niet opent. Tik om dit te voorkomen.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Beschermd · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Geen sensor';
+
+  @override
+  String get gpsSearching => 'Zoeken…';
+
+  @override
+  String get gpsNoPermission => 'Geen toestemming';
 
   @override
   String get aboutVersion => 'Versie';
@@ -644,7 +751,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Stemt Smart Sentinel-detectie af op je sport. Kies het meest passende — een verkeerd profiel veroorzaakt valse alarmen of mist echte vallen.';
+      'Kies de activiteit die het meest op de jouwe lijkt: die bepaalt welke stoot als val telt en hoe lang er voor het alarm wordt gewacht.';
 
   @override
   String get profileTrekking => 'Trekken / Wandelen';
@@ -704,17 +811,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Obs ${obs}s · GPS $gps';
+    return 'Alarm als je $obs s stil blijft na een stoot van $imp G · GPS elke $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact UIT · GPS $gps';
+    return 'Geen valdetectie · GPS elke $gps';
   }
 
   @override
   String get homeAlertNotArmed =>
-      'NIET GEACTIVEERD — tik hieronder op een schakelaar om te activeren';
+      'Niet beschermd · zet hieronder een alarm aan';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensortoegang geweigerd';

@@ -15,7 +15,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Система Oksigenia готова.';
+  String get statusReady => 'Под защитой';
 
   @override
   String get statusConnecting => 'Подключение к спутникам...';
@@ -307,6 +307,113 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get aboutTitle => 'О приложении';
+
+  @override
+  String get menuShareLog => 'Поделиться журналом';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Чтобы сообщить об ошибке. Номера телефонов скрыты, координаты округлены примерно до 100 м.';
+
+  @override
+  String get shareLogEmpty => 'Журнала пока нет.';
+
+  @override
+  String get shadowModeTitle => 'Режим записи (бета)';
+
+  @override
+  String get shadowModeBody =>
+      'Записывает толчки сильнее 4 G и то, чем они заканчиваются, вместе с данными датчика, чтобы настроить обнаружение падений. Никогда не звучит и не меняет тревогу. Расходует чуть больше заряда и до 25 МБ. Отправляется через «Поделиться журналом». В Парапланеризме записывает полёт: взлёт, посадку и то, задал бы он вопрос (включите Монитор бездействия).';
+
+  @override
+  String get homeAlertDndSilent =>
+      '«Не беспокоить» глушит всё: тревога не зазвучит. Нажмите, чтобы исправить.';
+
+  @override
+  String get dndDialogTitle => 'Тревога не может зазвучать';
+
+  @override
+  String get dndDialogBody =>
+      '«Не беспокоить» включён в режиме полной тишины (или в режиме, который не пропускает будильники). Тогда Android глушит любую тревогу, вибрацию и экран. SMS SOS всё равно уйдёт после обратного отсчёта, а фонарик мигает во время тревоги. Разрешите будильники в настройках «Не беспокоить».';
+
+  @override
+  String get dndOpenSettings => 'Настройки «Не беспокоить»';
+
+  @override
+  String get dndAllowAccess => 'Пропускать тревогу';
+
+  @override
+  String get dndAccessExplain =>
+      'В этой версии Android приложение может обходить «Не беспокоить», пока звучит его тревога, если дать ему доступ к «Не беспокоить».';
+
+  @override
+  String get backstopTitle => 'Oksigenia SOS перестала следить';
+
+  @override
+  String get backstopBody =>
+      'Android закрыл приложение. Откройте его, чтобы снова быть под защитой.';
+
+  @override
+  String get keepAliveTitle => 'Не дать Android её закрыть';
+
+  @override
+  String get keepAliveIntro =>
+      'Некоторые телефоны закрывают приложения в фоне даже без ограничений батареи, и защита прекращается без предупреждения.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Настройки › Батарея › Ограничения фонового использования › «Приложения, которые никогда не переходят в спящий режим», добавьте Oksigenia SOS. В батарее приложения — «Без ограничений».';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi и POCO: включите «Автозапуск», поставьте экономию батареи приложения на «Нет ограничений» и закрепите его замком в недавних приложениях.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei и Honor: в «Запуске приложений» управляйте им вручную, включив три переключателя, и закрепите его замком в недавних приложениях.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme и OnePlus: разрешите автозапуск и работу в фоне и не оптимизируйте его батарею. Проверяйте после каждого обновления.';
+
+  @override
+  String get keepAliveOther =>
+      'В батарее приложения — «Без ограничений». Если пользуетесь экстремальной экономией, добавьте его в основные приложения.';
+
+  @override
+  String get keepAliveOpenSettings => 'Открыть настройки';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android может приостановить его и отозвать разрешения, если вы не открываете его месяцами.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android не приостановит его, даже если вы его не открываете.';
+
+  @override
+  String get keepAliveUnusedFix => 'Предотвратить';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android может приостановить Oksigenia, если вы не открываете её месяцами. Нажмите, чтобы предотвратить.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Под защитой · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Датчик';
+
+  @override
+  String get indicatorNoSensor => 'Нет датчика';
+
+  @override
+  String get gpsSearching => 'Поиск…';
+
+  @override
+  String get gpsNoPermission => 'Нет разрешения';
 
   @override
   String get aboutVersion => 'Версия';
@@ -642,7 +749,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Настраивает Smart Sentinel под ваш вид спорта. Выберите ближайший — неправильный профиль вызовет ложные тревоги или пропустит реальные падения.';
+      'Выберите занятие, ближе всего к вашему: от него зависит, какой удар считается падением и сколько ждать до тревоги.';
 
   @override
   String get profileTrekking => 'Треккинг / Походы';
@@ -702,17 +809,16 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Удар ${imp}G · Набл $obsс · GPS $gps';
+    return 'Тревога, если вы неподвижны $obs с после удара $imp G · GPS каждые $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Удар ВЫКЛ · GPS $gps';
+    return 'Без обнаружения падений · GPS каждые $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'НЕ АКТИВИРОВАНО — нажмите переключатель ниже для активации';
+  String get homeAlertNotArmed => 'Без защиты · включите оповещение ниже';
 
   @override
   String get homeAlertSensorPermDenied => 'Разрешение на датчики отклонено';

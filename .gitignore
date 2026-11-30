@@ -69,3 +69,8 @@ p7-logcat*.txt
 p8-logcat*.txt
 sentinel*.log
 RELEASE_NOTES_*.md
+
+# The app's own plugins (packages/): their lockfile and build output stay local;
+# the app's pubspec.lock pins what they resolve to.
+packages/*/pubspec.lock
+packages/*/build/

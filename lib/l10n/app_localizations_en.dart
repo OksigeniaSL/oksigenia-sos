@@ -15,7 +15,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Oksigenia System Ready.';
+  String get statusReady => 'Protected';
 
   @override
   String get statusConnecting => 'Connecting satellites...';
@@ -306,6 +306,113 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aboutTitle => 'About';
+
+  @override
+  String get menuShareLog => 'Share log';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'To report a problem. Phone numbers hidden, positions rounded to about 100 m.';
+
+  @override
+  String get shareLogEmpty => 'There is no log yet.';
+
+  @override
+  String get shadowModeTitle => 'Record mode (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).';
+
+  @override
+  String get homeAlertDndSilent =>
+      'Do Not Disturb is silencing everything: the alarm will not sound. Tap to fix.';
+
+  @override
+  String get dndDialogTitle => 'The alarm cannot sound';
+
+  @override
+  String get dndDialogBody =>
+      'Do Not Disturb is in total silence (or in a mode that does not let alarms through). Android then mutes every alarm, the vibration and the screen. The SOS SMS still goes out when the countdown ends, and the torch flashes during the alarm. Let alarms through in the Do Not Disturb settings.';
+
+  @override
+  String get dndOpenSettings => 'Do Not Disturb settings';
+
+  @override
+  String get dndAllowAccess => 'Let the alarm through';
+
+  @override
+  String get dndAccessExplain =>
+      'On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.';
+
+  @override
+  String get backstopTitle => 'Oksigenia SOS stopped watching';
+
+  @override
+  String get backstopBody =>
+      'Android closed the app. Open it to be protected again.';
+
+  @override
+  String get keepAliveTitle => 'Keep Android from closing it';
+
+  @override
+  String get keepAliveIntro =>
+      'Some phones close background apps even with unrestricted battery, and protection stops without warning.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Oksigenia SOS. In the app\'s battery, “Unrestricted”.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi and POCO: turn on its “Autostart”, set its battery saver to “No restrictions” and lock it with the padlock in Recents.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei and Honor: in “App launch”, manage it manually with the three switches on, and lock it with the padlock in Recents.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme and OnePlus: allow auto-start and background activity, and don\'t optimise its battery. Check again after every update.';
+
+  @override
+  String get keepAliveOther =>
+      'In the app\'s battery, “Unrestricted”. If you use extreme battery saver, add it to the essential apps.';
+
+  @override
+  String get keepAliveOpenSettings => 'Open the settings';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'Android may pause it and remove its permissions if you don\'t open it for months.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'Android will not pause it, even if you don\'t open it.';
+
+  @override
+  String get keepAliveUnusedFix => 'Prevent it';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Protected · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'No sensor';
+
+  @override
+  String get gpsSearching => 'Searching…';
+
+  @override
+  String get gpsNoPermission => 'No permission';
 
   @override
   String get aboutVersion => 'Version';
@@ -641,7 +748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Tunes Smart Sentinel detection to your sport. Choose the closest match — wrong profiles cause false alarms or miss real falls.';
+      'Pick the activity closest to yours. It sets how hard a knock must be to count as a fall and how long it waits before the alarm.';
 
   @override
   String get profileTrekking => 'Trekking / Hiking';
@@ -701,16 +808,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impact ${imp}G · Observ ${obs}s · GPS $gps';
+    return 'Alarm if you stay still $obs s after a $imp G knock · GPS every $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impact OFF · GPS $gps';
+    return 'No fall detection · GPS every $gps';
   }
 
   @override
-  String get homeAlertNotArmed => 'NOT ARMED — tap a toggle below to activate';
+  String get homeAlertNotArmed => 'Not protected · turn on an alert below';
 
   @override
   String get homeAlertSensorPermDenied => 'Sensor permission denied';

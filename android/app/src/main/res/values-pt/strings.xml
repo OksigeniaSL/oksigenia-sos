@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_status_description">Estado do monitor Oksigenia</string>
-    <string name="widget_status_off">Monitor desligado</string>
-    <string name="widget_status_active">Monitor ativo</string>
+    <string name="widget_status_off">Sem proteção</string>
+    <string name="widget_status_active">Protegido</string>
     <string name="widget_status_yellow">Sentinel — observação</string>
     <string name="widget_status_orange">Alerta iminente</string>
     <string name="widget_status_alarm">ALARME ATIVO</string>

@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusReady.
   ///
   /// In en, this message translates to:
-  /// **'Oksigenia System Ready.'**
+  /// **'Protected'**
   String get statusReady;
 
   /// No description provided for @statusConnecting.
@@ -673,6 +673,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'About'**
   String get aboutTitle;
+
+  /// No description provided for @menuShareLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Share log'**
+  String get menuShareLog;
+
+  /// No description provided for @menuShareLogSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'To report a problem. Phone numbers hidden, positions rounded to about 100 m.'**
+  String get menuShareLogSubtitle;
+
+  /// No description provided for @shareLogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no log yet.'**
+  String get shareLogEmpty;
+
+  /// No description provided for @shadowModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record mode (beta)'**
+  String get shadowModeTitle;
+
+  /// No description provided for @shadowModeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).'**
+  String get shadowModeBody;
+
+  /// No description provided for @homeAlertDndSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb is silencing everything: the alarm will not sound. Tap to fix.'**
+  String get homeAlertDndSilent;
+
+  /// No description provided for @dndDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The alarm cannot sound'**
+  String get dndDialogTitle;
+
+  /// No description provided for @dndDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb is in total silence (or in a mode that does not let alarms through). Android then mutes every alarm, the vibration and the screen. The SOS SMS still goes out when the countdown ends, and the torch flashes during the alarm. Let alarms through in the Do Not Disturb settings.'**
+  String get dndDialogBody;
+
+  /// No description provided for @dndOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Do Not Disturb settings'**
+  String get dndOpenSettings;
+
+  /// No description provided for @dndAllowAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the alarm through'**
+  String get dndAllowAccess;
+
+  /// No description provided for @dndAccessExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.'**
+  String get dndAccessExplain;
+
+  /// No description provided for @backstopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Oksigenia SOS stopped watching'**
+  String get backstopTitle;
+
+  /// No description provided for @backstopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android closed the app. Open it to be protected again.'**
+  String get backstopBody;
+
+  /// No description provided for @keepAliveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Android from closing it'**
+  String get keepAliveTitle;
+
+  /// No description provided for @keepAliveIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Some phones close background apps even with unrestricted battery, and protection stops without warning.'**
+  String get keepAliveIntro;
+
+  /// No description provided for @keepAliveSamsung.
+  ///
+  /// In en, this message translates to:
+  /// **'Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Oksigenia SOS. In the app\'s battery, “Unrestricted”.'**
+  String get keepAliveSamsung;
+
+  /// No description provided for @keepAliveXiaomi.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi, Redmi and POCO: turn on its “Autostart”, set its battery saver to “No restrictions” and lock it with the padlock in Recents.'**
+  String get keepAliveXiaomi;
+
+  /// No description provided for @keepAliveHuawei.
+  ///
+  /// In en, this message translates to:
+  /// **'Huawei and Honor: in “App launch”, manage it manually with the three switches on, and lock it with the padlock in Recents.'**
+  String get keepAliveHuawei;
+
+  /// No description provided for @keepAliveOppo.
+  ///
+  /// In en, this message translates to:
+  /// **'Oppo, Realme and OnePlus: allow auto-start and background activity, and don\'t optimise its battery. Check again after every update.'**
+  String get keepAliveOppo;
+
+  /// No description provided for @keepAliveOther.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app\'s battery, “Unrestricted”. If you use extreme battery saver, add it to the essential apps.'**
+  String get keepAliveOther;
+
+  /// No description provided for @keepAliveOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the settings'**
+  String get keepAliveOpenSettings;
+
+  /// No description provided for @keepAliveUnusedOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may pause it and remove its permissions if you don\'t open it for months.'**
+  String get keepAliveUnusedOff;
+
+  /// No description provided for @keepAliveUnusedOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Android will not pause it, even if you don\'t open it.'**
+  String get keepAliveUnusedOk;
+
+  /// No description provided for @keepAliveUnusedFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Prevent it'**
+  String get keepAliveUnusedFix;
+
+  /// No description provided for @homeAlertUnusedPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.'**
+  String get homeAlertUnusedPause;
+
+  /// No description provided for @homeStatusProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected · {modes}'**
+  String homeStatusProtected(String modes);
+
+  /// No description provided for @indicatorSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'Sensor'**
+  String get indicatorSensor;
+
+  /// No description provided for @indicatorNoSensor.
+  ///
+  /// In en, this message translates to:
+  /// **'No sensor'**
+  String get indicatorNoSensor;
+
+  /// No description provided for @gpsSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching…'**
+  String get gpsSearching;
+
+  /// No description provided for @gpsNoPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'No permission'**
+  String get gpsNoPermission;
 
   /// No description provided for @aboutVersion.
   ///
@@ -1289,7 +1469,7 @@ abstract class AppLocalizations {
   /// No description provided for @activityProfileSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tunes Smart Sentinel detection to your sport. Choose the closest match — wrong profiles cause false alarms or miss real falls.'**
+  /// **'Pick the activity closest to yours. It sets how hard a knock must be to count as a fall and how long it waits before the alarm.'**
   String get activityProfileSubtitle;
 
   /// No description provided for @profileTrekking.
@@ -1391,19 +1571,19 @@ abstract class AppLocalizations {
   /// No description provided for @homeSummaryWithImpact.
   ///
   /// In en, this message translates to:
-  /// **'Impact {imp}G · Observ {obs}s · GPS {gps}'**
+  /// **'Alarm if you stay still {obs} s after a {imp} G knock · GPS every {gps}'**
   String homeSummaryWithImpact(int imp, int obs, String gps);
 
   /// No description provided for @homeSummaryNoImpact.
   ///
   /// In en, this message translates to:
-  /// **'Impact OFF · GPS {gps}'**
+  /// **'No fall detection · GPS every {gps}'**
   String homeSummaryNoImpact(String gps);
 
   /// No description provided for @homeAlertNotArmed.
   ///
   /// In en, this message translates to:
-  /// **'NOT ARMED — tap a toggle below to activate'**
+  /// **'Not protected · turn on an alert below'**
   String get homeAlertNotArmed;
 
   /// No description provided for @homeAlertSensorPermDenied.

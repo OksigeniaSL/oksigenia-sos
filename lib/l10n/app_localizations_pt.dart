@@ -15,7 +15,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sosButton => 'SOS';
 
   @override
-  String get statusReady => 'Sistema Oksigenia Pronto.';
+  String get statusReady => 'Protegido';
 
   @override
   String get statusConnecting => 'Conectando satélites...';
@@ -302,6 +302,113 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aboutTitle => 'Sobre';
+
+  @override
+  String get menuShareLog => 'Compartilhar registro';
+
+  @override
+  String get menuShareLogSubtitle =>
+      'Para relatar um problema. Números ocultos e posições arredondadas para cerca de 100 m.';
+
+  @override
+  String get shareLogEmpty => 'Ainda não há registro.';
+
+  @override
+  String get shadowModeTitle => 'Modo de registro (beta)';
+
+  @override
+  String get shadowModeBody =>
+      'Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas. Nunca toca e não muda o alarme. Gasta um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”. No Parapente, anota o voo: decolagem, pouso e se teria perguntado (ative o Monitor de Inatividade).';
+
+  @override
+  String get homeAlertDndSilent =>
+      '“Não perturbe” está silenciando tudo: o alarme não vai tocar. Toque para corrigir.';
+
+  @override
+  String get dndDialogTitle => 'O alarme não pode tocar';
+
+  @override
+  String get dndDialogBody =>
+      '“Não perturbe” está em silêncio total (ou num modo que não deixa passar alarmes). Assim o Android silencia qualquer alarme, a vibração e a tela. O SMS de SOS sai mesmo assim ao fim da contagem, e a lanterna pisca durante o alarme. Deixe passar os alarmes nas configurações de “Não perturbe”.';
+
+  @override
+  String get dndOpenSettings => 'Configurações de “Não perturbe”';
+
+  @override
+  String get dndAllowAccess => 'Deixar o alarme passar';
+
+  @override
+  String get dndAccessExplain =>
+      'Nesta versão do Android, o app pode passar por cima do “Não perturbe” enquanto o alarme toca, se você der a ele acesso ao “Não perturbe”.';
+
+  @override
+  String get backstopTitle => 'O Oksigenia SOS parou de vigiar';
+
+  @override
+  String get backstopBody =>
+      'O Android fechou o app. Abra-o para voltar a ficar protegido.';
+
+  @override
+  String get keepAliveTitle => 'Impedir que o Android a feche';
+
+  @override
+  String get keepAliveIntro =>
+      'Alguns celulares fecham apps em segundo plano mesmo com a bateria sem restrições, e a proteção para sem aviso.';
+
+  @override
+  String get keepAliveSamsung =>
+      'Samsung: Configurações › Bateria › Limites de uso em segundo plano › “Apps que nunca entram em suspensão” e adicione o Oksigenia SOS. Na bateria do app, “Sem restrições”.';
+
+  @override
+  String get keepAliveXiaomi =>
+      'Xiaomi, Redmi e POCO: ative o “Início automático”, ponha a economia de bateria do app em “Sem restrições” e trave-o com o cadeado nos Recentes.';
+
+  @override
+  String get keepAliveHuawei =>
+      'Huawei e Honor: em “Inicialização de apps”, gerencie manualmente com os três interruptores ligados e trave-o com o cadeado nos Recentes.';
+
+  @override
+  String get keepAliveOppo =>
+      'Oppo, Realme e OnePlus: permita o início automático e a atividade em segundo plano, e não otimize a bateria dele. Confira após cada atualização.';
+
+  @override
+  String get keepAliveOther =>
+      'Na bateria do app, “Sem restrições”. Se usar a economia extrema, adicione-o aos apps essenciais.';
+
+  @override
+  String get keepAliveOpenSettings => 'Abrir as configurações';
+
+  @override
+  String get keepAliveUnusedOff =>
+      'O Android pode pausá-lo e tirar suas permissões se você passar meses sem abri-lo.';
+
+  @override
+  String get keepAliveUnusedOk =>
+      'O Android não vai pausá-lo mesmo que você não o abra.';
+
+  @override
+  String get keepAliveUnusedFix => 'Evitar';
+
+  @override
+  String get homeAlertUnusedPause =>
+      'O Android pode pausar o Oksigenia se você passar meses sem abri-lo. Toque para evitar.';
+
+  @override
+  String homeStatusProtected(String modes) {
+    return 'Protegido · $modes';
+  }
+
+  @override
+  String get indicatorSensor => 'Sensor';
+
+  @override
+  String get indicatorNoSensor => 'Sem sensor';
+
+  @override
+  String get gpsSearching => 'Buscando…';
+
+  @override
+  String get gpsNoPermission => 'Sem permissão';
 
   @override
   String get aboutVersion => 'Versão';
@@ -639,7 +746,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get activityProfileSubtitle =>
-      'Ajusta a deteção do Smart Sentinel ao teu desporto. Escolhe o mais próximo — um perfil errado provoca falsos alarmes ou perde quedas reais.';
+      'Escolha a atividade mais parecida com a sua: ela define qual impacto conta como queda e quanto se espera antes do alarme.';
 
   @override
   String get profileTrekking => 'Trekking / Caminhada';
@@ -699,17 +806,16 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String homeSummaryWithImpact(int imp, int obs, String gps) {
-    return 'Impacto ${imp}G · Observ ${obs}s · GPS $gps';
+    return 'Alarme se ficar parado $obs s após um impacto de $imp G · GPS a cada $gps';
   }
 
   @override
   String homeSummaryNoImpact(String gps) {
-    return 'Impacto OFF · GPS $gps';
+    return 'Sem detecção de quedas · GPS a cada $gps';
   }
 
   @override
-  String get homeAlertNotArmed =>
-      'DESARMADO — toque num interruptor abaixo para ativar';
+  String get homeAlertNotArmed => 'Sem proteção · ative um alerta abaixo';
 
   @override
   String get homeAlertSensorPermDenied => 'Permissão de sensores negada';

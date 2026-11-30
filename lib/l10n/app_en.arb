@@ -1,7 +1,7 @@
 {
     "appTitle": "Oksigenia SOS",
     "sosButton": "SOS",
-    "statusReady": "Oksigenia System Ready.",
+    "statusReady": "Protected",
     "statusConnecting": "Connecting satellites...",
     "statusLocationFixed": "LOCATION FIXED",
     "statusSent": "Alert sent successfully.",
@@ -94,6 +94,37 @@
     "alertCancel": "CANCEL",
     "warningKeepAlive": "Keep the app open in the background. If you swipe it away from recent apps, protection may stop.",
     "aboutTitle": "About",
+    "menuShareLog": "Share log",
+    "menuShareLogSubtitle": "To report a problem. Phone numbers hidden, positions rounded to about 100 m.",
+    "shareLogEmpty": "There is no log yet.",
+    "shadowModeTitle": "Record mode (beta)",
+    "shadowModeBody": "Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).",
+    "homeAlertDndSilent": "Do Not Disturb is silencing everything: the alarm will not sound. Tap to fix.",
+    "dndDialogTitle": "The alarm cannot sound",
+    "dndDialogBody": "Do Not Disturb is in total silence (or in a mode that does not let alarms through). Android then mutes every alarm, the vibration and the screen. The SOS SMS still goes out when the countdown ends, and the torch flashes during the alarm. Let alarms through in the Do Not Disturb settings.",
+    "dndOpenSettings": "Do Not Disturb settings",
+    "dndAllowAccess": "Let the alarm through",
+    "dndAccessExplain": "On this Android version the app can get past Do Not Disturb while its alarm sounds, if you give it Do Not Disturb access.",
+    "backstopTitle": "Oksigenia SOS stopped watching",
+    "backstopBody": "Android closed the app. Open it to be protected again.",
+    "keepAliveTitle": "Keep Android from closing it",
+    "keepAliveIntro": "Some phones close background apps even with unrestricted battery, and protection stops without warning.",
+    "keepAliveSamsung": "Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Oksigenia SOS. In the app's battery, “Unrestricted”.",
+    "keepAliveXiaomi": "Xiaomi, Redmi and POCO: turn on its “Autostart”, set its battery saver to “No restrictions” and lock it with the padlock in Recents.",
+    "keepAliveHuawei": "Huawei and Honor: in “App launch”, manage it manually with the three switches on, and lock it with the padlock in Recents.",
+    "keepAliveOppo": "Oppo, Realme and OnePlus: allow auto-start and background activity, and don't optimise its battery. Check again after every update.",
+    "keepAliveOther": "In the app's battery, “Unrestricted”. If you use extreme battery saver, add it to the essential apps.",
+    "keepAliveOpenSettings": "Open the settings",
+    "keepAliveUnusedOff": "Android may pause it and remove its permissions if you don't open it for months.",
+    "keepAliveUnusedOk": "Android will not pause it, even if you don't open it.",
+    "keepAliveUnusedFix": "Prevent it",
+    "homeAlertUnusedPause": "Android may pause Oksigenia if you don't open it for months. Tap to prevent it.",
+    "homeStatusProtected": "Protected · {modes}",
+    "@homeStatusProtected": {"placeholders": {"modes": {"type": "String"}}},
+    "indicatorSensor": "Sensor",
+    "indicatorNoSensor": "No sensor",
+    "gpsSearching": "Searching…",
+    "gpsNoPermission": "No permission",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Legal Disclaimer",
     "aboutPrivacy": "Privacy Policy",
@@ -196,7 +227,7 @@
     "sentinelOrange": "Alert imminent!",
     "sentinelRed": "ALARM ACTIVE",
     "activityProfileTitle": "Activity profile",
-    "activityProfileSubtitle": "Tunes Smart Sentinel detection to your sport. Choose the closest match — wrong profiles cause false alarms or miss real falls.",
+    "activityProfileSubtitle": "Pick the activity closest to yours. It sets how hard a knock must be to count as a fall and how long it waits before the alarm.",
     "profileTrekking": "Trekking / Hiking",
     "profileTrekkingDesc": "Default. Walking outdoors with the phone in a pocket or backpack. Balanced sensitivity.",
     "profileRunning": "Running (road)",
@@ -213,7 +244,7 @@
     "profileEquitationDesc": "Automatic fall detection is DISABLED — horse cadence (trot, canter) interferes with the human-walk detector. The inactivity monitor and manual SOS protect during the ride.",
     "profileProfessional": "Professional / Rescue",
     "profileProfessionalDesc": "Extended 120-second observation window for advanced operational use where recovery time after a fall may exceed standard timeouts.",
-    "homeSummaryWithImpact": "Impact {imp}G · Observ {obs}s · GPS {gps}",
+    "homeSummaryWithImpact": "Alarm if you stay still {obs} s after a {imp} G knock · GPS every {gps}",
     "@homeSummaryWithImpact": {
         "placeholders": {
             "imp": {
@@ -227,7 +258,7 @@
             }
         }
     },
-    "homeSummaryNoImpact": "Impact OFF · GPS {gps}",
+    "homeSummaryNoImpact": "No fall detection · GPS every {gps}",
     "@homeSummaryNoImpact": {
         "placeholders": {
             "gps": {
@@ -235,7 +266,7 @@
             }
         }
     },
-    "homeAlertNotArmed": "NOT ARMED — tap a toggle below to activate",
+    "homeAlertNotArmed": "Not protected · turn on an alert below",
     "homeAlertSensorPermDenied": "Sensor permission denied",
     "homeConfirmTitleImpact": "Impact detection",
     "homeConfirmTitleObservation": "Observation",

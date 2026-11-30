@@ -6,6 +6,7 @@ import '../services/preferences_service.dart';
 import '../logic/sos_logic.dart';
 import '../logic/activity_profile.dart';
 import '../utils/phone_utils.dart';
+import 'package:oksigenia_device/oksigenia_device.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -25,6 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   int _liveTrackingInterval = 30;
   int _liveTrackingShutdown = 0;
   ActivityProfile _selectedProfile = ActivityProfile.trekking;
+  bool _shadowMode = false;
 
   @override
   void initState() {
@@ -160,6 +162,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
       _liveTrackingInterval = prefs.getLiveTrackingIntervalMinutes();
       _liveTrackingShutdown = prefs.getLiveTrackingShutdownMinutes();
       _selectedProfile = prefs.getActivityProfile();
+      _shadowMode = prefs.getShadowMode();
     });
   }
 
@@ -587,6 +590,81 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                     ? null
                     : () => _toggleLiveTracking(context, l10n),
               ),
+            ),
+
+            const Divider(height: 40),
+
+            // Keep the app alive on this brand (26-11 study, B4-6): its own
+            // advice and screen, and the hibernation switch. Rebuilt with the
+            // logic, which the health check refreshes when the person comes
+            // back from the system settings.
+            Consumer<SOSLogic>(builder: (context, logic, _) {
+              final String advice = switch (logic.brand) {
+                KeepAliveBrand.samsung => l10n.keepAliveSamsung,
+                KeepAliveBrand.xiaomi => l10n.keepAliveXiaomi,
+                KeepAliveBrand.huawei => l10n.keepAliveHuawei,
+                KeepAliveBrand.oppo => l10n.keepAliveOppo,
+                KeepAliveBrand.other => l10n.keepAliveOther,
+              };
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l10n.keepAliveTitle,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 5),
+                  Text(l10n.keepAliveIntro,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  const SizedBox(height: 10),
+                  Text(advice, style: const TextStyle(fontSize: 14)),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.battery_saver_outlined),
+                    label: Text(l10n.keepAliveOpenSettings),
+                    onPressed: () => logic.openBrandBatterySettings(),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Icon(logic.unusedExempt ? Icons.check_circle_outline : Icons.warning_amber_rounded,
+                        color: logic.unusedExempt ? Colors.green : Colors.orangeAccent, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                          logic.unusedExempt ? l10n.keepAliveUnusedOk : l10n.keepAliveUnusedOff,
+                          style: const TextStyle(fontSize: 13)),
+                    ),
+                    if (!logic.unusedExempt)
+                      TextButton(
+                          onPressed: () => logic.openUnusedAppSettings(),
+                          child: Text(l10n.keepAliveUnusedFix)),
+                  ]),
+                ],
+              );
+            }),
+
+            const Divider(height: 40),
+
+            // Record mode: a 4 G detector that never sounds, for the detector
+            // study (lib/detector/shadow_recorder.dart). Sylvia picks the change
+            // up on the next setMonitoring.
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.shadowModeTitle,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              subtitle: Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(l10n.shadowModeBody,
+                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              ),
+              value: _shadowMode,
+              onChanged: (v) async {
+                setState(() => _shadowMode = v);
+                await PreferencesService().saveShadowMode(v);
+                if (!mounted) return;
+                final logic = Provider.of<SOSLogic>(context, listen: false);
+                if (logic.isFallDetectionActive || logic.isInactivityMonitorActive) {
+                  logic.reapplyMonitoringConfig();
+                }
+              },
             ),
 
             const SizedBox(height: 50),

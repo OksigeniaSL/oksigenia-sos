@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 
 /**
@@ -34,19 +35,20 @@ class OksigeniaBootReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences(
             "FlutterSharedPreferences", Context.MODE_PRIVATE
         )
-        val fall = prefs.getBoolean("flutter.fall_detection_enabled", false)
-        val inactivity = prefs.getBoolean("flutter.inactivity_monitor_enabled", false)
-        val liveTracking = prefs.getBoolean("flutter.live_tracking_enabled", false)
-        val beacon = prefs.getBoolean("flutter.beacon_active", false)
-        val alarm = prefs.getBoolean("flutter.is_alarm_active", false)
-        // An SOS that could not reach every contact yet (no coverage) is retried
-        // by the service: it must come back for it too.
-        val sosRetry = prefs.getBoolean("flutter.sos_retry_active", false)
-
-        if (!(fall || inactivity || liveTracking || beacon || alarm || sosRetry)) {
-            // Nothing to watch → do not start the service → no wakelock in vain.
-            return
+        // When this boot happened, in wall-clock time. Sylvia compares it with the
+        // start of an interrupted alarm: after a reboot the person was at the
+        // phone and switched it on, so the countdown starts over in full instead
+        // of resuming with 2 s left (a service killed by Android resumes).
+        if (action != Intent.ACTION_MY_PACKAGE_REPLACED) {
+            prefs.edit().putLong(
+                "flutter.last_boot_wall_ms",
+                System.currentTimeMillis() - SystemClock.elapsedRealtime()
+            ).apply()
         }
+        // The same list as the watchdog (OksigeniaWatchdog.ARMED_KEYS): monitoring,
+        // live tracking, the beacon, an alarm in course or an SOS still being
+        // retried. Nothing armed → do not start the service → no wakelock in vain.
+        if (!OksigeniaWatchdog.somethingArmed(context)) return
 
         try {
             val serviceIntent = Intent().apply {

@@ -36,6 +36,11 @@ class PreferencesService {
   // by whoever starts it, read by both isolates after a respawn.
   static const String keyAlarmCause = 'alarm_cause';
 
+  // Wall-clock time of the last boot, written by OksigeniaBootReceiver (Kotlin,
+  // as "flutter.last_boot_wall_ms"). Tells a reboot from a service killed by
+  // Android when an interrupted alarm comes back.
+  static const String keyLastBootWallMs = 'last_boot_wall_ms';
+
   // The texts Sylvia shows and sends (notifications, SMS), as JSON, in the
   // language the UI last gave it. Sylvia saves them on setConfig and reads them
   // back when it starts alone (boot, watchdog): without them it spoke English.
@@ -54,6 +59,9 @@ class PreferencesService {
     'beacon_origin_lon',
     'beacon_last_lat',
     'beacon_last_lon',
+    // Whether the origin is still to come: a stale "pending" made the next
+    // SOS's beacon resend that SOS's position as a follow-up.
+    'beacon_origin_pending',
   ];
 
   static Future<void> clearBeaconPosition(SharedPreferences p) async {
@@ -62,8 +70,22 @@ class PreferencesService {
     }
   }
 
-  // SOS RETRY QUEUE (shared by both isolates and OksigeniaBootReceiver.kt,
-  // which reads the bool as "flutter.sos_retry_active")
+  // What keeps Sylvia alive: any of these true. Kotlin has the same list in
+  // OksigeniaWatchdog.ARMED_KEYS (with the "flutter." prefix), which the
+  // watchdog and the boot receiver use to bring the service back; Sylvia
+  // checks it before stopping when idle. test/armed_keys_test.dart fails if
+  // the two lists differ: a new kind of watch goes in both.
+  static const List<String> armedKeys = [
+    _keyFallDetection,
+    _keyInactivityMonitor,
+    _keyLiveTrackingEnabled,
+    'beacon_active',
+    'is_alarm_active',
+    keySosRetryActive,
+  ];
+
+  // SOS RETRY QUEUE (shared by both isolates and OksigeniaWatchdog.kt, which
+  // reads the bool as "flutter.sos_retry_active")
   static const String keySosRetryActive = 'sos_retry_active';
   static const String keySosRetryNumbers = 'sos_retry_numbers';
   static const String keySosRetryNext = 'sos_retry_next_ms';
@@ -173,6 +195,20 @@ class PreferencesService {
 
   bool getInactivityState() {
     return _prefs?.getBool(_keyInactivityMonitor) ?? false;
+  }
+
+  // The last SMS before the battery dies went out in this discharge (Sylvia
+  // writes it; it clears when the battery is back over 20 %).
+  static const String keyDyingGaspSent = 'dying_gasp_sent';
+
+  // Record mode (lib/detector/shadow_recorder.dart): Sylvia reads it on every
+  // setMonitoring and at start. Off unless the person turns it on.
+  static const String keyShadowMode = 'shadow_mode_enabled';
+
+  bool getShadowMode() => _prefs?.getBool(keyShadowMode) ?? false;
+
+  Future<void> saveShadowMode(bool enabled) async {
+    await _prefs?.setBool(keyShadowMode, enabled);
   }
 
   Future<void> saveInactivityState(bool isEnabled) async {
