@@ -159,6 +159,7 @@
     "settingsLandingBody": "Após um voo, se você ficar parado ou não sair andando, pergunta se está bem. Sem resposta, avisa seus contatos. Precisa do monitor de inatividade ligado.",
     "settingsLandingWindow": "Tempo para responder",
     "notifAnswerWithin": "Responda em {time} ou aviso seus contatos.",
+    "notifAnswerOrAlert": "Responda ou aviso seus contatos.",
     "aboutVersion": "Versão",
     "aboutDisclaimer": "Aviso Legal",
     "aboutPrivacy": "Política de Privacidade",

@@ -182,6 +182,8 @@
     "settingsLandingWindow": "Time to answer",
     "notifAnswerWithin": "Answer within {time} or I'll alert your contacts.",
     "@notifAnswerWithin": {"placeholders": {"time": {"type": "String"}}},
+    "notifAnswerOrAlert": "Answer or I'll alert your contacts.",
+    "@notifAnswerOrAlert": {"description": "Alarm notification text while it carries the siren: fixed, the countdown runs in the notification's own timer."},
     "@sentToAllContacts": {"placeholders": {"total": {"type": "String"}}},
     "aboutVersion": "Version",
     "aboutDisclaimer": "Legal Disclaimer",

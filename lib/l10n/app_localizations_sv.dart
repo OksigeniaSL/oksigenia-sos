@@ -567,6 +567,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get notifAnswerOrAlert => 'Svara, annars larmar jag dina kontakter.';
+
+  @override
   String get aboutVersion => 'Version';
 
   @override

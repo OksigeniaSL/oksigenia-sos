@@ -159,6 +159,7 @@
     "settingsLandingBody": "Tras un vuelo, si te quedas quieto o no echas a andar, pregunta si estás bien. Si no respondes, avisa a tus contactos. Necesita el monitor de inactividad encendido.",
     "settingsLandingWindow": "Tiempo para responder",
     "notifAnswerWithin": "Responde en {time} o aviso a tus contactos.",
+    "notifAnswerOrAlert": "Responde o aviso a tus contactos.",
     "aboutVersion": "Versión",
     "aboutDisclaimer": "Aviso Legal",
     "aboutPrivacy": "Política de Privacidad",

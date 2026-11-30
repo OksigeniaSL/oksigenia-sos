@@ -160,6 +160,7 @@
     "settingsLandingBody": "Na een vlucht vraagt het of alles goed is als je stil blijft of niet wegloopt. Zonder antwoord waarschuwt het je contacten. Vereist de inactiviteitsmonitor.",
     "settingsLandingWindow": "Tijd om te reageren",
     "notifAnswerWithin": "Reageer binnen {time} of ik waarschuw je contacten.",
+    "notifAnswerOrAlert": "Reageer of ik waarschuw je contacten.",
     "aboutVersion": "Versie",
     "aboutDisclaimer": "Juridische Disclaimer",
     "aboutPrivacy": "Privacybeleid",

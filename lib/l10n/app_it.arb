@@ -161,6 +161,7 @@
     "settingsLandingBody": "Dopo un volo, se resti fermo o non ti incammini, chiede se stai bene. Senza risposta avvisa i tuoi contatti. Serve il monitor di inattività acceso.",
     "settingsLandingWindow": "Tempo per rispondere",
     "notifAnswerWithin": "Rispondi entro {time} o avviso i tuoi contatti.",
+    "notifAnswerOrAlert": "Rispondi o avviso i tuoi contatti.",
     "aboutVersion": "Versione",
     "aboutDisclaimer": "Note Legali",
     "aboutPrivacy": "Informativa Privacy",

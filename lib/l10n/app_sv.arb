@@ -160,6 +160,7 @@
     "settingsLandingBody": "Efter en flygning frågar den om du är okej om du är stilla eller inte går iväg. Utan svar larmas dina kontakter. Kräver inaktivitetsövervakningen.",
     "settingsLandingWindow": "Tid att svara",
     "notifAnswerWithin": "Svara inom {time}, annars larmar jag dina kontakter.",
+    "notifAnswerOrAlert": "Svara, annars larmar jag dina kontakter.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Juridisk Friskrivning",
     "aboutPrivacy": "Sekretesspolicy",

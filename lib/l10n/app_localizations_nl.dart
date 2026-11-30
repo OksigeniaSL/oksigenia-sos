@@ -568,6 +568,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get notifAnswerOrAlert => 'Reageer of ik waarschuw je contacten.';
+
+  @override
   String get aboutVersion => 'Versie';
 
   @override

@@ -159,6 +159,7 @@
     "settingsLandingBody": "Après un vol, si vous restez immobile ou ne repartez pas à pied, il demande si tout va bien. Sans réponse, il prévient vos contacts. Nécessite le moniteur d'inactivité.",
     "settingsLandingWindow": "Délai pour répondre",
     "notifAnswerWithin": "Répondez sous {time} ou je préviens vos contacts.",
+    "notifAnswerOrAlert": "Répondez ou je préviens vos contacts.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Mentions légales",
     "aboutPrivacy": "Politique de confidentialité",

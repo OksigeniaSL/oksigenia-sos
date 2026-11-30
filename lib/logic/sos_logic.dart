@@ -251,6 +251,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         'landingQuestion': l10n.landingQuestion,
         'alarmQuestion': l10n.alarmQuestion,
         'notifAnswerWithin': l10n.notifAnswerWithin('{time}'),
+        'notifAnswerOrAlert': l10n.notifAnswerOrAlert,
         'planReminderTitle': l10n.planReminderTitle,
         'planReminderBody': l10n.planReminderBody('{time}'),
         'planCardBack': l10n.planCardBack('{time}'),

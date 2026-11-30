@@ -1076,6 +1076,12 @@ abstract class AppLocalizations {
   /// **'Answer within {time} or I\'ll alert your contacts.'**
   String notifAnswerWithin(String time);
 
+  /// Alarm notification text while it carries the siren: fixed, the countdown runs in the notification's own timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer or I\'ll alert your contacts.'**
+  String get notifAnswerOrAlert;
+
   /// No description provided for @aboutVersion.
   ///
   /// In en, this message translates to:

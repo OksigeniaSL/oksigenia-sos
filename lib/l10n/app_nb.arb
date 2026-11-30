@@ -159,6 +159,7 @@
     "settingsLandingBody": "Etter en flytur spør den om du har det bra hvis du er stille eller ikke går videre. Uten svar varsles kontaktene dine. Krever inaktivitetsovervåkingen.",
     "settingsLandingWindow": "Tid til å svare",
     "notifAnswerWithin": "Svar innen {time}, ellers varsler jeg kontaktene dine.",
+    "notifAnswerOrAlert": "Svar, ellers varsler jeg kontaktene dine.",
     "aboutVersion": "Versjon",
     "aboutDisclaimer": "Juridisk merknad",
     "aboutPrivacy": "Personvernpolicy",

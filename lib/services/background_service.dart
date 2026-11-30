@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_background_service_android/flutter_background_service_android.dart';
@@ -42,6 +43,26 @@ import 'package:timezone/timezone.dart' as tz;
 // id nuevo nace silencioso (playSound:false) sin pelear con el existente.
 const String channelId = 'oksigenia_service';
 const String alarmChannelId = 'oksigenia_alarm';
+// The siren while the alarm screen is not in front. Android 17 mutes what an
+// app plays in the background when its service was not started from the app in
+// front (after a reboot, or revived by the watchdog): checked on a Pixel 7a on
+// 30-11-2026, where it already logs "background playback would be muted" for
+// the siren. The system plays a notification's sound, so here the siren is
+// this channel's sound, looping (FLAG_INSISTENT) until the notification goes.
+// A channel of its own: a channel's sound cannot change once it exists.
+const String sirenChannelId = 'oksigenia_siren';
+const AndroidNotificationChannel sirenChannel = AndroidNotificationChannel(
+  sirenChannelId,
+  'Oksigenia SOS Siren',
+  description: 'The alarm siren while the alarm screen is not in front',
+  importance: Importance.max,
+  playSound: true,
+  sound: RawResourceAndroidNotificationSound('oksigenia_siren'),
+  audioAttributesUsage: AudioAttributesUsage.alarm,
+  enableVibration: false,
+);
+// Notification.FLAG_INSISTENT.
+const int _flagInsistent = 4;
 const int notificationId = 888;
 const int alarmNotifId = 890;
 // "Did you land safely?" (issue #14).
@@ -209,6 +230,7 @@ Future<void> initializeService() async {
     await androidPlugin?.deleteNotificationChannel(channelId: 'my_foreground');
     await androidPlugin?.createNotificationChannel(channel);
     await androidPlugin?.createNotificationChannel(alarmChannel);
+    await androidPlugin?.createNotificationChannel(sirenChannel);
   }
 
   await service.configure(
@@ -324,6 +346,9 @@ void onStart(ServiceInstance service) async {
   // The app's alarm screen is in front: the alarm's notification moves to the
   // service channel, without the heads-up that covered the top of the screen.
   bool _alarmScreenInFront = false;
+  // When the alarm's countdown ends: the siren notification shows it with
+  // Android's own timer, since any update to it would stop the siren.
+  DateTime? _alarmDeadline;
   AlertCause _alarmCause = AlertCause.fall;
   int _landingTicks = 0;
   AudioPlayer? _chimePlayer;
@@ -385,6 +410,9 @@ void onStart(ServiceInstance service) async {
         description: 'Emergency lock-screen alarms',
         importance: Importance.max,
       ));
+  await flutterLocalNotificationsPlugin
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(sirenChannel);
 
   // ---------------------------------------------------------------------------
   // 1. GESTIÓN DE AUDIO ROBUSTA (Crear y Destruir)
@@ -480,13 +508,20 @@ void onStart(ServiceInstance service) async {
     }
   }
 
-  Future<void> _detenerSonido() async {
-    // Every end of an alarm passes here: the torch off, Do Not Disturb back.
-    try { await _alarmSilenceEnds(); } catch (_) {}
+  // The app's own siren only; the notification's goes with the notification.
+  Future<void> _stopAppSiren() async {
     final player = _audioPlayer;
     _audioPlayer = null;
     try { await player?.stop(); } catch (_) {}
     try { await player?.dispose(); } catch (_) {}
+  }
+
+  Future<void> _detenerSonido() async {
+    // Every end of an alarm passes here: the torch off, Do Not Disturb back.
+    try { await _alarmSilenceEnds(); } catch (_) {}
+    // While the alarm screen is not in front, the notification is the siren.
+    try { await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId); } catch (_) {}
+    await _stopAppSiren();
   }
 
   // The alarm's and the landing question's notification (Jujol, 29-11): the
@@ -503,14 +538,22 @@ void onStart(ServiceInstance service) async {
         .replaceAll('{time}', minutes ? _mmss(s) : '$s s');
   }
 
+  // The alarm's text: with the seconds while the alarm screen is in front;
+  // fixed while the notification carries the siren, whose countdown runs in
+  // Android's own timer (an update would stop the siren).
+  String _alarmBody(int secondsLeft) => _alarmScreenInFront
+      ? _answerBody(secondsLeft)
+      : (_texts['notifAnswerOrAlert'] ?? "Answer or I'll alert your contacts.");
+
   String _questionFor(AlertCause cause) => cause == AlertCause.landing
       ? (_texts['landingQuestion'] ?? 'Did you land safely?')
       : (_texts['alarmQuestion'] ?? 'Are you OK?');
 
   // Loud (alarm channel, heads-up, full screen) until the app's screen is in
   // front; then quiet in the service channel: still in the shade, covering
-  // nothing.
-  NotificationDetails _alarmNotifDetails({required bool fullScreen, required Color color}) =>
+  // nothing. With [siren] (the alarm, not the landing question) the loud one
+  // is also the siren: the siren channel's sound, looping.
+  NotificationDetails _alarmNotifDetails({required bool fullScreen, required Color color, bool siren = false}) =>
       _alarmScreenInFront
           ? NotificationDetails(
               android: AndroidNotificationDetails(channelId, 'Oksigenia SOS - Active Monitor',
@@ -524,7 +567,8 @@ void onStart(ServiceInstance service) async {
                   enableVibration: false,
                   onlyAlertOnce: true))
           : NotificationDetails(
-              android: AndroidNotificationDetails(alarmChannelId, 'Oksigenia SOS Alarm',
+              android: AndroidNotificationDetails(
+                  siren ? sirenChannelId : alarmChannelId, siren ? sirenChannel.name : 'Oksigenia SOS Alarm',
                   icon: 'ic_stat_oksigenia',
                   ongoing: true,
                   importance: Importance.max,
@@ -534,7 +578,16 @@ void onStart(ServiceInstance service) async {
                   // suppresses the full-screen alarm (AOSP ZenModeFiltering).
                   category: AndroidNotificationCategory.alarm,
                   color: color,
-                  playSound: false,
+                  playSound: siren,
+                  sound: siren ? sirenChannel.sound : null,
+                  audioAttributesUsage: siren ? AudioAttributesUsage.alarm : AudioAttributesUsage.notification,
+                  additionalFlags: siren ? Int32List.fromList(const [_flagInsistent]) : null,
+                  // Android stops a notification's sound at any update to it
+                  // (checked on a Pixel 7a, Android 17, 30-11-2026), so the
+                  // siren one is never updated: Android's timer counts down.
+                  when: siren ? _alarmDeadline?.millisecondsSinceEpoch : null,
+                  usesChronometer: siren && _alarmDeadline != null,
+                  chronometerCountDown: siren && _alarmDeadline != null,
                   enableVibration: false,
                   onlyAlertOnce: true));
 
@@ -1841,11 +1894,15 @@ void onStart(ServiceInstance service) async {
       // This is the only reliable mechanism from the service isolate — MethodChannel calls
       // to 'com.oksigenia.sos/sms' fail silently here because that channel is registered
       // on the UI engine, not the background engine.
+      // A fresh post, never an update of one left by a respawn: only a fresh
+      // one sounds, and it is the siren.
+      _alarmDeadline = DateTime.now().add(Duration(seconds: resumeCountdown ?? 30));
+      await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId);
       await flutterLocalNotificationsPlugin.show(
         id: alarmNotifId,
         title: _questionFor(cause),
-        body: _answerBody(resumeCountdown ?? 30),
-        notificationDetails: _alarmNotifDetails(fullScreen: true, color: const Color(0xFFD7261E)),
+        body: _alarmBody(resumeCountdown ?? 30),
+        notificationDetails: _alarmNotifDetails(fullScreen: true, color: const Color(0xFFD7261E), siren: true),
       );
     } catch (e) {
       print("SYLVIA: ❌ notificación de alarma: $e");
@@ -1864,7 +1921,9 @@ void onStart(ServiceInstance service) async {
     }
 
     try {
-      await _reproducirSonidoAlarma();
+      // The app plays the siren only while its alarm screen is in front;
+      // until then the notification above is the siren (see sirenChannel).
+      if (_alarmScreenInFront) await _reproducirSonidoAlarma();
       if (await Vibration.hasVibrator() ?? false) {
         Vibration.vibrate(pattern: [500, 1000, 500, 1000], repeat: 0);
       }
@@ -1886,14 +1945,18 @@ void onStart(ServiceInstance service) async {
 
       _zombieCountdown--;
 
-      try {
-        flutterLocalNotificationsPlugin.show(
-          id: alarmNotifId,
-          title: _questionFor(cause),
-          body: _answerBody(_zombieCountdown),
-          notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E)),
-        );
-      } catch (_) {}
+      // The seconds in the quiet notification only: the siren one is left
+      // alone, or Android would stop the siren.
+      if (_alarmScreenInFront) {
+        try {
+          flutterLocalNotificationsPlugin.show(
+            id: alarmNotifId,
+            title: _questionFor(cause),
+            body: _answerBody(_zombieCountdown),
+            notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E), siren: true),
+          );
+        } catch (_) {}
+      }
 
       if (_zombieCountdown <= 0) {
         timer.cancel();
@@ -3098,15 +3161,22 @@ void onStart(ServiceInstance service) async {
       if (shown == _alarmScreenInFront) return;
       _alarmScreenInFront = shown;
       if (_isAlarmActive && (_zombieTimer?.isActive ?? false)) {
+        // The siren changes hands with the screen: the app's own while its
+        // screen is in front (Android lets a visible app sound), the
+        // notification's while it is not. The new one starts before the old
+        // one stops, so there is no gap.
+        if (shown) await _reproducirSonidoAlarma();
+        if (!shown) _alarmDeadline = DateTime.now().add(Duration(seconds: _zombieCountdown));
         try {
           await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId);
           await flutterLocalNotificationsPlugin.show(
             id: alarmNotifId,
             title: _questionFor(_alarmCause),
-            body: _answerBody(_zombieCountdown),
-            notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E)),
+            body: _alarmBody(_zombieCountdown),
+            notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E), siren: true),
           );
         } catch (_) {}
+        if (!shown) await _stopAppSiren();
       } else if (_landingAskUntil != null) {
         try { await flutterLocalNotificationsPlugin.cancel(id: landingNotifId); } catch (_) {}
         _showLandingAsk();

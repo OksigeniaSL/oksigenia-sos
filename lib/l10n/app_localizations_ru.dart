@@ -567,6 +567,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get notifAnswerOrAlert => 'Ответьте, иначе я сообщу вашим контактам.';
+
+  @override
   String get aboutVersion => 'Версия';
 
   @override

@@ -565,6 +565,9 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get notifAnswerOrAlert => 'Responde o aviso a tus contactos.';
+
+  @override
   String get aboutVersion => 'Versión';
 
   @override

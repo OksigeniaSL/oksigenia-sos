@@ -159,6 +159,7 @@
     "settingsLandingBody": "Nach einem Flug fragt es, ob alles gut ist, wenn du still bleibst oder nicht losgehst. Ohne Antwort benachrichtigt es deine Kontakte. Braucht den Inaktivitätsmonitor.",
     "settingsLandingWindow": "Zeit zum Antworten",
     "notifAnswerWithin": "Antworte in {time}, sonst benachrichtige ich deine Kontakte.",
+    "notifAnswerOrAlert": "Antworte, sonst benachrichtige ich deine Kontakte.",
     "aboutVersion": "Version",
     "aboutDisclaimer": "Rechtliche Hinweise",
     "aboutPrivacy": "Datenschutzerklärung",
