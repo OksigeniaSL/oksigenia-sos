@@ -10,6 +10,17 @@ import 'package:oksigenia_sos/widgets/status_band.dart';
 import 'package:vibration/vibration.dart';
 
 
+/// The icon of what happened, on the alarm screen and on Home's alarm row,
+/// so the row looks like what it opens (Jujol, 30-11).
+IconData alarmCauseIcon(AlertCause c) => switch (c) {
+      AlertCause.fall => Icons.personal_injury_rounded,
+      AlertCause.inactivity => Icons.timer_outlined,
+      AlertCause.manual => Icons.sos_rounded,
+      AlertCause.landing => Icons.paragliding,
+      // The exit plan's deadline (DESIGN.md §9).
+      AlertCause.overdue => Icons.hiking_rounded,
+    };
+
 /// What happened, as the alarm screen says it under its question; Home's alarm
 /// row says it the same way (Jujol, 30-11).
 String alarmWhat(AppLocalizations l10n, SOSLogic logic, AlertCause cause) {
@@ -100,15 +111,6 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     super.dispose();
   }
 
-  IconData _causeIcon(AlertCause c) => switch (c) {
-        AlertCause.fall => Icons.personal_injury_rounded,
-        AlertCause.inactivity => Icons.timer_outlined,
-        AlertCause.manual => Icons.sos_rounded,
-        AlertCause.landing => Icons.paragliding,
-        // The exit plan's deadline (DESIGN.md §9).
-        AlertCause.overdue => Icons.hiking_rounded,
-      };
-
   /// The alarm asks the same question as the landing check will (DESIGN.md
   /// §4): what happened at the top, the countdown in amber mono with its ring,
   /// and at the bottom, where the thumb is, "Get help now" and "I'm OK", both
@@ -166,7 +168,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                         if (cause == AlertCause.landing && !isError)
                           ParagliderGlyph(size: compact ? 44 : 72, color: SosPalette.ink)
                         else
-                          Icon(isError ? Icons.sms_failed_rounded : _causeIcon(cause),
+                          Icon(isError ? Icons.sms_failed_rounded : alarmCauseIcon(cause),
                               size: compact ? 44 : 60,
                               color: isError ? SosPalette.sosText : SosPalette.ink),
                         SizedBox(height: compact ? 8 : 14),

@@ -946,7 +946,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       final String left = '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
       live.add(WarningRow(
         grave: true,
-        icon: Icons.emergency_rounded,
+        icon: alarmCauseIcon(cause),
         title: '${cause == AlertCause.landing ? l10n.landingQuestion : l10n.alarmQuestion} $left',
         why: alarmWhat(l10n, _sosLogic, cause),
         verb: l10n.verbAnswer,
@@ -1392,8 +1392,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     if (!_sosLogic.isInactivityMonitorActive || _sosLogic.isMonitoringPaused) {
       return const SizedBox.shrink();
     }
-    final elapsed = _sosLogic.inactivityElapsedSeconds;
     final limit = _sosLogic.currentInactivityLimit;
+    // Full while the alarm lasts, and never past the limit: "40 s / 30 s"
+    // kept counting under the alarm (Jujol, 30-11).
+    final int elapsed = _sosLogic.status == SOSStatus.preAlert
+        ? limit
+        : _sosLogic.inactivityElapsedSeconds.clamp(0, limit).toInt();
     final progress = (elapsed / limit).clamp(0.0, 1.0);
     return Semantics(
       label: l10n.inactivityTitle,
