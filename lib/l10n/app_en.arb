@@ -140,6 +140,8 @@
     "warnBatteryWhy": "Your contacts get a message at 8%",
     "verbAdd": "Add",
     "verbFix": "Fix",
+    "verbAnswer": "Answer",
+    "@verbAnswer": {"description": "Button on Home's alarm row: opens the alarm screen."},
     "sosHoldHint": "Hold for 3 s to call for help",
     "holdHint": "Hold",
     "sentTitle": "SOS sent",

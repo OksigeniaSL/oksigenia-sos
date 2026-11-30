@@ -442,6 +442,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get verbFix => 'Oplossen';
 
   @override
+  String get verbAnswer => 'Antwoorden';
+
+  @override
   String get sosHoldHint => 'Houd 3 s ingedrukt om hulp te vragen';
 
   @override

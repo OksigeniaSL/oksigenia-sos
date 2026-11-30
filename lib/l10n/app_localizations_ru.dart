@@ -441,6 +441,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get verbFix => 'Исправить';
 
   @override
+  String get verbAnswer => 'Ответить';
+
+  @override
   String get sosHoldHint => 'Удерживайте 3 с, чтобы позвать на помощь';
 
   @override

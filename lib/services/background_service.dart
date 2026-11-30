@@ -349,6 +349,13 @@ void onStart(ServiceInstance service) async {
   // When the alarm's countdown ends: the siren notification shows it with
   // Android's own timer, since any update to it would stop the siren.
   DateTime? _alarmDeadline;
+  // While an alarm lasts its notification takes the status notification's
+  // place (Jujol, 30-11): one notification, not two folded together. The
+  // status one is the foreground service's, which Android does not let an app
+  // remove, so the alarm is posted under its id (888) and nothing else writes
+  // there until the alarm ends; any other post there would also stop the
+  // siren, since Android stops a notification's sound when it is updated.
+  bool _alarmOnStatus = false;
   AlertCause _alarmCause = AlertCause.fall;
   int _landingTicks = 0;
   AudioPlayer? _chimePlayer;
@@ -553,8 +560,10 @@ void onStart(ServiceInstance service) async {
   // notification's sound at any update to it (checked on a Pixel 7a, Android
   // 17, 30-11-2026), so the alarm's notification is never rewritten, loud or
   // quiet (Jujol, 30-11: one notification wherever it is seen): its countdown
-  // is Android's own timer, and Android takes it away at the deadline, so the
-  // timer never goes below zero.
+  // is Android's own timer, and the countdown ends on the deadline itself, so
+  // the timer shows 00:00, never "-00:01", before "Sending alert…" replaces it.
+  // The loud post is an update of the status notification (see _alarmOnStatus):
+  // it must alert, or it would neither sound nor come up.
   NotificationDetails _alarmNotifDetails({required bool fullScreen, required Color color, bool siren = false}) {
     final DateTime? deadline = siren ? _alarmDeadline : null;
     final int? leftMs = deadline?.difference(DateTime.now()).inMilliseconds;
@@ -573,7 +582,6 @@ void onStart(ServiceInstance service) async {
                 when: timer ? deadline.millisecondsSinceEpoch : null,
                 usesChronometer: timer,
                 chronometerCountDown: timer,
-                timeoutAfter: timer ? leftMs : null,
                 onlyAlertOnce: true))
         : NotificationDetails(
             android: AndroidNotificationDetails(
@@ -594,9 +602,8 @@ void onStart(ServiceInstance service) async {
                 when: timer ? deadline.millisecondsSinceEpoch : null,
                 usesChronometer: timer,
                 chronometerCountDown: timer,
-                timeoutAfter: timer ? leftMs : null,
                 enableVibration: false,
-                onlyAlertOnce: true));
+                onlyAlertOnce: !siren));
   }
 
   // The landing question's chime, every 15 s until it is answered: short, on
@@ -1082,6 +1089,7 @@ void onStart(ServiceInstance service) async {
   }
 
   void showReadyNotification() {
+    if (_alarmOnStatus) return;
     // Nothing watching but the plan: the plan is the status notification.
     // Always "Back at 17:45": the question, once due, goes in the plan's own
     // heads-up with its two actions, not twice (Pixel, 29-11).
@@ -1125,6 +1133,7 @@ void onStart(ServiceInstance service) async {
   }
 
   void _updatePausedNotification() {
+    if (_alarmOnStatus) return;
     final remaining = _pausedUntil.difference(DateTime.now());
     final totalMin = remaining.inMinutes;
     final secs = remaining.inSeconds % 60;
@@ -1521,17 +1530,19 @@ void onStart(ServiceInstance service) async {
           (p.getInt(PreferencesService.keySosRetryUntil) ?? 0)) {
         _logSentinel("SYLVIA SMS: ⌛ SOS retry window over, ${numbers.length} contact(s) never reached");
         await _clearSosRetry('window over');
-        flutterLocalNotificationsPlugin.show(
-          id: notificationId,
-          title: _texts['statusSendFailed'],
-          body: _texts['statusSendFailedBody'],
-          notificationDetails: const NotificationDetails(
-              android: AndroidNotificationDetails(channelId, 'Oksigenia SOS',
-                  icon: 'ic_stat_oksigenia',
-                  ongoing: true,
-                  importance: Importance.max,
-                  priority: Priority.max)),
-        );
+        if (!_alarmOnStatus) {
+          flutterLocalNotificationsPlugin.show(
+            id: notificationId,
+            title: _texts['statusSendFailed'],
+            body: _texts['statusSendFailedBody'],
+            notificationDetails: const NotificationDetails(
+                android: AndroidNotificationDetails(channelId, 'Oksigenia SOS',
+                    icon: 'ic_stat_oksigenia',
+                    ongoing: true,
+                    importance: Importance.max,
+                    priority: Priority.max)),
+          );
+        }
         return;
       }
       if (DateTime.now().millisecondsSinceEpoch <
@@ -1597,14 +1608,16 @@ void onStart(ServiceInstance service) async {
             await _activateBeaconPendingOrigin();
           }
         }
-        flutterLocalNotificationsPlugin.show(
-          id: notificationId,
-          title: sentTitle(reached, total),
-          body: still.isEmpty ? _texts['statusReady'] : _texts['statusSendRetrying'],
-          notificationDetails: const NotificationDetails(
-              android: AndroidNotificationDetails(channelId, 'Oksigenia SOS',
-                  icon: 'ic_stat_oksigenia', importance: Importance.high)),
-        );
+        if (!_alarmOnStatus) {
+          flutterLocalNotificationsPlugin.show(
+            id: notificationId,
+            title: sentTitle(reached, total),
+            body: still.isEmpty ? _texts['statusReady'] : _texts['statusSendRetrying'],
+            notificationDetails: const NotificationDetails(
+                android: AndroidNotificationDetails(channelId, 'Oksigenia SOS',
+                    icon: 'ic_stat_oksigenia', importance: Importance.high)),
+          );
+        }
         await _reproducirConfirmacion();
         service.invoke("onSosSent", {
           "sent": delivered,
@@ -1902,12 +1915,14 @@ void onStart(ServiceInstance service) async {
       // This is the only reliable mechanism from the service isolate — MethodChannel calls
       // to 'com.oksigenia.sos/sms' fail silently here because that channel is registered
       // on the UI engine, not the background engine.
-      // A fresh post, never an update of one left by a respawn: only a fresh
-      // one sounds, and it is the siren.
+      // In the status notification's place (see _alarmOnStatus); the loud post
+      // alerts even though it is an update. The old separate one (890) goes,
+      // in case an older version left it.
       _alarmDeadline = DateTime.now().add(Duration(seconds: resumeCountdown ?? 30));
+      _alarmOnStatus = true;
       await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId);
       await flutterLocalNotificationsPlugin.show(
-        id: alarmNotifId,
+        id: notificationId,
         title: _questionFor(cause),
         body: _alarmBody(),
         notificationDetails: _alarmNotifDetails(fullScreen: true, color: const Color(0xFFD7261E), siren: true),
@@ -1951,17 +1966,23 @@ void onStart(ServiceInstance service) async {
          return;
       }
 
-      _zombieCountdown--;
-
+      // Counted from the deadline, not tick by tick: it ends on the deadline
+      // itself (within the second), as Android's timer in the notification
+      // does, however late the ticks come.
+      final DateTime? deadline = _alarmDeadline;
+      _zombieCountdown = deadline != null
+          ? (deadline.difference(DateTime.now()).inMilliseconds / 1000).ceil()
+          : _zombieCountdown - 1;
       // The notification is not rewritten: Android's timer counts down.
 
       if (_zombieCountdown <= 0) {
         timer.cancel();
         try { await _detenerSonido(); } catch (_) {}
         Vibration.cancel();
-        // From the alarm to the SOS (Jujol, 30-11): the alarm's notification
-        // is gone (Android took it at the deadline, or _detenerSonido did) and
-        // the status one says it is sending, until it says how it went.
+        // From the alarm to the SOS (Jujol, 30-11): the status notification,
+        // which the alarm held, says it is sending (that update also stops the
+        // system's siren), until it says how it went.
+        _alarmOnStatus = false;
         try {
           await flutterLocalNotificationsPlugin.show(
             id: notificationId,
@@ -3181,11 +3202,9 @@ void onStart(ServiceInstance service) async {
         // notification's while it is not. The new one starts before the old
         // one stops, so there is no gap.
         if (shown) await _reproducirSonidoAlarma();
-        if (!shown) _alarmDeadline = DateTime.now().add(Duration(seconds: _zombieCountdown));
         try {
-          await flutterLocalNotificationsPlugin.cancel(id: alarmNotifId);
           await flutterLocalNotificationsPlugin.show(
-            id: alarmNotifId,
+            id: notificationId,
             title: _questionFor(_alarmCause),
             body: _alarmBody(),
             notificationDetails: _alarmNotifDetails(fullScreen: false, color: const Color(0xFFD7261E), siren: true),
@@ -3255,20 +3274,10 @@ void onStart(ServiceInstance service) async {
         if (_isMonitoringInactivity) _scheduleInactivityAlarmClock();
         if (_isLiveTrackingActive) await _scheduleLiveTrackingAlarm();
 
-        flutterLocalNotificationsPlugin.show(
-            id: notificationId,
-            title: "Oksigenia SOS",
-            body: _texts['statusReady'],
-            notificationDetails: const NotificationDetails(
-                android: AndroidNotificationDetails(
-                    channelId, 'Oksigenia SOS - Active Monitor',
-                    icon: 'ic_stat_oksigenia',
-                    ongoing: true,
-                    importance: Importance.low,
-                    priority: Priority.low,
-                    onlyAlertOnce: true,
-                    playSound: false,
-                    enableVibration: false)));
+        // The status notification again (that update also stops the system's
+        // siren); the app then puts the band's words on it.
+        _alarmOnStatus = false;
+        showReadyNotification();
       } catch (e) {
         print("Error stop: $e");
       }
@@ -3308,7 +3317,7 @@ void onStart(ServiceInstance service) async {
     });
 
     service.on('updateNotification').listen((event) async {
-      if (event == null) return;
+      if (event == null || _alarmOnStatus) return;
       String status = event['status'] ?? 'active';
       String title = event['title'] ?? 'Oksigenia SOS';
       String content = event['content'] ?? 'Active Monitor';

@@ -441,6 +441,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get verbFix => 'Åtgärda';
 
   @override
+  String get verbAnswer => 'Svara';
+
+  @override
   String get sosHoldHint => 'Håll inne 3 s för att be om hjälp';
 
   @override

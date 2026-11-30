@@ -860,6 +860,12 @@ abstract class AppLocalizations {
   /// **'Fix'**
   String get verbFix;
 
+  /// Button on Home's alarm row: opens the alarm screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get verbAnswer;
+
   /// No description provided for @sosHoldHint.
   ///
   /// In en, this message translates to:

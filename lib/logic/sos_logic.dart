@@ -19,7 +19,6 @@ import 'package:oksigenia_sms/oksigenia_sms.dart';
 import 'package:oksigenia_device/oksigenia_device.dart';
 import 'activity_profile.dart';
 import 'alert_cause.dart';
-import 'alert_cause_texts.dart';
 import 'exit_plan.dart';
 import '../services/preferences_service.dart';
 import '../utils/phone_utils.dart';
@@ -1573,6 +1572,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   // come later than the single 500 ms wait there used to be; the push was then
   // skipped for good and the siren sounded with no screen to cancel it from.
   // Gives up after about 10 s, or as soon as the alarm is no longer pending.
+  /// Home's alarm row, "Answer": back to the alarm screen.
+  Future<void> openAlarmScreen() => _showAlarmScreen();
+
   Future<void> _showAlarmScreen() async {
     for (int attempt = 0; attempt < 50; attempt++) {
       if (_status != SOSStatus.preAlert) return;
@@ -2276,9 +2278,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
         String statusIcon = "active"; 
 
         if (_status == SOSStatus.preAlert) {
-          statusIcon = "alarm";
-          title = "🚨 SOS";
-          content = alertTitle(t, _lastTrigger) ?? t.holdToCancel;
+          // While the alarm lasts its notification holds this one's place
+          // (Sylvia's _alarmOnStatus; Jujol, 30-11): nothing to send.
+          return;
         } else if (!isActive && _planActive && _planBack != null && _planDeadline != null) {
           // Nothing watching but the exit plan: the plan is the notification.
           String hm(DateTime d) =>

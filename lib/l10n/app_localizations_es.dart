@@ -441,6 +441,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verbFix => 'Arreglar';
 
   @override
+  String get verbAnswer => 'Responder';
+
+  @override
   String get sosHoldHint => 'Mantén pulsado 3 s para pedir ayuda';
 
   @override

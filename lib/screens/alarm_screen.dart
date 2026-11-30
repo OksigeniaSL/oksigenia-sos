@@ -9,6 +9,20 @@ import 'package:oksigenia_sos/widgets/paraglider_glyph.dart';
 import 'package:oksigenia_sos/widgets/status_band.dart';
 import 'package:vibration/vibration.dart';
 
+
+/// What happened, as the alarm screen says it under its question; Home's alarm
+/// row says it the same way (Jujol, 30-11).
+String alarmWhat(AppLocalizations l10n, SOSLogic logic, AlertCause cause) {
+  String hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+  return switch (cause) {
+    AlertCause.fall => l10n.alarmWhatFall,
+    AlertCause.inactivity => l10n.alarmWhatInactivity(SOSLogic.durationShort(logic.currentInactivityLimit)),
+    AlertCause.manual => l10n.alarmWhatManual,
+    AlertCause.landing => l10n.alertLandingBody,
+    AlertCause.overdue => l10n.alarmWhatOverdue(hm(logic.planBack ?? DateTime.now())),
+  };
+}
+
 class AlarmScreen extends StatefulWidget {
   const AlarmScreen({super.key});
 
@@ -86,8 +100,6 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
     super.dispose();
   }
 
-  String _hm(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
-
   IconData _causeIcon(AlertCause c) => switch (c) {
         AlertCause.fall => Icons.personal_injury_rounded,
         AlertCause.inactivity => Icons.timer_outlined,
@@ -124,14 +136,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
             ? l10n.alarmSendingNow
             : asking
                 ? l10n.landingWhat
-                : switch (cause) {
-                    AlertCause.fall => l10n.alarmWhatFall,
-                    AlertCause.inactivity =>
-                      l10n.alarmWhatInactivity(SOSLogic.durationShort(logic.currentInactivityLimit)),
-                    AlertCause.manual => l10n.alarmWhatManual,
-                    AlertCause.landing => l10n.alertLandingBody,
-                    AlertCause.overdue => l10n.alarmWhatOverdue(_hm(logic.planBack ?? DateTime.now())),
-                  };
+                : alarmWhat(l10n, logic, cause);
 
     final mq = MediaQuery.of(context);
     // Short screens (360×640 and similar) get smaller pieces; the font scale

@@ -9,6 +9,7 @@ import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/logic/activity_profile.dart';
 import 'package:oksigenia_sos/services/preferences_service.dart';
 import 'package:oksigenia_sos/widgets/main_drawer.dart';
+import 'package:oksigenia_sos/screens/alarm_screen.dart';
 import 'package:oksigenia_sos/screens/sent_screen.dart';
 import 'package:oksigenia_sos/theme/sos_theme.dart';
 import 'package:oksigenia_sos/widgets/status_band.dart';
@@ -936,7 +937,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
     // beacon after an SOS): first, above everything else.
     final List<WarningRow> live = [];
     if (_sosLogic.status == SOSStatus.preAlert) {
-      live.add(WarningRow(grave: true, icon: Icons.emergency_rounded, title: l10n.sosButton));
+      // The alarm, the first grave warning (Jujol, 30-11; DESIGN.md, «La
+      // portada, mientras»): the alarm screen's question with the countdown,
+      // what happened under it, and "Answer" back to that screen. The band
+      // above keeps its state.
+      final AlertCause cause = _sosLogic.lastTrigger;
+      final int s = _sosLogic.currentCountdownSeconds.clamp(0, 5999).toInt();
+      final String left = '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+      live.add(WarningRow(
+        grave: true,
+        icon: Icons.emergency_rounded,
+        title: '${cause == AlertCause.landing ? l10n.landingQuestion : l10n.alarmQuestion} $left',
+        why: alarmWhat(l10n, _sosLogic, cause),
+        verb: l10n.verbAnswer,
+        onFix: _sosLogic.openAlarmScreen,
+      ));
     } else if (_sosLogic.sentinelState == SentinelState.orange) {
       live.add(WarningRow(grave: true, icon: Icons.notification_important_rounded, title: l10n.sentinelOrange));
     } else if (_sosLogic.sentinelState == SentinelState.yellow) {
