@@ -53,6 +53,10 @@ class PreferencesService {
   // the pilot came to a stop (Sylvia writes them, so a respawn or the UI
   // opening later resume it, and the SMS gives that time).
   static const String keyLandingCheck = 'landing_check';
+  // The landing check (issue #14) ships hidden and off until the pilot's
+  // flights tune its thresholds (Enrique, 30-11-2026): no switch in Settings,
+  // and a saved "on" from a test build counts as off.
+  static const bool landingCheckReleased = false;
   static const String keyLandingWindowS = 'landing_window_s';
   static const int defaultLandingWindowS = 300;
   static const String keyLandingAskUntil = 'landing_ask_until_ms';
@@ -326,7 +330,7 @@ class PreferencesService {
 
   bool getShadowMode() => _prefs?.getBool(keyShadowMode) ?? false;
 
-  bool getLandingCheck() => _prefs?.getBool(keyLandingCheck) ?? false;
+  bool getLandingCheck() => landingCheckReleased && (_prefs?.getBool(keyLandingCheck) ?? false);
 
   Future<void> saveLandingCheck(bool on) async {
     await _prefs?.setBool(keyLandingCheck, on);

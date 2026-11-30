@@ -2056,7 +2056,8 @@ void onStart(ServiceInstance service) async {
       (_shadowEnabled || _landingCheck) && activeProfileName == 'paragliding';
 
   void _readLandingSettings(SharedPreferences prefs) {
-    _landingCheck = prefs.getBool(PreferencesService.keyLandingCheck) ?? false;
+    _landingCheck = PreferencesService.landingCheckReleased &&
+        (prefs.getBool(PreferencesService.keyLandingCheck) ?? false);
     _landingWindowS =
         prefs.getInt(PreferencesService.keyLandingWindowS) ?? PreferencesService.defaultLandingWindowS;
   }

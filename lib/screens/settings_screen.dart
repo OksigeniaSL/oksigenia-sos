@@ -522,8 +522,9 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             ),
 
             // The landing check (issue #14, step 6): only in Paragliding, off
-            // until the pilot's flights tune it.
-            if (_selectedProfile == ActivityProfile.paragliding) ...[
+            // until the pilot's flights tune it, and hidden until then.
+            if (PreferencesService.landingCheckReleased &&
+                _selectedProfile == ActivityProfile.paragliding) ...[
               const SizedBox(height: 12),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
