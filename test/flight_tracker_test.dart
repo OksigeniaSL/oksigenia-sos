@@ -22,12 +22,18 @@ class _Session {
       bool walking = false,
       bool still = false,
       bool baro = true,
-      double peak = 1.0}) {
+      double peak = 1.0,
+      bool knock = false}) {
     for (int i = 0; i < seconds ~/ 2; i++) {
       ms += 2000;
       alt += climb * 2;
       t.step(FlightStep(ms,
-          altM: baro ? alt : null, speedMps: speed, walking: walking, still: still, peakG: peak));
+          altM: baro ? alt : null,
+          speedMps: speed,
+          walking: walking,
+          still: still,
+          peakG: peak,
+          knock: knock));
     }
   }
 }
@@ -163,18 +169,31 @@ void main() {
     final s = _Session()
       ..t.askEnabled = true
       ..run(60, walking: true, speed: 1.2) // hiking up
-      ..run(2, peak: 8.0) // a hard knock (dragged by the wing, a fall)
+      ..run(2, peak: 8.0, knock: true) // a hard knock (dragged by the wing, a fall)
       ..run(140, speed: 0, still: true);
     expect(s.logs.any((l) => l.contains('impact 8.0G on the ground')), isTrue);
     expect(s.verdicts, [LandingVerdict.stillAsk]);
     expect(s.t.phase, FlightPhase.asking);
   });
 
+  test('a phantom knock the raw accelerometer does not confirm: nothing', () {
+    // Pilot's flight of 4-12-2026, 17:07 at the launch: 12.8 G linear, raw
+    // peak 24 m/s². Marked, it would have asked before the take-off.
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, speed: 1.2)
+      ..run(2, peak: 12.8)
+      ..run(400, speed: 0, still: true);
+    expect(s.logs, isEmpty);
+    expect(s.verdicts, isEmpty);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
   test('an impact on the ground and walking on: fine, nothing asked', () {
     final s = _Session()
       ..t.askEnabled = true
       ..run(60, walking: true, speed: 1.2)
-      ..run(2, peak: 8.0)
+      ..run(2, peak: 8.0, knock: true)
       ..run(120, walking: true, speed: 1.2);
     expect(s.verdicts, [LandingVerdict.walkedOff]);
     expect(s.t.phase, FlightPhase.ground);

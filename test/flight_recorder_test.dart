@@ -56,4 +56,24 @@ void main() {
     expect(lines.length, greaterThan(60 + 150));
     expect(lines.any((l) => l.contains(',flying,')), isTrue);
   });
+
+  test('on the ground only a knock the raw accelerometer confirms is marked', () {
+    List<String> knock(String kind) {
+      final (raw, lin) = generateSignal({'seed': 7, 'segments': [
+        ['still', 30, 0], [kind, 0.1, 12.0], ['still', 10, 0],
+      ]});
+      final logs = <String>[];
+      final rec = FlightRecorder(log: logs.add, onTrace: (_, __) {});
+      rec.reset(0);
+      for (int i = 0; i < lin.length; i++) {
+        final int t = i * sampleDtMs;
+        rec.onRaw(raw[i].$1, raw[i].$2, raw[i].$3, t);
+        rec.onLinear(lin[i].$1, lin[i].$2, lin[i].$3, t, blocked: false);
+      }
+      return logs;
+    }
+
+    expect(knock('ghost'), isEmpty);
+    expect(knock('impact').single, contains('on the ground'));
+  });
 }

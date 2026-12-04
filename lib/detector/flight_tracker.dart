@@ -58,8 +58,18 @@ class FlightStep {
   /// Highest G in these 2 s (linear, as the detector measures it).
   final double peakG;
 
+  /// A knock of [FlightTracker.impactMarkG] or more in these 2 s that the raw
+  /// accelerometer confirms, as the fall detector requires: the linear stream
+  /// alone makes up phantom knocks (pilot's flight of 4-12-2026: 3 of 8).
+  final bool knock;
+
   const FlightStep(this.tMs,
-      {this.altM, this.speedMps, this.walking = false, this.still = false, this.peakG = 1.0});
+      {this.altM,
+      this.speedMps,
+      this.walking = false,
+      this.still = false,
+      this.peakG = 1.0,
+      this.knock = false});
 }
 
 class FlightTracker {
@@ -76,8 +86,9 @@ class FlightTracker {
   /// (phase [FlightPhase.asking]) instead of going back to the ground.
   bool askEnabled = false;
 
-  /// An impact this hard on the ground marks a possible accident (Trekking's
-  /// observation threshold).
+  /// An impact this hard on the ground, confirmed by the raw accelerometer
+  /// ([FlightStep.knock]), marks a possible accident (Trekking's observation
+  /// threshold).
   static const double impactMarkG = 6.0;
 
   // First guesses, to be corrected with the record-mode flights.
@@ -121,7 +132,7 @@ class FlightTracker {
     switch (phase) {
       case FlightPhase.ground:
         if (_checkTakeoff(s)) return;
-        if (s.peakG >= impactMarkG) _impactOnGround(s);
+        if (s.knock) _impactOnGround(s);
       case FlightPhase.flying:
         _checkLanding(s);
       case FlightPhase.landed:

@@ -36,8 +36,9 @@ class FlightRecorder {
   /// The person answered the question.
   void endAsk(int nowMs) => _tracker.endAsk(nowMs);
 
-  // Only for its horizontal-G buffer and sample rate (the walking check); a
-  // threshold no knock reaches keeps it from ever reporting an impact.
+  // For its horizontal-G buffer and sample rate (the walking check), and for
+  // the knocks on the ground: at FlightTracker.impactMarkG it reports only
+  // those the raw accelerometer confirms, as in fall detection.
   final ImpactDetector _detector = ImpactDetector(log: (_) {});
   late final FlightTracker _tracker;
 
@@ -50,6 +51,7 @@ class FlightRecorder {
   double _lastG = 1.0;
   bool _moved = false;
   double _peakG = 1.0;
+  bool _knock = false;
   int _nextStepMs = 0;
 
   // 2 min of steps before a take-off, then the whole flight to the verdict.
@@ -76,9 +78,10 @@ class FlightRecorder {
         blocked: blocked,
         detecting: true,
         observing: false,
-        yellowThreshold: double.infinity,
+        yellowThreshold: FlightTracker.impactMarkG,
         orangeThreshold: 0);
     if (out == null) return;
+    if (out.impact) _knock = true;
     final double g = out.instantG;
     // Movement as the inactivity monitor measures it.
     if ((g - _lastG).abs() > 0.15 || g > 1.15 || g < 0.85) _moved = true;
@@ -107,12 +110,14 @@ class FlightRecorder {
         _detector.gBuffer, _detector.measuredHz, 1.50, (_) {});
     final bool still = !_moved;
     final double peak = _peakG;
+    final bool knock = _knock;
     _moved = false;
     _peakG = 1.0;
+    _knock = false;
 
     final FlightPhase before = _tracker.phase;
     _tracker.step(FlightStep(tMs,
-        altM: alt, speedMps: speed, walking: walking, still: still, peakG: peak));
+        altM: alt, speedMps: speed, walking: walking, still: still, peakG: peak, knock: knock));
     final FlightPhase after = _tracker.phase;
 
     final String row = [
