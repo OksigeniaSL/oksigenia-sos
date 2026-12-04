@@ -104,7 +104,11 @@ class MainActivity: FlutterActivity() {
                 // everything goes in one zip. false: there is no log yet.
                 "shareLog" -> {
                     val dir = getExternalFilesDir(null) ?: filesDir
-                    val logs = listOf(File(dir, "sentinel.log.1"), File(dir, "sentinel.log"))
+                    // The log goes out only as the copies the app has just
+                    // scrubbed again (writeScrubbedLogCopies): lines from before
+                    // v4.3.4 still carry numbers and exact positions.
+                    val shareDir = File(cacheDir, "share")
+                    val logs = listOf(File(shareDir, "sentinel.log.1"), File(shareDir, "sentinel.log"))
                         .filter { it.isFile && it.length() > 0 }
                     val recordings = (File(dir, "shadow").listFiles() ?: emptyArray())
                         .filter { it.isFile && it.name.endsWith(".csv") }
@@ -118,7 +122,7 @@ class MainActivity: FlutterActivity() {
                         Thread {
                             try {
                                 val files = if (recordings.isEmpty()) logs else {
-                                    val shareDir = File(cacheDir, "share").apply { mkdirs() }
+                                    shareDir.mkdirs()
                                     val zip = File(shareDir, "oksigenia-sos-log.zip")
                                     ZipOutputStream(zip.outputStream().buffered()).use { out ->
                                         for (f in logs) {

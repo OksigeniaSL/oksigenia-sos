@@ -3,6 +3,7 @@
 /// without limit and must not carry contact numbers or exact positions.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 /// Size at which sentinel.log is rotated. One older file is kept as
@@ -34,6 +35,36 @@ String scrubLogLine(String line) => line
     .replaceAllMapped(_plusPhone, (m) => maskPhone(m[0]!))
     .replaceAllMapped(_barePhone, (m) => maskPhone(m[0]!))
     .replaceAllMapped(_longDecimals, (m) => m[1]!);
+
+// The time each line starts with, which the writer adds after scrubbing:
+// cutting its microseconds as a "long decimal" would only lose precision.
+final RegExp _lineTime = RegExp(r'^\d{4}-\d{2}-\d{2}T[\d:.]+ ');
+
+String _scrubWrittenLine(String line) {
+  final String? time = _lineTime.stringMatch(line);
+  return time == null ? scrubLogLine(line) : time + scrubLogLine(line.substring(time.length));
+}
+
+/// Writes to [to] a copy of sentinel.log and sentinel.log.1 from [from] with
+/// every line scrubbed again, for "Share log", which sends only these copies.
+/// Lines written before v4.3.4 were never masked, and the file rotates only
+/// at 2 MB, so they could stay in it for months. Returns how many copies it
+/// wrote; a stale copy from an earlier share never survives.
+Future<int> writeScrubbedLogCopies(Directory from, Directory to) async {
+  await to.create(recursive: true);
+  int written = 0;
+  for (final String name in const ['sentinel.log.1', 'sentinel.log']) {
+    final File copy = File('${to.path}/$name');
+    if (await copy.exists()) await copy.delete();
+    final File source = File('${from.path}/$name');
+    if (!await source.exists()) continue;
+    final String text = utf8.decode(await source.readAsBytes(), allowMalformed: true);
+    if (text.isEmpty) continue;
+    await copy.writeAsString(text.split('\n').map(_scrubWrittenLine).join('\n'), flush: true);
+    written++;
+  }
+  return written;
+}
 
 /// Whether [line] is worth forcing to disk at once: the alarm and the SMS,
 /// what is read after an incident. The rest (peaks, rhythm checks, sample

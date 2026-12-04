@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:oksigenia_sos/l10n/app_localizations.dart';
 import 'package:oksigenia_sos/logic/sos_logic.dart';
 import 'package:oksigenia_sos/main.dart'; 
 import 'package:oksigenia_sos/screens/about_screen.dart';
+import 'package:oksigenia_sos/utils/sentinel_log.dart';
 
 class MainDrawer extends StatelessWidget {
   final SOSLogic sosLogic;
@@ -99,6 +103,12 @@ class MainDrawer extends StatelessWidget {
               Navigator.pop(context);
               bool shared = false;
               try {
+                // Android sends only these scrubbed copies (cache/share), never
+                // the log itself: see writeScrubbedLogCopies.
+                final Directory logDir =
+                    await getExternalStorageDirectory() ?? await getApplicationDocumentsDirectory();
+                await writeScrubbedLogCopies(
+                    logDir, Directory('${(await getTemporaryDirectory()).path}/share'));
                 shared = await SOSLogic.platform
                         .invokeMethod<bool>('shareLog', {'title': l10n.menuShareLog}) ??
                     false;

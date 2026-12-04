@@ -2,6 +2,8 @@
 // whether it leaves (SMS encoding and splitting), what it says (texts) and
 // what the log keeps. Each case is a bug found in the field or in a review.
 
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oksigenia_sos/utils/beacon_fix.dart';
 import 'package:oksigenia_sos/utils/geo_links.dart';
@@ -124,6 +126,31 @@ void main() {
       final line = scrubLogLine('SMS to +34 600 111 222 at 43.1975213,-4.8573341');
       expect(line.contains('600 111'), isFalse);
       expect(line, contains('43.197,-4.857'));
+    });
+
+    test('Share log sends copies scrubbed again, old lines included', () async {
+      final Directory tmp = await Directory.systemTemp.createTemp('oks_log');
+      try {
+        final Directory logs = Directory('${tmp.path}/files')..createSync();
+        final Directory share = Directory('${tmp.path}/share');
+        // A line written before v4.3.4, when nothing was masked.
+        File('${logs.path}/sentinel.log.1')
+            .writeAsStringSync('2026-11-20T10:00:00 SMS to +34600111222 at 43.1975213,-4.8573341\n');
+        File('${logs.path}/sentinel.log')
+            .writeAsStringSync('2026-12-04T17:00:00.402336 SYLVIA HZ: 53.4 Hz\n');
+        expect(await writeScrubbedLogCopies(logs, share), 2);
+        final String old = File('${share.path}/sentinel.log.1').readAsStringSync();
+        expect(old, isNot(contains('600111')));
+        expect(old, contains('43.197,-4.857'));
+        expect(File('${share.path}/sentinel.log').readAsStringSync(),
+            '2026-12-04T17:00:00.402336 SYLVIA HZ: 53.4 Hz\n');
+        // The old file rotated away: its stale copy must not be sent again.
+        File('${logs.path}/sentinel.log.1').deleteSync();
+        expect(await writeScrubbedLogCopies(logs, share), 1);
+        expect(File('${share.path}/sentinel.log.1').existsSync(), isFalse);
+      } finally {
+        tmp.deleteSync(recursive: true);
+      }
     });
 
     test('only the alarm and the SMS lines are forced to disk', () {
