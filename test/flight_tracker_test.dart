@@ -62,6 +62,23 @@ void main() {
     expect(s.logs.single, contains('ground speed'));
   });
 
+  test('the walking check firing in the air does not hold the take-off back', () {
+    // Pilot's flight of 5-12-2026: a short launch, then 90 s in the air with
+    // the walking check on most 2 s steps, at 8-11 m/s.
+    final s = _Session()
+      ..run(30, still: true)
+      ..run(8, walking: true, speed: 3) // the run
+      ..run(10, walking: true, speed: 9.5, climb: -1.5)
+      ..run(2, speed: 9, climb: -1.5);
+    expect(s.t.phase, FlightPhase.flying);
+    expect(s.logs.single, contains('too fast to be on foot'));
+  });
+
+  test('walking downhill fast is no take-off', () {
+    final s = _Session()..run(300, walking: true, speed: 2.5, climb: -0.6);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
   test('landing and walking off: fine, nothing to ask', () {
     final s = _Session()
       ..run(30, still: true)

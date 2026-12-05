@@ -109,6 +109,11 @@ class FlightTracker {
   static const int takeoffWindowS = 60;
   static const double takeoffSpeedMps = 5; // ~18 km/h over the ground
   static const int takeoffSpeedS = 10;
+  // Ground speed no one keeps up on foot for 10 s with a wing (~25 km/h): a
+  // take-off even when the walking check says walking. In the air it fires
+  // now and then (wind on the phone, turbulence, settling into the harness):
+  // on the pilot's flight of 5-12-2026 it held the take-off back 90 s.
+  static const double takeoffFastMps = 7;
   static const int noWalkS = 10; // no walking in the last 10 s
   static const double landedAltRangeM = 2; // steady height over 30 s
   static const int landedS = 30;
@@ -227,6 +232,16 @@ class FlightTracker {
   }
 
   bool _checkTakeoff(FlightStep s) {
+    final fast = _last(takeoffSpeedS, s.tMs);
+    bool heldAbove(double v) =>
+        fast.length >= takeoffSpeedS ~/ 2 && fast.every((x) => x.speedMps != null && x.speedMps! >= v);
+
+    // Too fast for walking or running, held for 10 s: walking or not.
+    if (heldAbove(takeoffFastMps)) {
+      _takeoff(s, "ground speed ${s.speedMps!.toStringAsFixed(1)} m/s for ${takeoffSpeedS}s, too fast to be on foot");
+      return true;
+    }
+
     final recent = _last(noWalkS, s.tMs);
     if (recent.any((x) => x.walking)) return false;
 
@@ -243,9 +258,7 @@ class FlightTracker {
     }
 
     // Ground speed held for 10 s, without walking (a run ends in the air).
-    final fast = _last(takeoffSpeedS, s.tMs);
-    if (fast.length >= takeoffSpeedS ~/ 2 &&
-        fast.every((x) => x.speedMps != null && x.speedMps! >= takeoffSpeedMps)) {
+    if (heldAbove(takeoffSpeedMps)) {
       _takeoff(s, "ground speed ${s.speedMps!.toStringAsFixed(1)} m/s for ${takeoffSpeedS}s, not walking");
       return true;
     }
