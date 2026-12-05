@@ -189,6 +189,85 @@ void main() {
     expect(s.t.phase, FlightPhase.ground);
   });
 
+  test('a knock standing at the launch (the gear) is not marked', () {
+    // Pilot's flight of 4-12-2026, 17:14: 6.6 G real, putting on the harness.
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, speed: 1.2) // the hike
+      ..run(120, still: true) // at the launch
+      ..run(2, peak: 6.6, knock: true)
+      ..run(400, still: true);
+    expect(s.logs.single, contains('not marked'));
+    expect(s.verdicts, isEmpty);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test('a stumble on the hike and climbing on: closed walking, nothing at the launch', () {
+    // 4-12-2026, 16:40: 7.1 G hiking up. The height never settles on the climb,
+    // so before it was closed only at the launch, where it would have asked.
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, climb: 0.2, speed: 1.0)
+      ..run(2, peak: 7.1, knock: true)
+      ..run(780, walking: true, climb: 0.2, speed: 1.0) // 13 min more of climb
+      ..run(600, still: true); // preparing at the launch
+    expect(s.verdicts, [LandingVerdict.walkedOff]);
+    expect(s.askEnds, isEmpty);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test('an aborted launch: up, laying out the wing, waiting for the wind, relaunch: nothing sounds', () {
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, still: true) // ready at the launch
+      ..run(8, walking: true, speed: 3) // the run
+      ..run(2, peak: 7.0, knock: true) // aborted, a fall
+      ..run(10, still: true) // down a moment
+      ..run(180) // up: pulling the wing back, laying it out again
+      ..run(400, still: true) // clipped in, waiting for a cycle
+      ..run(6, walking: true, speed: 3) // the second run
+      ..run(14, speed: 9, climb: 0.2);
+    expect(s.verdicts, [LandingVerdict.gotUp]);
+    expect(s.askEnds, isEmpty);
+    expect(s.t.phase, FlightPhase.flying);
+  });
+
+  test('a fall in the run and lying there: it asks', () {
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, still: true)
+      ..run(8, walking: true, speed: 3)
+      ..run(2, peak: 7.0, knock: true)
+      ..run(140, still: true);
+    expect(s.verdicts, [LandingVerdict.stillAsk]);
+    expect(s.t.phase, FlightPhase.asking);
+  });
+
+  test('a fall in the run and moving only now and then: it asks at 5 min', () {
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, still: true)
+      ..run(8, walking: true, speed: 3)
+      ..run(2, peak: 7.0, knock: true);
+    for (int i = 0; i < 40; i++) {
+      s
+        ..run(4) // a movement
+        ..run(10, still: true);
+    }
+    expect(s.verdicts, [LandingVerdict.waitedAsk]);
+    expect(s.t.phase, FlightPhase.asking);
+  });
+
+  test('after a flight, folding the wing (moving, not walking) still waits and asks', () {
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, still: true)
+      ..run(40, climb: 1.2, speed: 0.5) // take-off
+      ..run(300, climb: -0.4, speed: 8) // the flight
+      ..run(400); // landed, folding
+    expect(s.verdicts, [LandingVerdict.waitedAsk]);
+  });
+
   test('an impact on the ground and walking on: fine, nothing asked', () {
     final s = _Session()
       ..t.askEnabled = true

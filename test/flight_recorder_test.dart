@@ -58,9 +58,9 @@ void main() {
   });
 
   test('on the ground only a knock the raw accelerometer confirms is marked', () {
-    List<String> knock(String kind) {
+    List<String> knock(String kind, {String before = 'walk'}) {
       final (raw, lin) = generateSignal({'seed': 7, 'segments': [
-        ['still', 30, 0], [kind, 0.1, 12.0], ['still', 10, 0],
+        [before, 30, 1.9], [kind, 0.1, 12.0], ['still', 10, 0],
       ]});
       final logs = <String>[];
       final rec = FlightRecorder(log: logs.add, onTrace: (_, __) {});
@@ -74,6 +74,8 @@ void main() {
     }
 
     expect(knock('ghost'), isEmpty);
-    expect(knock('impact').single, contains('on the ground'));
+    expect(knock('impact').single, contains('on the ground → waiting'));
+    // Standing, as when handling the gear at the launch: written down only.
+    expect(knock('impact', before: 'still').single, contains('not marked'));
   });
 }

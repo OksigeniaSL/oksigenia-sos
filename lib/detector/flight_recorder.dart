@@ -150,7 +150,7 @@ class FlightRecorder {
   }
 
   void _onVerdict(LandingVerdict verdict, int landedAtMs, int atMs) {
-    if (verdict != LandingVerdict.walkedOff && _tracker.phase == FlightPhase.asking) {
+    if (verdict.asks && _tracker.phase == FlightPhase.asking) {
       onAsk?.call(verdict, landedAtMs);
     }
     final rows = _flightRows;

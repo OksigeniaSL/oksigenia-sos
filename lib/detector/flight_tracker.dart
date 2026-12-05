@@ -14,7 +14,11 @@
 // tune it) an "it would ask" becomes the question: the phase turns to asking
 // until the pilot answers, walks off, or takes off again. An impact on the
 // ground (27-11: it never raises the alarm by itself) marks a possible
-// accident and waits, as a flight does, until the pilot is stopped. Every
+// accident and waits, as a flight does, until the pilot is stopped. Since the
+// pilot's first flight (4-12-2026) only a knock right after walking or
+// running counts (handling the gear at the launch gives real 6-7 G knocks),
+// and getting up, walking or moving about, closes it, so that an aborted
+// launch never sounds in the second attempt (Enrique, 5-12-2026). Every
 // number below is a first guess for the record-mode flights to correct. Pure
 // Dart; FlightRecorder (flight_recorder.dart) feeds it.
 import 'dart:math';
@@ -31,11 +35,19 @@ enum LandingVerdict {
   /// [FlightTracker.walkWindowSeconds]: fine, nothing to ask.
   walkedOff,
 
+  /// After a knock on the ground (not a flight), moving about
+  /// [FlightTracker.gotUpSeconds] of the last [FlightTracker.gotUpWindowSeconds]:
+  /// up and busy with the gear, fine, nothing to ask.
+  gotUp,
+
   /// Still for [FlightTracker.stillAskSeconds]: it would ask now.
   stillAsk,
 
   /// [FlightTracker.maxWaitSeconds] without walking: it would ask then.
-  waitedAsk,
+  waitedAsk;
+
+  /// It would ask the landing question.
+  bool get asks => this == stillAsk || this == waitedAsk;
 }
 
 /// One 2 s step: what the sensors said over those 2 s.
@@ -87,7 +99,8 @@ class FlightTracker {
   bool askEnabled = false;
 
   /// An impact this hard on the ground, confirmed by the raw accelerometer
-  /// ([FlightStep.knock]), marks a possible accident (Trekking's observation
+  /// ([FlightStep.knock]) and right after walking or running
+  /// ([walkBeforeKnockS]), marks a possible accident (Trekking's observation
   /// threshold).
   static const double impactMarkG = 6.0;
 
@@ -106,6 +119,14 @@ class FlightTracker {
   static const int walkWindowSeconds = 40;
   static const int stillAskSeconds = 90;
   static const int maxWaitSeconds = 300;
+  // A knock counts only with walking or running in the 10 s before it: a fall
+  // happens on the move, the gear is handled standing (pilot's flight of
+  // 4-12-2026: the hike's knock at 16:40 counts, the launch's at 17:14 not).
+  static const int walkBeforeKnockS = 10;
+  // After a knock on the ground, moving 60 s of the last 80: up, laying out
+  // the wing again (an aborted launch); someone hurt moves now and then.
+  static const int gotUpSeconds = 60;
+  static const int gotUpWindowSeconds = 80;
 
   FlightPhase phase = FlightPhase.ground;
   // When the current phase began: the take-off rules only look at steps from
@@ -115,7 +136,10 @@ class FlightTracker {
   int _takeoffAtMs = 0;
   int _landedAtMs = 0;
   final List<bool> _walkSinceLanding = [];
+  final List<bool> _moveSinceLanding = [];
   int _stillS = 0;
+  // The wait comes from a knock on the ground, not from a flight.
+  bool _groundKnock = false;
   double _landingPeakG = 1.0;
 
   List<FlightStep> _last(int seconds, int nowMs) => _history
@@ -134,6 +158,7 @@ class FlightTracker {
         if (_checkTakeoff(s)) return;
         if (s.knock) _impactOnGround(s);
       case FlightPhase.flying:
+        if (_groundKnock && (_checkTakeoff(s) || _walkingOn(s))) return;
         _checkLanding(s);
       case FlightPhase.landed:
         if (_checkTakeoff(s)) return; // a relaunch
@@ -147,11 +172,32 @@ class FlightTracker {
   // marks a possible accident and waits, as after a flight, until the pilot is
   // stopped on the ground; then the three cases after a landing apply.
   void _impactOnGround(FlightStep s) {
+    if (!_last(walkBeforeKnockS, s.tMs).any((x) => x.walking)) {
+      log("SYLVIA FLIGHT: knock ${s.peakG.toStringAsFixed(1)}G on the ground, not "
+          "walking before → not marked (handling the gear)");
+      return;
+    }
     phase = FlightPhase.flying;
     _takeoffAtMs = s.tMs;
     _phaseSinceMs = s.tMs;
+    _landedAtMs = s.tMs;
+    _groundKnock = true;
+    _walkSinceLanding.clear();
     log("SYLVIA FLIGHT: impact ${s.peakG.toStringAsFixed(1)}G on the ground → "
         "waiting until stopped, then the landing check");
+  }
+
+  // Waiting after a knock on the ground: walking on (a stumble on the hike)
+  // closes it without waiting for the height to settle, which on a climb it
+  // would not until the launch.
+  bool _walkingOn(FlightStep s) {
+    _walkSinceLanding.add(s.walking);
+    if (_walkSinceLanding.length > walkWindowSeconds ~/ 2) _walkSinceLanding.removeAt(0);
+    final int walkS = _walkSinceLanding.where((w) => w).length * 2;
+    if (walkS < walkOkSeconds) return false;
+    _verdict(s, LandingVerdict.walkedOff,
+        "walking ${walkS}s of the last ${walkWindowSeconds}s after the knock → fine, it would not ask");
+    return true;
   }
 
   // The question is open: walking off answers it, taking off again cancels it.
@@ -208,6 +254,7 @@ class FlightTracker {
 
   void _takeoff(FlightStep s, String why) {
     phase = FlightPhase.flying;
+    _groundKnock = false;
     _takeoffAtMs = s.tMs;
     _phaseSinceMs = s.tMs;
     log("SYLVIA FLIGHT: take-off ($why)");
@@ -230,10 +277,11 @@ class FlightTracker {
     _landedAtMs = window.first.tMs;
     _phaseSinceMs = _landedAtMs;
     _walkSinceLanding.clear();
+    _moveSinceLanding.clear();
     _stillS = 0;
     _landingPeakG = window.map((x) => x.peakG).fold(1.0, max);
     final int flightMin = ((_landedAtMs - _takeoffAtMs) / 60000).round();
-    log("SYLVIA FLIGHT: landed after $flightMin min (height steady ${landedS}s"
+    log("SYLVIA FLIGHT: ${_groundKnock ? 'stopped' : 'landed'} after $flightMin min (height steady ${landedS}s"
         "${speeds.isEmpty ? '' : ', speed under ${landedSpeedMps.toStringAsFixed(0)} m/s'}, "
         "peak ${_landingPeakG.toStringAsFixed(1)}G)");
     // The steps already in the window count for what comes after.
@@ -247,6 +295,9 @@ class FlightTracker {
     _walkSinceLanding.add(s.walking);
     if (_walkSinceLanding.length > walkWindowSeconds ~/ 2) _walkSinceLanding.removeAt(0);
     final int walkS = _walkSinceLanding.where((w) => w).length * 2;
+    _moveSinceLanding.add(!s.still);
+    if (_moveSinceLanding.length > gotUpWindowSeconds ~/ 2) _moveSinceLanding.removeAt(0);
+    final int moveS = _moveSinceLanding.where((m) => m).length * 2;
     _stillS = s.still ? _stillS + 2 : 0;
     final int sinceS = ((s.tMs - _landedAtMs) / 1000).round();
     LandingVerdict? verdict;
@@ -254,6 +305,9 @@ class FlightTracker {
     if (walkS >= walkOkSeconds) {
       verdict = LandingVerdict.walkedOff;
       what = "walking ${walkS}s of the last ${walkWindowSeconds}s after landing → fine, it would not ask";
+    } else if (_groundKnock && moveS >= gotUpSeconds) {
+      verdict = LandingVerdict.gotUp;
+      what = "moving ${moveS}s of the last ${gotUpWindowSeconds}s after the knock → up, fine, it would not ask";
     } else if (_stillS >= stillAskSeconds) {
       verdict = LandingVerdict.stillAsk;
       what = "still ${_stillS}s after landing → it WOULD ask now";
@@ -262,9 +316,14 @@ class FlightTracker {
       what = "${sinceS}s after landing without walking off → it WOULD ask now";
     }
     if (verdict == null) return;
+    _verdict(s, verdict, what!);
+  }
+
+  void _verdict(FlightStep s, LandingVerdict verdict, String what) {
     log("SYLVIA FLIGHT: $what");
     _phaseSinceMs = s.tMs;
-    if (askEnabled && verdict != LandingVerdict.walkedOff) {
+    _groundKnock = false;
+    if (askEnabled && verdict.asks) {
       // The question: walking off answers it, a new take-off cancels it.
       phase = FlightPhase.asking;
       _walkSinceLanding.clear();
