@@ -5,5 +5,6 @@ v4.5.0 — What your contacts get, and an exit plan
 - "I'm safe" sends one SMS to the contacts who got the SOS, then stops the beacon and the retries.
 - The test SMS says it is a test. Lying still after an SOS: one SOS, then the beacon.
 - When you add a contact, the app offers to text them what they will receive.
+- "Share log" also hides the phone numbers and exact positions in lines written by older versions.
 - Exit plan: say when you'll be back and your contacts get an SMS with the time and your route. If you are not back, the app asks you, then raises the alarm. "I'm back" and "+30 min" work from the notification.
 - A new look: its own theme, a status band and a clearer alarm screen.
