@@ -18,7 +18,10 @@
 // pilot's first flight (4-12-2026) only a knock right after walking or
 // running counts (handling the gear at the launch gives real 6-7 G knocks),
 // and getting up, walking or moving about, closes it, so that an aborted
-// launch never sounds in the second attempt (Enrique, 5-12-2026). Every
+// launch never sounds in the second attempt (Enrique, 5-12-2026). Since the
+// third (6-12-2026) a knock does not count either within a minute of the phone
+// lying on its own: picking up the bag shakes the walking check and knocks
+// (Enrique, 9-12-2026). Every
 // number below is a first guess for the record-mode flights to correct. Pure
 // Dart; FlightRecorder (flight_recorder.dart) feeds it.
 import 'dart:math';
@@ -128,6 +131,15 @@ class FlightTracker {
   // happens on the move, the gear is handled standing (pilot's flight of
   // 4-12-2026: the hike's knock at 16:40 counts, the launch's at 17:14 not).
   static const int walkBeforeKnockS = 10;
+  // Nor within 60 s of the phone lying on its own: 20 s in a row with no
+  // movement and no peak above 1.01 G. Carried, even standing still, it reads
+  // 1.02-1.14 G; lying, 1.00-1.01 (pilot's flights of 4, 5 and 6-12-2026).
+  // On 6-12 both knocks on the ground were the bag picked up after minutes on
+  // the ground, read as walking for 8-12 s. 20 s, not 10: an alarm, a pause and
+  // the 10 s after a cancel give empty steps that look the same.
+  static const int lyingBeforeKnockS = 60;
+  static const int lyingS = 20;
+  static const double lyingPeakG = 1.01;
   // After a knock on the ground, moving 60 s of the last 80: up, laying out
   // the wing again (an aborted launch); someone hurt moves now and then.
   static const int gotUpSeconds = 60;
@@ -177,9 +189,16 @@ class FlightTracker {
   // marks a possible accident and waits, as after a flight, until the pilot is
   // stopped on the ground; then the three cases after a landing apply.
   void _impactOnGround(FlightStep s) {
-    if (!_last(walkBeforeKnockS, s.tMs).any((x) => x.walking)) {
+    // Walking before it, not in its own step: the knock shakes the walking
+    // check (6-12-2026, 10:28: still for 10 s, then the knock read as walking).
+    if (!_last(walkBeforeKnockS, s.tMs).any((x) => x.walking && x.tMs < s.tMs)) {
       log("SYLVIA FLIGHT: knock ${s.peakG.toStringAsFixed(1)}G on the ground, not "
           "walking before → not marked (handling the gear)");
+      return;
+    }
+    if (_lyingBefore(s.tMs)) {
+      log("SYLVIA FLIGHT: knock ${s.peakG.toStringAsFixed(1)}G on the ground, the phone lay "
+          "on its own in the last ${lyingBeforeKnockS}s → not marked (picking up the gear)");
       return;
     }
     phase = FlightPhase.flying;
@@ -190,6 +209,18 @@ class FlightTracker {
     _walkSinceLanding.clear();
     log("SYLVIA FLIGHT: impact ${s.peakG.toStringAsFixed(1)}G on the ground → "
         "waiting until stopped, then the landing check");
+  }
+
+  // The phone lay on its own, [lyingS] in a row, in the [lyingBeforeKnockS]
+  // before [nowMs].
+  bool _lyingBefore(int nowMs) {
+    int run = 0;
+    for (final x in _last(lyingBeforeKnockS, nowMs)) {
+      if (x.tMs >= nowMs) break;
+      run = (x.still && x.peakG <= lyingPeakG) ? run + 1 : 0;
+      if (run * 2 >= lyingS) return true;
+    }
+    return false;
   }
 
   // Waiting after a knock on the ground: walking on (a stumble on the hike)

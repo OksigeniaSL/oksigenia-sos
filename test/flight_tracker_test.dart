@@ -236,7 +236,7 @@ void main() {
   test('an aborted launch: up, laying out the wing, waiting for the wind, relaunch: nothing sounds', () {
     final s = _Session()
       ..t.askEnabled = true
-      ..run(60, still: true) // ready at the launch
+      ..run(60, still: true, peak: 1.05) // ready at the launch, the phone on the pilot
       ..run(8, walking: true, speed: 3) // the run
       ..run(2, peak: 7.0, knock: true) // aborted, a fall
       ..run(10, still: true) // down a moment
@@ -252,7 +252,7 @@ void main() {
   test('a fall in the run and lying there: it asks', () {
     final s = _Session()
       ..t.askEnabled = true
-      ..run(60, still: true)
+      ..run(60, still: true, peak: 1.05) // standing ready: carried, it reads 1.02-1.14 G
       ..run(8, walking: true, speed: 3)
       ..run(2, peak: 7.0, knock: true)
       ..run(140, still: true);
@@ -263,7 +263,7 @@ void main() {
   test('a fall in the run and moving only now and then: it asks at 5 min', () {
     final s = _Session()
       ..t.askEnabled = true
-      ..run(60, still: true)
+      ..run(60, still: true, peak: 1.05) // standing ready: carried, it reads 1.02-1.14 G
       ..run(8, walking: true, speed: 3)
       ..run(2, peak: 7.0, knock: true);
     for (int i = 0; i < 40; i++) {
@@ -293,5 +293,47 @@ void main() {
       ..run(120, walking: true, speed: 1.2);
     expect(s.verdicts, [LandingVerdict.walkedOff]);
     expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test('picking up the bag that lay on the ground: the knock is not marked', () {
+    // Pilot's flight of 6-12-2026, 09:54 at the launch: the phone lay still for
+    // minutes (1.00 G), was picked up (8 s read as walking), then 7.5 G.
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, speed: 1.2) // the hike
+      ..run(300, still: true) // the bag on the ground
+      ..run(8, walking: true, peak: 3.0) // picked up
+      ..run(2, peak: 7.5, knock: true)
+      ..run(400, still: true);
+    expect(s.logs.single, contains('lay on its own'));
+    expect(s.verdicts, isEmpty);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test("the knock's own step is not walking before it", () {
+    // 6-12-2026, 10:28, 18 min after landing: picked up, 10 s still, then
+    // 6.3 G, and the knock itself read as walking. Marked, it would have asked.
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(12, walking: true, peak: 3.0, speed: 0.2)
+      ..run(10, still: true, peak: 1.05)
+      ..run(2, peak: 6.3, knock: true, walking: true)
+      ..run(400, still: true);
+    expect(s.logs.single, contains('not walking before'));
+    expect(s.verdicts, isEmpty);
+    expect(s.t.phase, FlightPhase.ground);
+  });
+
+  test('a short rest does not hide a fall: lying needs 20 s in a row', () {
+    // An alarm, a pause or the 10 s after a cancel give empty steps.
+    final s = _Session()
+      ..t.askEnabled = true
+      ..run(60, walking: true, speed: 1.2)
+      ..run(10, still: true) // 10 s of empty steps
+      ..run(20, walking: true, speed: 1.2)
+      ..run(2, peak: 7.0, knock: true)
+      ..run(140, still: true);
+    expect(s.verdicts, [LandingVerdict.stillAsk]);
+    expect(s.t.phase, FlightPhase.asking);
   });
 }
