@@ -1678,7 +1678,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     await prefs.setBool('sos_sent_recently', false);
 
     // _stopAllAlerts también cancela _periodicUpdateTimer: sin esto, tras un
-    // SOS con seguimiento activo, cancelar seguía mandando "Sigo en ruta"
+    // SOS con seguimiento activo, cancelar seguía enviando "Sigo en ruta"
     // cada N minutos indefinidamente.
     _stopAllAlerts();
     _preAlertTimer = null;
@@ -1789,7 +1789,7 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   // Para SOLO el Smart Beacon (avisos de movimiento post-SOS), dejando la
   // monitorización activa. Lo llama el banner de Home — el usuario puede no
-  // querer apagar toda la app, solo dejar de mandar su posición.
+  // querer apagar toda la app, solo dejar de enviar su posición.
   Future<void> stopBeacon() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('beacon_active', false);

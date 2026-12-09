@@ -1431,7 +1431,7 @@ void onStart(ServiceInstance service) async {
       } else {
         // M5: el SOS salió sin fix (montaña, GPS frío). Armar el beacon con
         // origen pendiente: en cuanto _beaconTick consiga un fix, lo fija como
-        // origen y lo manda — es cuando más vale saber dónde está la víctima.
+        // origen y lo envía — es cuando más vale saber dónde está la víctima.
         await _activateBeaconPendingOrigin();
       }
     }

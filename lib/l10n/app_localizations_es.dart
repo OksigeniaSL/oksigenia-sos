@@ -479,7 +479,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String welcomeDialogBody(String number) {
-    return '¿Le mando a $number un SMS que le explica qué le llegará si salta una alarma y qué hacer?';
+    return '¿Le envío a $number un SMS que le explica qué le llegará si salta una alarma y qué hacer?';
   }
 
   @override
@@ -1448,8 +1448,8 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get planSend => 'Mandar el plan';
+  String get planSend => 'Enviar el plan';
 
   @override
-  String get planSending => 'Mandando…';
+  String get planSending => 'Enviando…';
 }

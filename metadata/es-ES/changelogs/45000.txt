@@ -2,9 +2,9 @@ v4.5.0 — Lo que reciben tus contactos, y un plan de salida
 
 - Un SMS de SOS nuevo: la causa y la hora con su zona, tu nota, coordenadas legibles con precisión y altitud, enlaces a Google y OpenStreetMap, y qué hacer. Dos SMS en todos los idiomas menos el ruso.
 - Tras un SOS, la pantalla muestra tu posición en grande (se copia al tocarla) y un botón para llamar al número de emergencias del país donde estás.
-- «Estoy a salvo» manda un SMS a los contactos que recibieron el SOS y después para la baliza y los reintentos.
+- «Estoy a salvo» envía un SMS a los contactos que recibieron el SOS y después para la baliza y los reintentos.
 - El SMS de prueba dice que es una prueba. Si te quedas quieto tras un SOS: un solo SOS y luego la baliza.
-- Al añadir un contacto, la app ofrece mandarle qué recibirá.
+- Al añadir un contacto, la app ofrece enviarle un SMS con lo que recibirá.
 - «Compartir registro» tapa también los números de teléfono y las posiciones exactas de las líneas que escribieron versiones anteriores.
 - Plan de salida: di a qué hora vuelves y tus contactos reciben un SMS con la hora y tu ruta. Si no vuelves, la app te pregunta y después da la alarma. «He vuelto» y «+30 min» funcionan desde la notificación.
 - Un aspecto nuevo: tema propio, una franja de estado y una pantalla de alarma más clara.

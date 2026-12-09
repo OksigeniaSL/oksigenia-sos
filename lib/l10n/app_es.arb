@@ -137,7 +137,7 @@
     "sentCoordinatesCopied": "Coordenadas copiadas",
     "sentCallNumber": "Llamar al {number}",
     "welcomeDialogTitle": "Avisar a tu contacto",
-    "welcomeDialogBody": "¿Le mando a {number} un SMS que le explica qué le llegará si salta una alarma y qué hacer?",
+    "welcomeDialogBody": "¿Le envío a {number} un SMS que le explica qué le llegará si salta una alarma y qué hacer?",
     "welcomeSend": "Enviar",
     "welcomeLater": "Ahora no",
     "welcomeSent": "Aviso enviado",
@@ -415,6 +415,6 @@
     "planNoneChosen": "Elige al menos un contacto",
     "planWhatTheyGet": "Lo que reciben",
     "planSmsCount": "{count} SMS",
-    "planSend": "Mandar el plan",
-    "planSending": "Mandando…"
+    "planSend": "Enviar el plan",
+    "planSending": "Enviando…"
 }
