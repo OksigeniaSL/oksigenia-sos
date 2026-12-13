@@ -281,6 +281,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get ina2h => '⏱️ 2 ore (Pausa lunga)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Con un tempo breve, l\'allarme può scattare durante una pausa o con il telefono fermo nello zaino. Suona per 30 s prima di avvisare i tuoi contatti, così puoi fermarlo.';
+
+  @override
   String get testModeWarning =>
       'Modalità di prova: l\'allarme scatta tra 30 s.';
 

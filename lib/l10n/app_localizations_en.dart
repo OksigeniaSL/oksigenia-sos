@@ -276,6 +276,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ina2h => '⏱️ 2 hours (Long break)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'With a short time, the alarm can go off during a break or with the phone lying still in your backpack. It sounds for 30 s before alerting your contacts, so you can stop it.';
+
+  @override
   String get testModeWarning => 'Test mode: the alarm goes off in 30 s.';
 
   @override

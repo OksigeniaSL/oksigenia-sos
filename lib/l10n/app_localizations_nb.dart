@@ -276,6 +276,16 @@ class AppLocalizationsNb extends AppLocalizations {
   String get ina2h => '⏱️ 2 timer (lang pause)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Med kort tid kan alarmen gå under en pause eller når telefonen ligger stille i sekken. Den ringer i 30 s før den varsler kontaktene dine, så du rekker å stoppe den.';
+
+  @override
   String get testModeWarning => 'Testmodus: alarmen går om 30 s.';
 
   @override

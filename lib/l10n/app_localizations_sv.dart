@@ -277,6 +277,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get ina2h => '⏱️ 2 timmar (Lång paus)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Med kort tid kan larmet gå under en paus eller när telefonen ligger stilla i ryggsäcken. Det ljuder i 30 s innan dina kontakter får besked, så att du hinner stoppa det.';
+
+  @override
   String get testModeWarning => 'Testläge: larmet går om 30 s.';
 
   @override

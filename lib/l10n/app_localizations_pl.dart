@@ -275,6 +275,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get ina2h => '⏱️ 2 godziny (Długa przerwa)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Przy krótkim czasie alarm może się włączyć podczas przerwy albo gdy telefon leży nieruchomo w plecaku. Dzwoni przez 30 s, zanim powiadomi twoje kontakty, więc możesz go zatrzymać.';
+
+  @override
   String get testModeWarning => 'Tryb testowy: alarm włączy się za 30 s.';
 
   @override

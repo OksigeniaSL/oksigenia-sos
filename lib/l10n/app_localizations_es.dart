@@ -277,6 +277,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ina2h => '⏱️ 2 horas (Pausa larga)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Con un tiempo corto, la alarma puede saltar en un descanso o con el móvil quieto en la mochila. Suena 30 s antes de avisar a tus contactos, y en ese rato puedes pararla.';
+
+  @override
   String get testModeWarning => 'Modo prueba: la alarma salta en 30 s.';
 
   @override

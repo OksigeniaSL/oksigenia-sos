@@ -278,6 +278,16 @@ class AppLocalizationsNl extends AppLocalizations {
   String get ina2h => '⏱️ 2 uur (Lange pauze)';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Met een korte tijd kan het alarm afgaan tijdens een pauze of als je telefoon stil in je rugzak ligt. Het klinkt 30 s voordat je contacten worden gewaarschuwd, zodat je het kunt stoppen.';
+
+  @override
   String get testModeWarning => 'Testmodus: het alarm gaat over 30 s af.';
 
   @override

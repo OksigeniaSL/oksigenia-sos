@@ -6,6 +6,7 @@ import '../services/preferences_service.dart';
 import '../logic/sos_logic.dart';
 import '../logic/activity_profile.dart';
 import '../utils/phone_utils.dart';
+import '../theme/sos_theme.dart';
 import 'package:oksigenia_device/oksigenia_device.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
 
@@ -572,6 +573,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                   isExpanded: true,
                   items: [
                     const DropdownMenuItem(value: 30, child: Text("TEST (30s)", style: TextStyle(color: Colors.deepOrange, fontWeight: FontWeight.bold))),
+                    DropdownMenuItem(value: 1800, child: Text(l10n.ina30m)),
+                    DropdownMenuItem(value: 2700, child: Text(l10n.ina45m)),
                     DropdownMenuItem(value: 3600, child: Text(l10n.ina1h)),
                     DropdownMenuItem(value: 7200, child: Text(l10n.ina2h)),
                   ],
@@ -579,6 +582,19 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 ),
               ),
             ),
+            // Under 1 h, a break or the phone left in the bag is enough to set
+            // it off (the pilot asked for shorter times, 12-12): say so here, so
+            // it does not come as a surprise.
+            if (_selectedInactivity >= 60 && _selectedInactivity < 3600) ...[
+              const SizedBox(height: 10),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(Icons.warning_amber_rounded, color: SosColors.of(context).unprotected, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.inactivityShortWarning, style: const TextStyle(fontSize: 13)),
+                ),
+              ]),
+            ],
             
             const Divider(height: 40),
 

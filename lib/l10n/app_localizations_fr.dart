@@ -275,6 +275,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get ina2h => '⏱️ 2 heures';
 
   @override
+  String get ina30m => '⏱️ 30 min';
+
+  @override
+  String get ina45m => '⏱️ 45 min';
+
+  @override
+  String get inactivityShortWarning =>
+      'Avec un délai court, l\'alarme peut se déclencher pendant une pause ou si le téléphone reste immobile dans votre sac à dos. Elle sonne 30 s avant de prévenir vos contacts : vous pouvez l\'arrêter entre-temps.';
+
+  @override
   String get testModeWarning => 'Mode test : l\'alarme se déclenche dans 30 s.';
 
   @override

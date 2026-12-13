@@ -273,6 +273,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get ina2h => '⏱️ 2 Std.';
 
   @override
+  String get ina30m => '⏱️ 30 Min.';
+
+  @override
+  String get ina45m => '⏱️ 45 Min.';
+
+  @override
+  String get inactivityShortWarning =>
+      'Bei einer kurzen Zeit kann der Alarm in einer Pause losgehen oder wenn das Handy ruhig im Rucksack liegt. Er klingelt 30 s, bevor er deine Kontakte benachrichtigt, damit du ihn stoppen kannst.';
+
+  @override
   String get testModeWarning => 'Testmodus: Der Alarm geht in 30 s los.';
 
   @override

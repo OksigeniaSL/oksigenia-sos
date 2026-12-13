@@ -614,6 +614,24 @@ abstract class AppLocalizations {
   /// **'⏱️ 2 hours (Long break)'**
   String get ina2h;
 
+  /// No description provided for @ina30m.
+  ///
+  /// In en, this message translates to:
+  /// **'⏱️ 30 min'**
+  String get ina30m;
+
+  /// No description provided for @ina45m.
+  ///
+  /// In en, this message translates to:
+  /// **'⏱️ 45 min'**
+  String get ina45m;
+
+  /// No description provided for @inactivityShortWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'With a short time, the alarm can go off during a break or with the phone lying still in your backpack. It sounds for 30 s before alerting your contacts, so you can stop it.'**
+  String get inactivityShortWarning;
+
   /// No description provided for @testModeWarning.
   ///
   /// In en, this message translates to:

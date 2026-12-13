@@ -277,6 +277,16 @@ class AppLocalizationsRu extends AppLocalizations {
   String get ina2h => '⏱️ 2 часа (Долгий перерыв)';
 
   @override
+  String get ina30m => '⏱️ 30 мин';
+
+  @override
+  String get ina45m => '⏱️ 45 мин';
+
+  @override
+  String get inactivityShortWarning =>
+      'При коротком времени тревога может сработать во время отдыха или когда телефон лежит неподвижно в рюкзаке. Она звучит 30 с, прежде чем оповестить ваши контакты, и за это время её можно остановить.';
+
+  @override
   String get testModeWarning => 'Тестовый режим: тревога сработает через 30 с.';
 
   @override
