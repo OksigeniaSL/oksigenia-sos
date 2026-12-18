@@ -21,6 +21,14 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
 
   VoidCallback? _statusListener;
   late SOSLogic _logic;
+  // Kept here: the listener may run while this route is being taken away.
+  ModalRoute<dynamic>? _route;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _route = ModalRoute.of(context);
+  }
 
   @override
   void initState() {
@@ -47,8 +55,13 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
       // alarm (Pixel, 29-11). The landing question keeps it while idle.
       final bool idle =
           currentStatus == SOSStatus.ready || currentStatus == SOSStatus.locationFixed;
+      // Only while it is the screen in front: after "I'm OK" the way out is
+      // already on top (cancelSOS pushes it) and the last notify of the cancel
+      // closed it at once (Pixel, 18-12-2026).
       if ((currentStatus == SOSStatus.sent || idle) && !_logic.landingAskActive) {
-        if (Navigator.canPop(context)) Navigator.pop(context);
+        if ((_route?.isCurrent ?? false) && Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
       }
     };
     _logic.addListener(_statusListener!);
