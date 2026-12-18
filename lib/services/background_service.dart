@@ -321,6 +321,8 @@ void onStart(ServiceInstance service) async {
   StreamSubscription<Position>? _stillGpsSub;
   DateTime _stillStartedAt = DateTime.fromMillisecondsSinceEpoch(0);
   int _stillSavedAtMs = 0;
+  // The last trace being written: the service waits for it before it stops.
+  Future<void>? _stillSaving;
   bool _shadowEnabled = false;
   String _shadowProfile = '';
   // Record mode in Paragliding (lib/detector/flight_recorder.dart): flight
@@ -1186,6 +1188,9 @@ void onStart(ServiceInstance service) async {
     await _cancelInactivityAlarmClock();
     await _cancelLiveTrackingAlarm();
     try { await flutterLocalNotificationsPlugin.cancelAll(); } catch (_) {}
+    // Disarming stops the stillness trace without waiting for its file: let it
+    // be written whole before the isolate goes.
+    try { await _stillSaving; } catch (_) {}
     // El wakelock del plugin (estático, PARTIAL_WAKE_LOCK) solo se libera cuando
     // el PROCESO muere: el plugin hace acquire() pero nunca release(). Por eso
     // hay que detener el servicio de verdad (stopSelf → isManuallyStopped, sin
@@ -2360,7 +2365,9 @@ void onStart(ServiceInstance service) async {
     _stillness = null;
     _stillGpsSub?.cancel();
     _stillGpsSub = null;
-    await _saveStillnessOf(rec, _stillStartedAt);
+    final Future<void> saving = _saveStillnessOf(rec, _stillStartedAt);
+    _stillSaving = saving;
+    await saving;
     _logSentinel("SYLVIA STILLNESS: trace off (${rec.profile}, ${rec.length} steps)");
   }
 
