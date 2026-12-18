@@ -328,7 +328,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas. Nunca toca e não muda o alarme. Gasta um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”. No Parapente, anota o voo: decolagem, pouso e se teria perguntado (ative o Monitor de Inatividade).';
+      'Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas, também na Equitação, que ainda não a tem. E a cada 2 s, se o telefone se mexe e a que velocidade você vai, para ajustar a inatividade. No Parapente, anota o voo: decolagem, pouso e se teria perguntado (ative o Monitor de Inatividade). Nunca toca e não muda o alarme. Usa o GPS, um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”.';
 
   @override
   String get homeAlertDndSilent =>

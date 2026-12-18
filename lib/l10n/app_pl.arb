@@ -99,7 +99,7 @@
     "menuShareLogSubtitle": "Aby zgłosić błąd. Numery telefonów ukryte, pozycje zaokrąglone do około 100 m.",
     "shareLogEmpty": "Nie ma jeszcze dziennika.",
     "shadowModeTitle": "Tryb zapisu (beta)",
-    "shadowModeBody": "Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków. Nigdy nie dzwoni i nie zmienia alarmu. Zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu).",
+    "shadowModeBody": "Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków, także w Jeździectwie, które jeszcze go nie ma. A co 2 s zapisuje, czy telefon się porusza i jak szybko się przemieszczasz, aby dostroić wykrywanie bezruchu. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu). Nigdy nie dzwoni i nie zmienia alarmu. Korzysta z GPS, zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”.",
     "homeAlertDndSilent": "„Nie przeszkadzać” wycisza wszystko: alarm nie zadzwoni. Dotknij, aby to zmienić.",
     "dndDialogTitle": "Alarm nie może zadzwonić",
     "dndDialogBody": "„Nie przeszkadzać” jest w trybie całkowitej ciszy (albo w trybie, który nie przepuszcza alarmów). Android wycisza wtedy każdy alarm, wibracje i ekran. SMS SOS i tak zostanie wysłany po odliczaniu, a latarka miga podczas alarmu. Przepuść alarmy w ustawieniach „Nie przeszkadzać”.",

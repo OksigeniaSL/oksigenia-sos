@@ -331,7 +331,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków. Nigdy nie dzwoni i nie zmienia alarmu. Zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu).';
+      'Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków, także w Jeździectwie, które jeszcze go nie ma. A co 2 s zapisuje, czy telefon się porusza i jak szybko się przemieszczasz, aby dostroić wykrywanie bezruchu. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu). Nigdy nie dzwoni i nie zmienia alarmu. Korzysta z GPS, zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”.';
 
   @override
   String get homeAlertDndSilent =>

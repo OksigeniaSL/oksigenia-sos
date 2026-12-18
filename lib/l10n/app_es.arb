@@ -99,7 +99,7 @@
     "menuShareLogSubtitle": "Para avisar de un fallo. Sin números de teléfono y con la posición redondeada a unos 100 m.",
     "shareLogEmpty": "Todavía no hay registro.",
     "shadowModeTitle": "Modo registro (beta)",
-    "shadowModeBody": "Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas. No suena nunca ni cambia la alarma. Gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro». En Parapente anota el vuelo: despegue, aterrizaje y si habría preguntado (activa el Monitor de Inactividad).",
+    "shadowModeBody": "Anota los golpes de más de 4 G y cómo terminan, con los datos del sensor, para ajustar la detección de caídas, también en Equitación, que aún no la tiene. Y cada 2 s, si el móvil se mueve y a qué velocidad vas, para ajustar la inactividad. En Parapente anota el vuelo: despegue, aterrizaje y si habría preguntado (activa el Monitor de Inactividad). No suena nunca ni cambia la alarma. Usa el GPS, gasta algo más de batería y hasta 25 MB. Se envía con «Compartir registro».",
     "homeAlertDndSilent": "«No molestar» lo silencia todo: la alarma no sonará. Toca para cambiarlo.",
     "dndDialogTitle": "La alarma no puede sonar",
     "dndDialogBody": "«No molestar» está en silencio total (o en un modo que no deja pasar las alarmas). Así Android calla cualquier alarma, la vibración y la pantalla. El SMS de SOS sale igual al acabar la cuenta atrás, y la linterna parpadea durante la alarma. Deja pasar las alarmas en los ajustes de «No molestar».",

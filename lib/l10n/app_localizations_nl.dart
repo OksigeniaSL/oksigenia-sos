@@ -334,7 +334,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen. Gaat nooit af en verandert het alarm niet. Kost iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’. Bij Paragliden noteert hij de vlucht: start, landing en of hij het gevraagd zou hebben (zet de Inactiviteitsmonitor aan).';
+      'Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen, ook bij Paardrijden, dat die nog niet heeft. En elke 2 s of de telefoon beweegt en hoe snel je gaat, om de inactiviteit af te stellen. Bij Paragliden noteert hij de vlucht: start, landing en of hij het gevraagd zou hebben (zet de Inactiviteitsmonitor aan). Gaat nooit af en verandert het alarm niet. Gebruikt de gps, iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’.';
 
   @override
   String get homeAlertDndSilent =>

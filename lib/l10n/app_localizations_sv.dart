@@ -333,7 +333,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Antecknar stötar över 4 G och hur de slutar, med sensordata, för att finjustera falldetekteringen. Låter aldrig och ändrar inte larmet. Drar lite mer batteri och upp till 25 MB. Skickas med ”Dela loggen”. Vid Skärmflygning antecknar den flygningen: start, landning och om den skulle ha frågat (slå på Inaktivitetsmonitor).';
+      'Antecknar stötar över 4 G och hur de slutar, med sensordata, för att finjustera falldetekteringen, även vid Ridning, som ännu saknar den. Och varannan sekund om telefonen rör sig och hur fort du rör dig, för att finjustera inaktiviteten. Vid Skärmflygning antecknar den flygningen: start, landning och om den skulle ha frågat (slå på Inaktivitetsmonitor). Låter aldrig och ändrar inte larmet. Använder GPS:en, lite mer batteri och upp till 25 MB. Skickas med ”Dela loggen”.';
 
   @override
   String get homeAlertDndSilent =>

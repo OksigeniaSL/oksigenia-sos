@@ -328,7 +328,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten).';
+      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen, auch beim Reiten, wo es sie noch nicht gibt. Und alle 2 s, ob sich das Handy bewegt und wie schnell du unterwegs bist, um die Inaktivität abzustimmen. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten). Klingelt nie und ändert den Alarm nicht. Nutzt das GPS, etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet.';
 
   @override
   String get homeAlertDndSilent =>

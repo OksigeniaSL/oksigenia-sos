@@ -99,7 +99,7 @@
     "menuShareLogSubtitle": "Um einen Fehler zu melden. Telefonnummern verborgen, Positionen auf etwa 100 m gerundet.",
     "shareLogEmpty": "Noch kein Protokoll vorhanden.",
     "shadowModeTitle": "Aufzeichnungsmodus (Beta)",
-    "shadowModeBody": "Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten).",
+    "shadowModeBody": "Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen, auch beim Reiten, wo es sie noch nicht gibt. Und alle 2 s, ob sich das Handy bewegt und wie schnell du unterwegs bist, um die Inaktivität abzustimmen. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten). Klingelt nie und ändert den Alarm nicht. Nutzt das GPS, etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet.",
     "homeAlertDndSilent": "„Bitte nicht stören“ schaltet alles stumm: Der Alarm wird nicht klingeln. Zum Ändern tippen.",
     "dndDialogTitle": "Der Alarm kann nicht klingeln",
     "dndDialogBody": "„Bitte nicht stören“ ist auf völliger Ruhe (oder in einem Modus, der keine Alarme durchlässt). Android schaltet dann jeden Alarm, die Vibration und den Bildschirm stumm. Die SOS-SMS wird nach dem Countdown trotzdem gesendet, und die Taschenlampe blinkt während des Alarms. Lass Alarme in den Einstellungen von „Bitte nicht stören“ durch.",

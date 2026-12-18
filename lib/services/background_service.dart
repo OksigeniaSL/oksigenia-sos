@@ -19,6 +19,7 @@ import '../detector/flight_recorder.dart';
 import '../detector/flight_tracker.dart';
 import '../detector/shadow_recorder.dart';
 import '../detector/smart_sentinel.dart';
+import '../detector/stillness_recorder.dart';
 import '../logic/activity_profile.dart';
 import '../logic/alert_cause.dart';
 import '../logic/exit_plan.dart';
@@ -310,8 +311,16 @@ void onStart(ServiceInstance service) async {
   bool _sensorRateFast = true;
   // Record mode (lib/detector/shadow_recorder.dart): a 4 G detector that never
   // sounds, for the detector study. On when the person turns it on in settings
-  // and the profile detects impacts.
+  // and the profile detects impacts, and in Equitation (see
+  // shadowWithoutDetectionWanted).
   ShadowRecorder? _shadow;
+  // Record mode outside Paragliding (lib/detector/stillness_recorder.dart):
+  // every 2 s, whether the phone looks still and the GPS speed, one trace per
+  // outing, saved every 5 min and when it ends.
+  StillnessRecorder? _stillness;
+  StreamSubscription<Position>? _stillGpsSub;
+  DateTime _stillStartedAt = DateTime.fromMillisecondsSinceEpoch(0);
+  int _stillSavedAtMs = 0;
   bool _shadowEnabled = false;
   String _shadowProfile = '';
   // Record mode in Paragliding (lib/detector/flight_recorder.dart): flight
@@ -2055,6 +2064,26 @@ void onStart(ServiceInstance service) async {
   bool flightRecordWanted() =>
       (_shadowEnabled || _landingCheck) && activeProfileName == 'paragliding';
 
+  // Record mode in Equitation (18-12-2026): falls are not detected there yet,
+  // for lack of data, so the record mode looks at the knocks anyway (Trekking
+  // settings, never sounds) to calibrate the profile.
+  bool shadowWithoutDetectionWanted() =>
+      _shadowEnabled &&
+      activeProfileName == ActivityProfile.equitation.name &&
+      (_isMonitoringImpact || _isMonitoringInactivity);
+
+  // The stillness trace: record mode on, something armed, any profile but
+  // Paragliding (its flight trace already has the same columns).
+  bool stillnessRecordWanted() =>
+      _shadowEnabled &&
+      (_isMonitoringImpact || _isMonitoringInactivity) &&
+      activeProfileName != ActivityProfile.paragliding.name;
+
+  // ~50 Hz and the raw stream: fall detection, the flight trace, or the
+  // knocks of the record mode in Equitation.
+  bool wantFastRate() =>
+      impactDetectionArmed() || flightRecordWanted() || shadowWithoutDetectionWanted();
+
   void _readLandingSettings(SharedPreferences prefs) {
     _landingCheck = PreferencesService.landingCheckReleased &&
         (prefs.getBool(PreferencesService.keyLandingCheck) ?? false);
@@ -2068,7 +2097,7 @@ void onStart(ServiceInstance service) async {
     // With only inactivity to watch (profiles without impact detection, or
     // falls switched off) movement is all that counts: ~5 Hz and no raw
     // stream, a tenth of the events the service handled before.
-    final bool fast = impactDetectionArmed() || flightRecordWanted();
+    final bool fast = wantFastRate();
     _sensorRateFast = fast;
     _logSentinel("SYLVIA SERVICE: Iniciando escucha de sensores... (${fast ? '~50 Hz' : '~5 Hz, solo inactividad'})");
     _lastRawSample = DateTime.now();
@@ -2089,6 +2118,7 @@ void onStart(ServiceInstance service) async {
         _detector.onRaw(e.x, e.y, e.z, nowMs());
         _shadow?.onRaw(e.x, e.y, e.z, nowMs());
         _flight?.onRaw(e.x, e.y, e.z, nowMs());
+        _stillness?.onRaw(e.x, e.y, e.z, nowMs());
       }, onError: (err) {
         // A1: sin esto, un error de plataforma cancelaba la suscripción en
         // silencio y la corroboración raw quedaba congelada, convirtiendo TODO
@@ -2111,6 +2141,7 @@ void onStart(ServiceInstance service) async {
           DateTime.now().difference(_lastStopTimestamp).inSeconds < 10;
       _shadow?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
       _flight?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
+      _stillness?.onLinear(event.x, event.y, event.z, nowMs(), blocked: recordBlocked);
       final LinearOutcome? out = _detector.onLinear(
         event.x, event.y, event.z, nowMs(),
         // The 10 s after a cancel, an alarm in course, the 3 s shield.
@@ -2151,7 +2182,7 @@ void onStart(ServiceInstance service) async {
   // other rate (falls switched on or off, a profile with or without impact
   // detection).
   void _ensureSensorListener() {
-    final bool wantFast = impactDetectionArmed() || flightRecordWanted();
+    final bool wantFast = wantFastRate();
     if (_accSub != null && _sensorRateFast != wantFast) {
       _accSub?.cancel(); _accSub = null;
       _rawAccSub?.cancel(); _rawAccSub = null;
@@ -2161,7 +2192,7 @@ void onStart(ServiceInstance service) async {
 
   // Writes one record-mode file to shadow/ and keeps the folder under ~25 MB,
   // the oldest out first. [what] goes after the time and the profile.
-  Future<void> _saveShadowFile(String what, String content, {DateTime? at}) async {
+  Future<void> _saveShadowFile(String what, String content, {DateTime? at, String? profile}) async {
     try {
       Directory? base = await getExternalStorageDirectory();
       base ??= await getApplicationDocumentsDirectory();
@@ -2171,7 +2202,7 @@ void onStart(ServiceInstance service) async {
       String two(int v) => v.toString().padLeft(2, '0');
       final String stamp = '${when.year}${two(when.month)}${two(when.day)}-'
           '${two(when.hour)}${two(when.minute)}${two(when.second)}';
-      final String name = '${stamp}_${activeProfileName}_$what.csv';
+      final String name = '${stamp}_${profile ?? activeProfileName}_$what.csv';
       await File('${dir.path}/$name').writeAsString(content);
       final List<File> files = dir.listSync().whereType<File>().toList()
         ..sort((a, b) => a.path.compareTo(b.path));
@@ -2309,6 +2340,61 @@ void onStart(ServiceInstance service) async {
     } catch (_) {}
   }
 
+  // Saves a trace so far under one name per outing (its start time and its
+  // profile), so each save replaces the last.
+  Future<void> _saveStillnessOf(StillnessRecorder rec, DateTime started) async {
+    if (rec.length == 0) return;
+    _stillSavedAtMs = nowMs();
+    await _saveShadowFile('stillness', rec.toCsv(started), at: started, profile: rec.profile);
+  }
+
+  Future<void> _saveStillness() async {
+    final StillnessRecorder? rec = _stillness;
+    if (rec != null) await _saveStillnessOf(rec, _stillStartedAt);
+  }
+
+  // Off before the first await: a new trace may start meanwhile.
+  Future<void> _stopStillnessRecord() async {
+    final StillnessRecorder? rec = _stillness;
+    if (rec == null) return;
+    _stillness = null;
+    _stillGpsSub?.cancel();
+    _stillGpsSub = null;
+    await _saveStillnessOf(rec, _stillStartedAt);
+    _logSentinel("SYLVIA STILLNESS: trace off (${rec.profile}, ${rec.length} steps)");
+  }
+
+  // The stillness trace (see stillnessRecordWanted). A new profile starts a
+  // new trace; the sensors at the other rate only reset its detector.
+  void _startStillnessRecord() {
+    final StillnessRecorder? running = _stillness;
+    if (running != null && running.profile == activeProfileName) {
+      if (running.fast != _sensorRateFast) running.rateChanged(nowMs(), fast: _sensorRateFast);
+      return;
+    }
+    if (running != null) _stopStillnessRecord();
+    final ActivityProfileConfig cfg = activityProfileConfigs[activityProfileFromName(activeProfileName)]!;
+    final double cv = cfg.cvUpperBound > 0
+        ? cfg.cvUpperBound
+        : activityProfileConfigs[ActivityProfile.trekking]!.cvUpperBound;
+    _stillness = StillnessRecorder(profile: activeProfileName, cvUpperBound: cv)
+      ..reset(nowMs(), fast: _sensorRateFast);
+    _stillStartedAt = DateTime.now();
+    _stillSavedAtMs = nowMs();
+    _logSentinel("SYLVIA STILLNESS: trace on ($activeProfileName, ${_sensorRateFast ? '~50 Hz' : '~5 Hz'}, "
+        "GPS every 2 s, never sounds)");
+    try {
+      _stillGpsSub = Geolocator.getPositionStream(
+        locationSettings: AndroidSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 0,
+          forceLocationManager: true,
+          intervalDuration: const Duration(seconds: 2),
+        ),
+      ).listen((p) => _stillness?.onGps(p.speed, p.accuracy, nowMs()), onError: (_) {});
+    } catch (_) {}
+  }
+
   // Starts, refreshes or stops record mode for what is armed now. A new
   // profile brings its own observation time and rhythm bound; the shadow
   // threshold stays at 4 G.
@@ -2319,7 +2405,13 @@ void onStart(ServiceInstance service) async {
     } else {
       _stopFlightRecord();
     }
-    final bool want = _shadowEnabled && impactDetectionArmed();
+    if (stillnessRecordWanted() && _accSub != null) {
+      _startStillnessRecord();
+    } else {
+      _stopStillnessRecord();
+    }
+    final bool noDetection = shadowWithoutDetectionWanted();
+    final bool want = _shadowEnabled && (impactDetectionArmed() || noDetection);
     if (!want) {
       if (_shadow != null) _logSentinel("SYLVIA SHADOW: record mode off");
       _shadow = null;
@@ -2328,14 +2420,18 @@ void onStart(ServiceInstance service) async {
     }
     if (_shadow != null && _shadowProfile == activeProfileName) return;
     _shadowProfile = activeProfileName;
+    // A profile without fall detection has no observation settings of its
+    // own: Trekking's, the baseline.
+    final ActivityProfileConfig base = activityProfileConfigs[ActivityProfile.trekking]!;
     _shadow = ShadowRecorder(
       log: _logSentinel,
       onRecording: (rec) => _saveShadowRecording(rec),
-      observationSeconds: _observationSeconds,
-      settlingSeconds: _settlingSeconds,
-      cvUpperBound: _cvUpperBound,
+      observationSeconds: noDetection ? base.observationSeconds : _observationSeconds,
+      settlingSeconds: noDetection ? base.settlingSeconds : _settlingSeconds,
+      cvUpperBound: noDetection ? base.cvUpperBound : _cvUpperBound,
     )..reset(nowMs());
-    _logSentinel("SYLVIA SHADOW: record mode on ($activeProfileName, 4.0G, never sounds)");
+    _logSentinel("SYLVIA SHADOW: record mode on ($activeProfileName, 4.0G, never sounds"
+        "${noDetection ? ', no fall detection in this profile' : ''})");
   }
 
   // ── The exit plan, kept by Sylvia (step 7) ──────────────────────────────
@@ -2549,6 +2645,10 @@ void onStart(ServiceInstance service) async {
     _inactivityCheckTimer?.cancel();
     _inactivityCheckTimer = Timer.periodic(const Duration(seconds: 5), (timer) async {
       final bool isPaused = _pausedUntil.isAfter(DateTime.now());
+
+      // The stillness trace on disk every 5 min, so a killed service loses
+      // little. Not awaited: this tick keeps its 5 s rhythm.
+      if (_stillness != null && nowMs() - _stillSavedAtMs >= 300000) _saveStillness();
 
       // Auto-resume when timed pause expires
       if (_pausedUntil.millisecondsSinceEpoch > 0 && !isPaused) {
@@ -2923,6 +3023,7 @@ void onStart(ServiceInstance service) async {
       _accSub?.cancel();
       _rawAccSub?.cancel();
       _stopFlightRecord();
+      await _stopStillnessRecord();
       _inactivityCheckTimer?.cancel();
       _zombieTimer?.cancel();
       _yellowTimer?.cancel();

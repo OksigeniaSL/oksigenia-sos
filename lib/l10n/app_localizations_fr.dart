@@ -330,7 +330,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute. Ne sonne jamais et ne change pas l\'alarme. Consomme un peu plus de batterie et jusqu\'à 25 Mo. S\'envoie avec « Partager le journal ». En Parapente, il note le vol : décollage, atterrissage et s\'il aurait posé la question (activez le Moniteur d\'Inactivité).';
+      'Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute, y compris en Équitation, qui ne l\'a pas encore. Et toutes les 2 s, si le téléphone bouge et à quelle vitesse vous allez, pour ajuster l\'inactivité. En Parapente, il note le vol : décollage, atterrissage et s\'il aurait posé la question (activez le Moniteur d\'Inactivité). Ne sonne jamais et ne change pas l\'alarme. Utilise le GPS, un peu plus de batterie et jusqu\'à 25 Mo. S\'envoie avec « Partager le journal ».';
 
   @override
   String get homeAlertDndSilent =>
