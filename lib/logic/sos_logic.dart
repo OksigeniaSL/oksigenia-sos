@@ -1735,6 +1735,9 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  /// What was chosen after "I'm OK", for the log that "Share log" sends.
+  void logAfterOk(String what) => _logSmsDiag("UI AFTER OK: $what");
+
   /// A screen reader that explores by touch (TalkBack) is on. Not Flutter's
   /// accessibleNavigation, which any service reading the screen turns on.
   Future<bool> touchExplorationEnabled() async {

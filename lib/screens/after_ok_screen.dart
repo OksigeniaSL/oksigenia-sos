@@ -39,7 +39,7 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
       if (mounted) setState(() => _ready = true);
     });
     _left.addStatusListener((s) {
-      if (s == AnimationStatus.dismissed) _close();
+      if (s == AnimationStatus.dismissed) _close('closed by itself');
     });
     // TalkBack takes its time to read it all: no closing by itself.
     _logic.touchExplorationEnabled().then((bool on) {
@@ -57,9 +57,10 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
     super.dispose();
   }
 
-  void _close() {
+  void _close(String why) {
     if (_closed || !mounted) return;
     _closed = true;
+    _logic.logAfterOk(why);
     final ModalRoute<dynamic>? route = ModalRoute.of(context);
     if (route == null) return;
     // Another alarm may be on top by now: take this screen away under it,
@@ -189,7 +190,7 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
             onConfirmed: () async {
               if (_closed) return;
               await logic.pauseMonitoring(_pause);
-              _close();
+              _close('pause ${_pause.inMinutes} min');
             },
             child: option(
               icon: Icons.pause_circle_outline_rounded,
@@ -208,7 +209,7 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
               onTap: () async {
                 if (_closed) return;
                 await logic.setInactivityLimit(next);
-                _close();
+                _close('switch to ${next ~/ 60} min');
               },
               child: option(
                 icon: Icons.more_time_rounded,
@@ -224,7 +225,7 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
             semantics: '${l10n.afterOkKeep}. $keepSub',
             minHeight: 96,
             background: SosPalette.surface2,
-            onTap: _close,
+            onTap: () => _close('left as it is'),
             child: option(
               icon: Icons.check_rounded,
               title: l10n.afterOkKeep,
@@ -289,6 +290,12 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
       body: PopScope(
         // Back is "Leave it as it is".
         canPop: true,
+        onPopInvokedWithResult: (bool didPop, Object? _) {
+          if (didPop && !_closed) {
+            _closed = true;
+            _logic.logAfterOk('back');
+          }
+        },
         child: SafeArea(
           // Holding or touching stops the 30 s; letting go starts them again.
           child: Listener(
