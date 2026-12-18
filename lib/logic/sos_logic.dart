@@ -1266,8 +1266,23 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   void cancelAlert() => cancelSOS();
 
-  void cancelSOS() async {
+  /// [imOk]: "Cancel" held on the alarm screen. An SOS that could not leave
+  /// (no coverage) waits in the retry queue for up to 4 h: the person has just
+  /// said they are fine, so it must not reach anyone when coverage comes back
+  /// (Pixel, 18-12-2026). Not for the sent screen closing by itself, whose
+  /// queue holds the contacts a real SOS has not reached yet.
+  void cancelSOS({bool imOk = false}) async {
     debugPrint("LOGIC: 🛑 Cancelado por usuario.");
+    if (imOk) {
+      try {
+        final p = await SharedPreferences.getInstance();
+        await p.reload();
+        if (p.getBool(PreferencesService.keySosRetryActive) ?? false) {
+          await _clearSosRetryQueue();
+          _logSmsDiag("UI SOS: cancelled on the alarm screen: retry queue cleared");
+        }
+      } catch (_) {}
+    }
     try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
     
     _uiCooldown = true;

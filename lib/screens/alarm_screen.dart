@@ -49,7 +49,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
         debugPrint("ALARM SCREEN: Botón completado. Cancelando...");
         _a11yHold = false;
         _triggerSuccessHaptic();
-        _logic.cancelSOS();
+        _logic.cancelSOS(imOk: true);
       }
     });
 
