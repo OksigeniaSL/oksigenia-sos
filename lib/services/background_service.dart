@@ -1189,8 +1189,10 @@ void onStart(ServiceInstance service) async {
     await _cancelLiveTrackingAlarm();
     try { await flutterLocalNotificationsPlugin.cancelAll(); } catch (_) {}
     // Disarming stops the stillness trace without waiting for its file: let it
-    // be written whole before the isolate goes.
-    try { await _stillSaving; } catch (_) {}
+    // be written whole before the isolate goes, and the log lines queued so
+    // far with it (the last ones were lost). Bounded, so the service stops.
+    try { await _stillSaving?.timeout(const Duration(seconds: 5)); } catch (_) {}
+    try { await _sentinelLogChain.timeout(const Duration(seconds: 2)); } catch (_) {}
     // El wakelock del plugin (estático, PARTIAL_WAKE_LOCK) solo se libera cuando
     // el PROCESO muere: el plugin hace acquire() pero nunca release(). Por eso
     // hay que detener el servicio de verdad (stopSelf → isManuallyStopped, sin
