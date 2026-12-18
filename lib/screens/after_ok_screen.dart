@@ -28,6 +28,9 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
   // The finger that has just let go of "I'm OK" must not pick anything.
   bool _ready = false;
   bool _closed = false;
+  // TalkBack on: no closing by itself and no bar. Asked to Android, see
+  // SOSLogic.touchExplorationEnabled; until it answers, the 30 s wait.
+  bool? _talkBack;
 
   @override
   void initState() {
@@ -38,10 +41,11 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
     _left.addStatusListener((s) {
       if (s == AnimationStatus.dismissed) _close();
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // TalkBack takes its time to read it all: no closing by itself.
+    _logic.touchExplorationEnabled().then((bool on) {
       if (!mounted) return;
-      // TalkBack takes its time to read it all: no closing by itself.
-      if (!MediaQuery.of(context).accessibleNavigation) _left.reverse();
+      setState(() => _talkBack = on);
+      if (!on) _left.reverse();
     });
   }
 
@@ -230,7 +234,7 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
             ),
           ),
           const SizedBox(height: 14),
-          if (!MediaQuery.of(context).accessibleNavigation)
+          if (_talkBack == false)
             ExcludeSemantics(
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(2),
@@ -316,7 +320,7 @@ class _AfterOkScreenState extends State<AfterOkScreen> with SingleTickerProvider
   }
 
   void _restart() {
-    if (_closed || !mounted || MediaQuery.of(context).accessibleNavigation) return;
+    if (_closed || !mounted || _talkBack != false) return;
     if (_left.value > 0 && !_left.isAnimating) _left.reverse();
   }
 }

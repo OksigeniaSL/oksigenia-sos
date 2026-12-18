@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityManager
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -63,6 +64,13 @@ class MainActivity: FlutterActivity() {
                 "wakeScreen" -> {
                     wakeUpScreen()
                     result.success("OK")
+                }
+                // TalkBack and the like explore by touch. Flutter's own flag also
+                // turns on for any service that reads the screen (remote desktop,
+                // autofill), and the way out after "I'm OK" would then never close.
+                "touchExplorationEnabled" -> {
+                    val am = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+                    result.success(am.isEnabled && am.isTouchExplorationEnabled)
                 }
                 "sleepScreen" -> {
                     allowScreenSleep()

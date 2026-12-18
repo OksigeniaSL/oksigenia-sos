@@ -1735,6 +1735,16 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  /// A screen reader that explores by touch (TalkBack) is on. Not Flutter's
+  /// accessibleNavigation, which any service reading the screen turns on.
+  Future<bool> touchExplorationEnabled() async {
+    try {
+      return await platform.invokeMethod<bool>('touchExplorationEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// The way out after "I'm OK" has closed: the screen may sleep and the lock
   /// screen come back, unless another alarm is up by now.
   Future<void> afterOkClosed() async {
