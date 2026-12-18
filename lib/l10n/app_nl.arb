@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Wat ze krijgen",
     "planSmsCount": "{count} sms",
     "planSend": "Plan versturen",
-    "planSending": "Versturen…"
+    "planSending": "Versturen…",
+    "afterOkTitle": "Oké, ik blijf opletten",
+    "afterOkNobody": "Je contacten hebben niets ontvangen.",
+    "afterOkHeading": "Zodat het alarm bij deze stop niet opnieuw afgaat",
+    "afterOkPause": "{time} pauzeren",
+    "afterOkPauseUntil": "Hervat om {time} vanzelf",
+    "afterOkLonger": "Naar {time}",
+    "afterOkLongerDetail": "Vanaf nu, tot je het wijzigt",
+    "afterOkKeep": "Zo laten",
+    "afterOkKeepDetail": "Blijft op {time}",
+    "afterOkAutoClose": "Kies je niets, dan blijft het zo."
 }

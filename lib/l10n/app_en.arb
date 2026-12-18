@@ -509,5 +509,19 @@
     "planSmsCount": "{count} SMS",
     "@planSmsCount": {"placeholders": {"count": {"type": "int"}}},
     "planSend": "Send the plan",
-    "planSending": "Sending…"
+    "planSending": "Sending…",
+    "afterOkTitle": "OK, I'm still watching",
+    "afterOkNobody": "Your contacts haven't received anything.",
+    "afterOkHeading": "So it doesn't go off again at this stop",
+    "afterOkPause": "Pause {time}",
+    "@afterOkPause": {"placeholders": {"time": {"type": "String"}}},
+    "afterOkPauseUntil": "Back on by itself at {time}",
+    "@afterOkPauseUntil": {"placeholders": {"time": {"type": "String"}}},
+    "afterOkLonger": "Switch to {time}",
+    "@afterOkLonger": {"placeholders": {"time": {"type": "String"}}},
+    "afterOkLongerDetail": "From now on, until you change it",
+    "afterOkKeep": "Leave it as it is",
+    "afterOkKeepDetail": "Stays at {time}",
+    "@afterOkKeepDetail": {"placeholders": {"time": {"type": "String"}}},
+    "afterOkAutoClose": "If you don't choose, it stays as it is."
 }

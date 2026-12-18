@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Что они получат",
     "planSmsCount": "SMS: {count}",
     "planSend": "Отправить план",
-    "planSending": "Отправка…"
+    "planSending": "Отправка…",
+    "afterOkTitle": "Хорошо, я продолжаю следить",
+    "afterOkNobody": "Ваши контакты ничего не получили.",
+    "afterOkHeading": "Чтобы тревога не сработала снова на этой остановке",
+    "afterOkPause": "Пауза {time}",
+    "afterOkPauseUntil": "Включится снова в {time}",
+    "afterOkLonger": "Перейти на {time}",
+    "afterOkLongerDetail": "С этого момента, пока вы не измените",
+    "afterOkKeep": "Оставить как есть",
+    "afterOkKeepDetail": "Остаётся {time}",
+    "afterOkAutoClose": "Если ничего не выбрать, всё останется как есть."
 }

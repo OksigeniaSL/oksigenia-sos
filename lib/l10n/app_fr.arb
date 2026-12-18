@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Ce qu'ils reçoivent",
     "planSmsCount": "{count} SMS",
     "planSend": "Envoyer le plan",
-    "planSending": "Envoi…"
+    "planSending": "Envoi…",
+    "afterOkTitle": "D'accord, je continue à veiller",
+    "afterOkNobody": "Vos contacts n'ont rien reçu.",
+    "afterOkHeading": "Pour que l'alarme ne sonne plus pendant cet arrêt",
+    "afterOkPause": "Pause de {time}",
+    "afterOkPauseUntil": "Reprise automatique à {time}",
+    "afterOkLonger": "Passer à {time}",
+    "afterOkLongerDetail": "Dès maintenant, jusqu'à ce que vous le changiez",
+    "afterOkKeep": "Laisser tel quel",
+    "afterOkKeepDetail": "Reste à {time}",
+    "afterOkAutoClose": "Sans choix de votre part, rien ne change."
 }

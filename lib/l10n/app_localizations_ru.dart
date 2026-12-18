@@ -1462,4 +1462,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planSending => 'Отправка…';
+
+  @override
+  String get afterOkTitle => 'Хорошо, я продолжаю следить';
+
+  @override
+  String get afterOkNobody => 'Ваши контакты ничего не получили.';
+
+  @override
+  String get afterOkHeading =>
+      'Чтобы тревога не сработала снова на этой остановке';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Пауза $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Включится снова в $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Перейти на $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'С этого момента, пока вы не измените';
+
+  @override
+  String get afterOkKeep => 'Оставить как есть';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Остаётся $time';
+  }
+
+  @override
+  String get afterOkAutoClose =>
+      'Если ничего не выбрать, всё останется как есть.';
 }

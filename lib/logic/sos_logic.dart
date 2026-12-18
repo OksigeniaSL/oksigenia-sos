@@ -31,6 +31,7 @@ import '../utils/sms_splitter.dart';
 import '../utils/sos_sms.dart';
 import '../screens/settings_screen.dart';
 import '../screens/alarm_screen.dart';
+import '../screens/after_ok_screen.dart';
 import '../screens/sent_screen.dart';
 import '../screens/home_screen.dart';
 
@@ -1663,9 +1664,14 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   void cancelAlert() => cancelSOS();
 
-  void cancelSOS() async {
+  /// [wayOut]: "I'm OK" in an inactivity alarm opens the screen with the way
+  /// out (AfterOkScreen), still over the lock screen; it lets the screen sleep
+  /// when it closes (afterOkClosed).
+  void cancelSOS({bool wayOut = false}) async {
     debugPrint("LOGIC: 🛑 Cancelado por usuario.");
-    try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
+    if (!wayOut) {
+      try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
+    }
     
     _uiCooldown = true;
     Future.delayed(const Duration(seconds: 10), () => _uiCooldown = false);
@@ -1700,13 +1706,43 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     }
     _updateSylviaStatus(); 
     
-    if (oksigeniaNavigatorKey.currentState != null) {
-      oksigeniaNavigatorKey.currentState!.pushAndRemoveUntil(
+    final NavigatorState? nav = oksigeniaNavigatorKey.currentState;
+    if (nav != null) {
+      nav.pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const HomeScreen()),
         (route) => false
       );
+      if (wayOut) nav.push(MaterialPageRoute(builder: (context) => const AfterOkScreen()));
+    } else if (wayOut) {
+      try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
     }
     
+    notifyListeners();
+  }
+
+  /// The way out after "I'm OK" has closed: the screen may sleep and the lock
+  /// screen come back, unless another alarm is up by now.
+  Future<void> afterOkClosed() async {
+    if (_status != SOSStatus.ready && _status != SOSStatus.locationFixed) return;
+    try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
+  }
+
+  /// "Switch to…" after "I'm OK": the new inactivity time from now on, saved
+  /// as if chosen in settings. Sylvia restarts its clock with it.
+  Future<void> setInactivityLimit(int seconds) async {
+    _currentInactivityLimit = seconds;
+    await PreferencesService().setInactivityTime(seconds);
+    _lastMovementTime = DateTime.now();
+    final service = FlutterBackgroundService();
+    if (await service.isRunning()) {
+      service.invoke("setMonitoring", {
+        "active": _isFallDetectionActive,
+        "inactivity_limit": _currentInactivityLimit,
+        "inactivity_enabled": _isInactivityMonitorActive,
+        "profile": PreferencesService().getActivityProfile().name,
+      });
+    }
+    _updateSylviaStatus();
     notifyListeners();
   }
 

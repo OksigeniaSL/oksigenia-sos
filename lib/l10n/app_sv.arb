@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Det här får de",
     "planSmsCount": "{count} sms",
     "planSend": "Skicka planen",
-    "planSending": "Skickar…"
+    "planSending": "Skickar…",
+    "afterOkTitle": "Okej, jag håller fortfarande vakt",
+    "afterOkNobody": "Dina kontakter har inte fått något.",
+    "afterOkHeading": "Så att larmet inte går igen under det här stoppet",
+    "afterOkPause": "Pausa {time}",
+    "afterOkPauseUntil": "Återupptas av sig själv kl. {time}",
+    "afterOkLonger": "Byt till {time}",
+    "afterOkLongerDetail": "Från och med nu, tills du ändrar det",
+    "afterOkKeep": "Låt det vara",
+    "afterOkKeepDetail": "Förblir {time}",
+    "afterOkAutoClose": "Om du inte väljer något förblir allt som det är."
 }

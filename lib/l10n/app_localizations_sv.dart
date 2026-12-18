@@ -1463,4 +1463,44 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get planSending => 'Skickar…';
+
+  @override
+  String get afterOkTitle => 'Okej, jag håller fortfarande vakt';
+
+  @override
+  String get afterOkNobody => 'Dina kontakter har inte fått något.';
+
+  @override
+  String get afterOkHeading =>
+      'Så att larmet inte går igen under det här stoppet';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Pausa $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Återupptas av sig själv kl. $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Byt till $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Från och med nu, tills du ändrar det';
+
+  @override
+  String get afterOkKeep => 'Låt det vara';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Förblir $time';
+  }
+
+  @override
+  String get afterOkAutoClose =>
+      'Om du inte väljer något förblir allt som det är.';
 }

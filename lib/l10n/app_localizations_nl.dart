@@ -1465,4 +1465,43 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get planSending => 'Versturen…';
+
+  @override
+  String get afterOkTitle => 'Oké, ik blijf opletten';
+
+  @override
+  String get afterOkNobody => 'Je contacten hebben niets ontvangen.';
+
+  @override
+  String get afterOkHeading =>
+      'Zodat het alarm bij deze stop niet opnieuw afgaat';
+
+  @override
+  String afterOkPause(String time) {
+    return '$time pauzeren';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Hervat om $time vanzelf';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Naar $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Vanaf nu, tot je het wijzigt';
+
+  @override
+  String get afterOkKeep => 'Zo laten';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Blijft op $time';
+  }
+
+  @override
+  String get afterOkAutoClose => 'Kies je niets, dan blijft het zo.';
 }

@@ -2642,6 +2642,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending…'**
   String get planSending;
+
+  /// No description provided for @afterOkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, I\'m still watching'**
+  String get afterOkTitle;
+
+  /// No description provided for @afterOkNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contacts haven\'t received anything.'**
+  String get afterOkNobody;
+
+  /// No description provided for @afterOkHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'So it doesn\'t go off again at this stop'**
+  String get afterOkHeading;
+
+  /// No description provided for @afterOkPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {time}'**
+  String afterOkPause(String time);
+
+  /// No description provided for @afterOkPauseUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on by itself at {time}'**
+  String afterOkPauseUntil(String time);
+
+  /// No description provided for @afterOkLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {time}'**
+  String afterOkLonger(String time);
+
+  /// No description provided for @afterOkLongerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on, until you change it'**
+  String get afterOkLongerDetail;
+
+  /// No description provided for @afterOkKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it as it is'**
+  String get afterOkKeep;
+
+  /// No description provided for @afterOkKeepDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays at {time}'**
+  String afterOkKeepDetail(String time);
+
+  /// No description provided for @afterOkAutoClose.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t choose, it stays as it is.'**
+  String get afterOkAutoClose;
 }
 
 class _AppLocalizationsDelegate

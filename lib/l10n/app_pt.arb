@@ -419,5 +419,15 @@
     "planWhatTheyGet": "O que eles recebem",
     "planSmsCount": "{count} SMS",
     "planSend": "Enviar o plano",
-    "planSending": "Enviando…"
+    "planSending": "Enviando…",
+    "afterOkTitle": "Certo, continuo vigiando",
+    "afterOkNobody": "Seus contatos não receberam nada.",
+    "afterOkHeading": "Para não tocar de novo nesta parada",
+    "afterOkPause": "Pausar {time}",
+    "afterOkPauseUntil": "Retoma sozinha às {time}",
+    "afterOkLonger": "Passar para {time}",
+    "afterOkLongerDetail": "A partir de agora, até você mudar",
+    "afterOkKeep": "Deixar como está",
+    "afterOkKeepDetail": "Continua em {time}",
+    "afterOkAutoClose": "Se você não escolher nada, fica como está."
 }

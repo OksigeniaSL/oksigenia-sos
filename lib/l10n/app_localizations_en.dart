@@ -1455,4 +1455,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planSending => 'Sending…';
+
+  @override
+  String get afterOkTitle => 'OK, I\'m still watching';
+
+  @override
+  String get afterOkNobody => 'Your contacts haven\'t received anything.';
+
+  @override
+  String get afterOkHeading => 'So it doesn\'t go off again at this stop';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Pause $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Back on by itself at $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Switch to $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'From now on, until you change it';
+
+  @override
+  String get afterOkKeep => 'Leave it as it is';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Stays at $time';
+  }
+
+  @override
+  String get afterOkAutoClose => 'If you don\'t choose, it stays as it is.';
 }

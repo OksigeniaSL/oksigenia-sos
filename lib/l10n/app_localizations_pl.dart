@@ -1463,4 +1463,44 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get planSending => 'Wysyłanie…';
+
+  @override
+  String get afterOkTitle => 'Dobrze, czuwam dalej';
+
+  @override
+  String get afterOkNobody => 'Twoje kontakty nic nie dostały.';
+
+  @override
+  String get afterOkHeading =>
+      'Żeby alarm nie włączył się znowu na tym postoju';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Wstrzymaj na $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Wznowi się sam o $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Zmień na $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Od teraz, dopóki tego nie zmienisz';
+
+  @override
+  String get afterOkKeep => 'Zostaw tak';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Zostaje $time';
+  }
+
+  @override
+  String get afterOkAutoClose =>
+      'Jeśli nic nie wybierzesz, zostanie tak, jak jest.';
 }
