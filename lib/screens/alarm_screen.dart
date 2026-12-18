@@ -298,6 +298,7 @@ class _AlarmScreenState extends State<AlarmScreen> with TickerProviderStateMixin
                             // An inactivity alarm still counting down: the way
                             // out, so the next stop does not set it off again.
                             logic.cancelSOS(
+                                imOk: true,
                                 wayOut: cause == AlertCause.inactivity &&
                                     logic.status == SOSStatus.preAlert);
                           }

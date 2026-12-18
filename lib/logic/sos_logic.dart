@@ -1667,8 +1667,23 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
   /// [wayOut]: "I'm OK" in an inactivity alarm opens the screen with the way
   /// out (AfterOkScreen), still over the lock screen; it lets the screen sleep
   /// when it closes (afterOkClosed).
-  void cancelSOS({bool wayOut = false}) async {
+  /// [imOk]: "I'm OK" held on the alarm screen. An SOS that could not leave
+  /// (no coverage) waits in the retry queue for up to 4 h: the person has just
+  /// said they are fine, so it must not reach anyone when coverage comes back
+  /// (Pixel, 18-12-2026). Not for the sent screen closing by itself, whose
+  /// queue holds the contacts a real SOS has not reached yet.
+  void cancelSOS({bool wayOut = false, bool imOk = false}) async {
     debugPrint("LOGIC: 🛑 Cancelado por usuario.");
+    if (imOk) {
+      try {
+        final p = await SharedPreferences.getInstance();
+        await p.reload();
+        if (p.getBool(PreferencesService.keySosRetryActive) ?? false) {
+          await _clearSosRetryQueue();
+          _logSmsDiag("UI SOS: «I'm OK» on the alarm screen: retry queue cleared");
+        }
+      } catch (_) {}
+    }
     if (!wayOut) {
       try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
     }
