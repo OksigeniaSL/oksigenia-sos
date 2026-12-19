@@ -8,4 +8,6 @@ v4.5.0 — Lo que reciben tus contactos, y un plan de salida
 - «Compartir registro» tapa también los números de teléfono y las posiciones exactas de las líneas que escribieron versiones anteriores.
 - Plan de salida: di a qué hora vuelves y tus contactos reciben un SMS con la hora y tu ruta. Si no vuelves, la app te pregunta y después da la alarma. «He vuelto» y «+30 min» funcionan desde la notificación.
 - La inactividad también se puede poner en 30 o 45 minutos, con un aviso de lo que supone un tiempo corto.
+- Tras «Estoy bien» en una alarma de inactividad, una pantalla corta para seguir sin apagar la app: pausar 15 min, pasar al siguiente tiempo más largo o dejarlo como está. Se cierra sola a los 30 s y lo deja todo como estaba.
+- El modo registro anota también, en todos los perfiles, cuánto tiempo parece quieto el móvil mientras te mueves, para ajustar la vigilancia de inactividad. En Equitación, también los golpes.
 - Un aspecto nuevo: tema propio, una franja de estado y una pantalla de alarma más clara.

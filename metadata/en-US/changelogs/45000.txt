@@ -8,4 +8,6 @@ v4.5.0 — What your contacts get, and an exit plan
 - "Share log" also hides the phone numbers and exact positions in lines written by older versions.
 - Exit plan: say when you'll be back and your contacts get an SMS with the time and your route. If you are not back, the app asks you, then raises the alarm. "I'm back" and "+30 min" work from the notification.
 - Inactivity can also be set to 30 or 45 minutes, with a note on what a short time means.
+- After "I'm OK" in an inactivity alarm, a short screen to carry on without switching the app off: pause 15 min, switch to the next longer time, or leave it as it is. It closes by itself after 30 s and leaves everything as it was.
+- Record mode also notes, in every profile, how long the phone looks still while you move, to tune the inactivity monitor. In Horse riding, the knocks too.
 - A new look: its own theme, a status band and a clearer alarm screen.
