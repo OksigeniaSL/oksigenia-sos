@@ -1,4 +1,4 @@
-# Oksigenia SOS 🏔️ v4.4.0 "Field"
+# Oksigenia SOS 🏔️ v4.4.1 "Field"
 
 **The Ultimate Outdoor Guardian | FOSS | Privacy-First | Autonomous**
 
@@ -47,6 +47,15 @@ The interface is designed for high-stress situations. High contrast, large touch
 |:---:|:---:|
 | <img src="screenshots/main_testmode_en.jpg" width="180" /> | <img src="screenshots/lang_en.jpg" width="180" /> |
 | *Safe testing environment* | *11 native languages* |
+
+---
+
+## What's New in v4.4.1: cancelling an SOS that could not leave stops it for good
+
+- **Cancelling.** An SOS that cannot be sent (no coverage) is queued and retried for up to 4 hours. Holding CANCEL on its alarm screen did not empty that queue, so the SOS could reach your contacts when coverage came back, after you had cancelled it. Now cancelling empties it.
+- After an SOS that did leave, the contacts it has not reached yet are still retried, as before.
+
+Same signing key, updates cleanly.
 
 ---
 
