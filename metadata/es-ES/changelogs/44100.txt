@@ -1,0 +1,4 @@
+v4.4.1 — Cancelar un SOS que no pudo salir ya lo detiene del todo
+
+- Un SOS que no se puede enviar (sin cobertura) queda en cola y se reintenta durante 4 horas. Mantener CANCELAR en su pantalla de alarma no vaciaba esa cola, así que el SOS podía llegar a tus contactos al volver la cobertura, después de haberlo cancelado. Ahora cancelar la vacía.
+- Tras un SOS que sí salió, se sigue reintentando con los contactos a los que aún no ha llegado, como antes.
