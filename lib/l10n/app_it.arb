@@ -101,7 +101,7 @@
     "menuShareLogSubtitle": "Per segnalare un problema. Numeri nascosti, posizioni arrotondate a circa 100 m.",
     "shareLogEmpty": "Non c'è ancora un registro.",
     "shadowModeTitle": "Modalità registrazione (beta)",
-    "shadowModeBody": "Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l'allarme. Consuma un po' più di batteria e fino a 25 MB. Si invia con «Condividi il registro». Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività).",
+    "shadowModeBody": "Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute, anche nell'Equitazione, che ancora non ce l'ha. E ogni 2 s, se il telefono si muove e a che velocità vai, per regolare l'inattività. Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività). Non suona mai e non cambia l'allarme. Usa il GPS, un po' più di batteria e fino a 25 MB. Si invia con «Condividi il registro».",
     "homeAlertDndSilent": "«Non disturbare» silenzia tutto: l'allarme non suonerà. Tocca per sistemare.",
     "dndDialogTitle": "L'allarme non può suonare",
     "dndDialogBody": "«Non disturbare» è in silenzio totale (o in una modalità che non lascia passare le sveglie). Così Android zittisce qualsiasi allarme, la vibrazione e lo schermo. L'SMS di SOS parte comunque alla fine del conto alla rovescia, e la torcia lampeggia durante l'allarme. Lascia passare le sveglie nelle impostazioni di «Non disturbare».",
@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Cosa ricevono",
     "planSmsCount": "{count} SMS",
     "planSend": "Invia il piano",
-    "planSending": "Invio…"
+    "planSending": "Invio…",
+    "afterOkTitle": "Ok, continuo a sorvegliare",
+    "afterOkNobody": "I tuoi contatti non hanno ricevuto niente.",
+    "afterOkHeading": "Perché non suoni di nuovo durante questa sosta",
+    "afterOkPause": "Pausa di {time}",
+    "afterOkPauseUntil": "Riprende da sola alle {time}",
+    "afterOkLonger": "Passa a {time}",
+    "afterOkLongerDetail": "Da ora, finché non lo cambi",
+    "afterOkKeep": "Lascia così",
+    "afterOkKeepDetail": "Resta a {time}",
+    "afterOkAutoClose": "Se non scegli niente, resta così."
 }

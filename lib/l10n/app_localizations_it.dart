@@ -338,7 +338,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute. Non suona mai e non cambia l\'allarme. Consuma un po\' più di batteria e fino a 25 MB. Si invia con «Condividi il registro». Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività).';
+      'Annota gli urti oltre 4 G e come finiscono, con i dati del sensore, per regolare il rilevamento delle cadute, anche nell\'Equitazione, che ancora non ce l\'ha. E ogni 2 s, se il telefono si muove e a che velocità vai, per regolare l\'inattività. Nel Parapendio annota il volo: decollo, atterraggio e se avrebbe chiesto (attiva il Monitor Inattività). Non suona mai e non cambia l\'allarme. Usa il GPS, un po\' più di batteria e fino a 25 MB. Si invia con «Condividi il registro».';
 
   @override
   String get homeAlertDndSilent =>
@@ -1469,4 +1469,42 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get planSending => 'Invio…';
+
+  @override
+  String get afterOkTitle => 'Ok, continuo a sorvegliare';
+
+  @override
+  String get afterOkNobody => 'I tuoi contatti non hanno ricevuto niente.';
+
+  @override
+  String get afterOkHeading => 'Perché non suoni di nuovo durante questa sosta';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Pausa di $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Riprende da sola alle $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Passa a $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Da ora, finché non lo cambi';
+
+  @override
+  String get afterOkKeep => 'Lascia così';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Resta a $time';
+  }
+
+  @override
+  String get afterOkAutoClose => 'Se non scegli niente, resta così.';
 }

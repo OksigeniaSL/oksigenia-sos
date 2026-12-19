@@ -331,7 +331,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków. Nigdy nie dzwoni i nie zmienia alarmu. Zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu).';
+      'Zapisuje wstrząsy powyżej 4 G i to, jak się kończą, wraz z danymi z czujnika, aby dostroić wykrywanie upadków, także w Jeździectwie, które jeszcze go nie ma. A co 2 s zapisuje, czy telefon się porusza i jak szybko się przemieszczasz, aby dostroić wykrywanie bezruchu. W Paralotniarstwie zapisuje lot: start, lądowanie i to, czy zadałby pytanie (włącz Monitor bezruchu). Nigdy nie dzwoni i nie zmienia alarmu. Korzysta z GPS, zużywa nieco więcej baterii i do 25 MB. Wysyłany przez „Udostępnij dziennik”.';
 
   @override
   String get homeAlertDndSilent =>
@@ -1463,4 +1463,44 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get planSending => 'Wysyłanie…';
+
+  @override
+  String get afterOkTitle => 'Dobrze, czuwam dalej';
+
+  @override
+  String get afterOkNobody => 'Twoje kontakty nic nie dostały.';
+
+  @override
+  String get afterOkHeading =>
+      'Żeby alarm nie włączył się znowu na tym postoju';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Wstrzymaj na $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Wznowi się sam o $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Zmień na $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Od teraz, dopóki tego nie zmienisz';
+
+  @override
+  String get afterOkKeep => 'Zostaw tak';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Zostaje $time';
+  }
+
+  @override
+  String get afterOkAutoClose =>
+      'Jeśli nic nie wybierzesz, zostanie tak, jak jest.';
 }

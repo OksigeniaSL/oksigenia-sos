@@ -719,7 +719,7 @@ abstract class AppLocalizations {
   /// No description provided for @shadowModeBody.
   ///
   /// In en, this message translates to:
-  /// **'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection. It never sounds and does not change the alarm. Uses a little more battery and up to 25 MB. Sent with “Share log”. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor).'**
+  /// **'Notes knocks over 4 G and how they end, with the sensor data, to tune fall detection, also in Horse riding, which does not have it yet. And every 2 s, whether the phone moves and how fast you go, to tune inactivity. In Paragliding it notes the flight: take-off, landing and whether it would have asked (turn on the Inactivity Monitor). It never sounds and does not change the alarm. Uses the GPS, a little more battery and up to 25 MB. Sent with “Share log”.'**
   String get shadowModeBody;
 
   /// No description provided for @homeAlertDndSilent.
@@ -2642,6 +2642,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sending…'**
   String get planSending;
+
+  /// No description provided for @afterOkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, I\'m still watching'**
+  String get afterOkTitle;
+
+  /// No description provided for @afterOkNobody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your contacts haven\'t received anything.'**
+  String get afterOkNobody;
+
+  /// No description provided for @afterOkHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'So it doesn\'t go off again at this stop'**
+  String get afterOkHeading;
+
+  /// No description provided for @afterOkPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause {time}'**
+  String afterOkPause(String time);
+
+  /// No description provided for @afterOkPauseUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Back on by itself at {time}'**
+  String afterOkPauseUntil(String time);
+
+  /// No description provided for @afterOkLonger.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to {time}'**
+  String afterOkLonger(String time);
+
+  /// No description provided for @afterOkLongerDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'From now on, until you change it'**
+  String get afterOkLongerDetail;
+
+  /// No description provided for @afterOkKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it as it is'**
+  String get afterOkKeep;
+
+  /// No description provided for @afterOkKeepDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Stays at {time}'**
+  String afterOkKeepDetail(String time);
+
+  /// No description provided for @afterOkAutoClose.
+  ///
+  /// In en, this message translates to:
+  /// **'If you don\'t choose, it stays as it is.'**
+  String get afterOkAutoClose;
 }
 
 class _AppLocalizationsDelegate

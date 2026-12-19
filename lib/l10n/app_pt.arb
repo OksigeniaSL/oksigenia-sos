@@ -99,7 +99,7 @@
     "menuShareLogSubtitle": "Para relatar um problema. Números ocultos e posições arredondadas para cerca de 100 m.",
     "shareLogEmpty": "Ainda não há registro.",
     "shadowModeTitle": "Modo de registro (beta)",
-    "shadowModeBody": "Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas. Nunca toca e não muda o alarme. Gasta um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”. No Parapente, anota o voo: decolagem, pouso e se teria perguntado (ative o Monitor de Inatividade).",
+    "shadowModeBody": "Anota os impactos acima de 4 G e como terminam, com os dados do sensor, para ajustar a detecção de quedas, também na Equitação, que ainda não a tem. E a cada 2 s, se o telefone se mexe e a que velocidade você vai, para ajustar a inatividade. No Parapente, anota o voo: decolagem, pouso e se teria perguntado (ative o Monitor de Inatividade). Nunca toca e não muda o alarme. Usa o GPS, um pouco mais de bateria e até 25 MB. É enviado com “Compartilhar registro”.",
     "homeAlertDndSilent": "“Não perturbe” está silenciando tudo: o alarme não vai tocar. Toque para corrigir.",
     "dndDialogTitle": "O alarme não pode tocar",
     "dndDialogBody": "“Não perturbe” está em silêncio total (ou num modo que não deixa passar alarmes). Assim o Android silencia qualquer alarme, a vibração e a tela. O SMS de SOS sai mesmo assim ao fim da contagem, e a lanterna pisca durante o alarme. Deixe passar os alarmes nas configurações de “Não perturbe”.",
@@ -419,5 +419,15 @@
     "planWhatTheyGet": "O que eles recebem",
     "planSmsCount": "{count} SMS",
     "planSend": "Enviar o plano",
-    "planSending": "Enviando…"
+    "planSending": "Enviando…",
+    "afterOkTitle": "Certo, continuo vigiando",
+    "afterOkNobody": "Seus contatos não receberam nada.",
+    "afterOkHeading": "Para não tocar de novo nesta parada",
+    "afterOkPause": "Pausar {time}",
+    "afterOkPauseUntil": "Retoma sozinha às {time}",
+    "afterOkLonger": "Passar para {time}",
+    "afterOkLongerDetail": "A partir de agora, até você mudar",
+    "afterOkKeep": "Deixar como está",
+    "afterOkKeepDetail": "Continua em {time}",
+    "afterOkAutoClose": "Se você não escolher nada, fica como está."
 }

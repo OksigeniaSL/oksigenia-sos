@@ -100,7 +100,7 @@
     "menuShareLogSubtitle": "Om een probleem te melden. Telefoonnummers verborgen, posities afgerond op ongeveer 100 m.",
     "shareLogEmpty": "Er is nog geen logboek.",
     "shadowModeTitle": "Opnamemodus (bèta)",
-    "shadowModeBody": "Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen. Gaat nooit af en verandert het alarm niet. Kost iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’. Bij Paragliden noteert hij de vlucht: start, landing en of hij het gevraagd zou hebben (zet de Inactiviteitsmonitor aan).",
+    "shadowModeBody": "Noteert stoten boven 4 G en hoe ze aflopen, met de sensorgegevens, om de valdetectie af te stellen, ook bij Paardrijden, dat die nog niet heeft. En elke 2 s of de telefoon beweegt en hoe snel je gaat, om de inactiviteit af te stellen. Bij Paragliden noteert hij de vlucht: start, landing en of hij het gevraagd zou hebben (zet de Inactiviteitsmonitor aan). Gaat nooit af en verandert het alarm niet. Gebruikt de gps, iets meer batterij en tot 25 MB. Wordt verstuurd met ‘Logboek delen’.",
     "homeAlertDndSilent": "‘Niet storen’ zet alles stil: het alarm gaat niet af. Tik om dit op te lossen.",
     "dndDialogTitle": "Het alarm kan niet afgaan",
     "dndDialogBody": "‘Niet storen’ staat op totale stilte (of op een modus die geen alarmen doorlaat). Android legt dan elk alarm, de trilling en het scherm stil. De SOS-sms gaat na het aftellen toch weg, en de zaklamp knippert tijdens het alarm. Laat alarmen door in de instellingen van ‘Niet storen’.",
@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Wat ze krijgen",
     "planSmsCount": "{count} sms",
     "planSend": "Plan versturen",
-    "planSending": "Versturen…"
+    "planSending": "Versturen…",
+    "afterOkTitle": "Oké, ik blijf opletten",
+    "afterOkNobody": "Je contacten hebben niets ontvangen.",
+    "afterOkHeading": "Zodat het alarm bij deze stop niet opnieuw afgaat",
+    "afterOkPause": "{time} pauzeren",
+    "afterOkPauseUntil": "Hervat om {time} vanzelf",
+    "afterOkLonger": "Naar {time}",
+    "afterOkLongerDetail": "Vanaf nu, tot je het wijzigt",
+    "afterOkKeep": "Zo laten",
+    "afterOkKeepDetail": "Blijft op {time}",
+    "afterOkAutoClose": "Kies je niets, dan blijft het zo."
 }

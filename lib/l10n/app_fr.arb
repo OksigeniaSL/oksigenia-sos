@@ -99,7 +99,7 @@
     "menuShareLogSubtitle": "Pour signaler un problème. Numéros masqués, positions arrondies à environ 100 m.",
     "shareLogEmpty": "Il n'y a pas encore de journal.",
     "shadowModeTitle": "Mode enregistrement (bêta)",
-    "shadowModeBody": "Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute. Ne sonne jamais et ne change pas l'alarme. Consomme un peu plus de batterie et jusqu'à 25 Mo. S'envoie avec « Partager le journal ». En Parapente, il note le vol : décollage, atterrissage et s'il aurait posé la question (activez le Moniteur d'Inactivité).",
+    "shadowModeBody": "Note les chocs de plus de 4 G et leur issue, avec les données du capteur, pour ajuster la détection de chute, y compris en Équitation, qui ne l'a pas encore. Et toutes les 2 s, si le téléphone bouge et à quelle vitesse vous allez, pour ajuster l'inactivité. En Parapente, il note le vol : décollage, atterrissage et s'il aurait posé la question (activez le Moniteur d'Inactivité). Ne sonne jamais et ne change pas l'alarme. Utilise le GPS, un peu plus de batterie et jusqu'à 25 Mo. S'envoie avec « Partager le journal ».",
     "homeAlertDndSilent": "« Ne pas déranger » coupe tout : l'alarme ne sonnera pas. Touchez pour corriger.",
     "dndDialogTitle": "L'alarme ne peut pas sonner",
     "dndDialogBody": "« Ne pas déranger » est en silence total (ou dans un mode qui ne laisse pas passer les alarmes). Android coupe alors toute alarme, la vibration et l'écran. Le SMS de SOS part quand même à la fin du compte à rebours, et la lampe torche clignote pendant l'alarme. Laissez passer les alarmes dans les réglages de « Ne pas déranger ».",
@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Ce qu'ils reçoivent",
     "planSmsCount": "{count} SMS",
     "planSend": "Envoyer le plan",
-    "planSending": "Envoi…"
+    "planSending": "Envoi…",
+    "afterOkTitle": "D'accord, je continue à veiller",
+    "afterOkNobody": "Vos contacts n'ont rien reçu.",
+    "afterOkHeading": "Pour que l'alarme ne sonne plus pendant cet arrêt",
+    "afterOkPause": "Pause de {time}",
+    "afterOkPauseUntil": "Reprise automatique à {time}",
+    "afterOkLonger": "Passer à {time}",
+    "afterOkLongerDetail": "Dès maintenant, jusqu'à ce que vous le changiez",
+    "afterOkKeep": "Laisser tel quel",
+    "afterOkKeepDetail": "Reste à {time}",
+    "afterOkAutoClose": "Sans choix de votre part, rien ne change."
 }

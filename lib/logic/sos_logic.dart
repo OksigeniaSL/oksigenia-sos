@@ -31,6 +31,7 @@ import '../utils/sms_splitter.dart';
 import '../utils/sos_sms.dart';
 import '../screens/settings_screen.dart';
 import '../screens/alarm_screen.dart';
+import '../screens/after_ok_screen.dart';
 import '../screens/sent_screen.dart';
 import '../screens/home_screen.dart';
 
@@ -1663,9 +1664,29 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
 
   void cancelAlert() => cancelSOS();
 
-  void cancelSOS() async {
+  /// [wayOut]: "I'm OK" in an inactivity alarm opens the screen with the way
+  /// out (AfterOkScreen), still over the lock screen; it lets the screen sleep
+  /// when it closes (afterOkClosed).
+  /// [imOk]: "I'm OK" held on the alarm screen. An SOS that could not leave
+  /// (no coverage) waits in the retry queue for up to 4 h: the person has just
+  /// said they are fine, so it must not reach anyone when coverage comes back
+  /// (Pixel, 18-12-2026). Not for the sent screen closing by itself, whose
+  /// queue holds the contacts a real SOS has not reached yet.
+  void cancelSOS({bool wayOut = false, bool imOk = false}) async {
     debugPrint("LOGIC: 🛑 Cancelado por usuario.");
-    try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
+    if (imOk) {
+      try {
+        final p = await SharedPreferences.getInstance();
+        await p.reload();
+        if (p.getBool(PreferencesService.keySosRetryActive) ?? false) {
+          await _clearSosRetryQueue();
+          _logSmsDiag("UI SOS: «I'm OK» on the alarm screen: retry queue cleared");
+        }
+      } catch (_) {}
+    }
+    if (!wayOut) {
+      try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
+    }
     
     _uiCooldown = true;
     Future.delayed(const Duration(seconds: 10), () => _uiCooldown = false);
@@ -1700,13 +1721,56 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     }
     _updateSylviaStatus(); 
     
-    if (oksigeniaNavigatorKey.currentState != null) {
-      oksigeniaNavigatorKey.currentState!.pushAndRemoveUntil(
+    final NavigatorState? nav = oksigeniaNavigatorKey.currentState;
+    if (nav != null) {
+      nav.pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const HomeScreen()),
         (route) => false
       );
+      if (wayOut) nav.push(MaterialPageRoute(builder: (context) => const AfterOkScreen()));
+    } else if (wayOut) {
+      try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
     }
     
+    notifyListeners();
+  }
+
+  /// What was chosen after "I'm OK", for the log that "Share log" sends.
+  void logAfterOk(String what) => _logSmsDiag("UI AFTER OK: $what");
+
+  /// A screen reader that explores by touch (TalkBack) is on. Not Flutter's
+  /// accessibleNavigation, which any service reading the screen turns on.
+  Future<bool> touchExplorationEnabled() async {
+    try {
+      return await platform.invokeMethod<bool>('touchExplorationEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The way out after "I'm OK" has closed: the screen may sleep and the lock
+  /// screen come back, unless another alarm is up by now.
+  Future<void> afterOkClosed() async {
+    if (_status != SOSStatus.ready && _status != SOSStatus.locationFixed) return;
+    try { await platform.invokeMethod('sleepScreen'); } catch (_) {}
+  }
+
+  /// "Switch to…" after "I'm OK": the new inactivity time from now on, saved
+  /// as if chosen in settings. Sylvia restarts its clock with it.
+  Future<void> setInactivityLimit(int seconds) async {
+    _currentInactivityLimit = seconds;
+    await PreferencesService().setInactivityTime(seconds);
+    _lastMovementTime = DateTime.now();
+    final service = FlutterBackgroundService();
+    if (await service.isRunning()) {
+      service.invoke("setMonitoring", {
+        "active": _isFallDetectionActive,
+        "inactivity_limit": _currentInactivityLimit,
+        "inactivity_enabled": _isInactivityMonitorActive,
+        "profile": PreferencesService().getActivityProfile().name,
+      });
+    }
+    _updateSylviaStatus();
     notifyListeners();
   }
 

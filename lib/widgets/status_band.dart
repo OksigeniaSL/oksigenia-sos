@@ -251,6 +251,10 @@ class HoldButton extends StatefulWidget {
   final Color hintColor;
   final double labelSize;
   final double radius;
+  /// Drawn instead of the centred label and hint (the options after "I'm OK"
+  /// lay out icon, title and detail from the start); TalkBack still reads
+  /// [label] and [hint].
+  final Widget? child;
 
   const HoldButton({
     super.key,
@@ -268,6 +272,7 @@ class HoldButton extends StatefulWidget {
     this.hintColor = SosPalette.ink2,
     this.labelSize = 17,
     this.radius = 20,
+    this.child,
   });
 
   @override
@@ -339,7 +344,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: widget.minHeight),
-              child: Padding(
+              child: widget.child ?? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,

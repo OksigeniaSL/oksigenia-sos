@@ -328,7 +328,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen. Klingelt nie und ändert den Alarm nicht. Braucht etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten).';
+      'Notiert Stöße über 4 G und wie sie enden, mit den Sensordaten, um die Sturzerkennung abzustimmen, auch beim Reiten, wo es sie noch nicht gibt. Und alle 2 s, ob sich das Handy bewegt und wie schnell du unterwegs bist, um die Inaktivität abzustimmen. Beim Gleitschirmfliegen notiert er den Flug: Start, Landung und ob er nachgefragt hätte (Inaktivitätsmonitor einschalten). Klingelt nie und ändert den Alarm nicht. Nutzt das GPS, etwas mehr Akku und bis zu 25 MB. Wird mit „Protokoll teilen“ gesendet.';
 
   @override
   String get homeAlertDndSilent =>
@@ -1461,4 +1461,44 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get planSending => 'Wird gesendet…';
+
+  @override
+  String get afterOkTitle => 'Okay, ich passe weiter auf';
+
+  @override
+  String get afterOkNobody => 'Deine Kontakte haben nichts erhalten.';
+
+  @override
+  String get afterOkHeading =>
+      'Damit der Alarm bei diesem Halt nicht wieder losgeht';
+
+  @override
+  String afterOkPause(String time) {
+    return '$time pausieren';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Geht um $time von selbst weiter';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Auf $time stellen';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Ab jetzt, bis du es änderst';
+
+  @override
+  String get afterOkKeep => 'So lassen';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Bleibt bei $time';
+  }
+
+  @override
+  String get afterOkAutoClose =>
+      'Wenn du nichts wählst, bleibt alles, wie es ist.';
 }

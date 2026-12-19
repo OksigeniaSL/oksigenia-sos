@@ -333,7 +333,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Записывает толчки сильнее 4 G и то, чем они заканчиваются, вместе с данными датчика, чтобы настроить обнаружение падений. Никогда не звучит и не меняет тревогу. Расходует чуть больше заряда и до 25 МБ. Отправляется через «Поделиться журналом». В Парапланеризме записывает полёт: взлёт, посадку и то, задал бы он вопрос (включите Монитор бездействия).';
+      'Записывает толчки сильнее 4 G и то, чем они заканчиваются, вместе с данными датчика, чтобы настроить обнаружение падений, в том числе в Конном спорте, где его пока нет. А каждые 2 с записывает, движется ли телефон и с какой скоростью вы перемещаетесь, чтобы настроить контроль бездействия. В Парапланеризме записывает полёт: взлёт, посадку и то, задал бы он вопрос (включите Монитор бездействия). Никогда не звучит и не меняет тревогу. Использует GPS, расходует чуть больше заряда и до 25 МБ. Отправляется через «Поделиться журналом».';
 
   @override
   String get homeAlertDndSilent =>
@@ -1462,4 +1462,44 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get planSending => 'Отправка…';
+
+  @override
+  String get afterOkTitle => 'Хорошо, я продолжаю следить';
+
+  @override
+  String get afterOkNobody => 'Ваши контакты ничего не получили.';
+
+  @override
+  String get afterOkHeading =>
+      'Чтобы тревога не сработала снова на этой остановке';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Пауза $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Включится снова в $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Перейти на $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'С этого момента, пока вы не измените';
+
+  @override
+  String get afterOkKeep => 'Оставить как есть';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Остаётся $time';
+  }
+
+  @override
+  String get afterOkAutoClose =>
+      'Если ничего не выбрать, всё останется как есть.';
 }

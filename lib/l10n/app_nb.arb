@@ -99,7 +99,7 @@
     "menuShareLogSubtitle": "For å melde en feil. Telefonnumre skjult, posisjoner avrundet til omtrent 100 m.",
     "shareLogEmpty": "Det finnes ingen logg ennå.",
     "shadowModeTitle": "Opptaksmodus (beta)",
-    "shadowModeBody": "Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen». Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor).",
+    "shadowModeBody": "Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen, også ved Ridning, som ennå ikke har den. Og hvert andre sekund om telefonen beveger seg og hvor fort du beveger deg, for å justere inaktiviteten. Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor). Lyder aldri og endrer ikke alarmen. Bruker GPS-en, litt mer batteri og opptil 25 MB. Sendes med «Del loggen».",
     "homeAlertDndSilent": "«Ikke forstyrr» demper alt: alarmen vil ikke lyde. Trykk for å endre.",
     "dndDialogTitle": "Alarmen kan ikke lyde",
     "dndDialogBody": "«Ikke forstyrr» står på total stillhet (eller en modus som ikke slipper gjennom alarmer). Da demper Android alle alarmer, vibrasjonen og skjermen. SOS-SMS-en sendes likevel når nedtellingen er ferdig, og lommelykten blinker under alarmen. Slipp gjennom alarmer i innstillingene for «Ikke forstyrr».",
@@ -419,5 +419,15 @@
     "planWhatTheyGet": "Dette får de",
     "planSmsCount": "{count} SMS",
     "planSend": "Send planen",
-    "planSending": "Sender…"
+    "planSending": "Sender…",
+    "afterOkTitle": "Ok, jeg holder fortsatt vakt",
+    "afterOkNobody": "Kontaktene dine har ikke fått noe.",
+    "afterOkHeading": "Så alarmen ikke går igjen under dette stoppet",
+    "afterOkPause": "Pause {time}",
+    "afterOkPauseUntil": "Fortsetter av seg selv kl. {time}",
+    "afterOkLonger": "Bytt til {time}",
+    "afterOkLongerDetail": "Fra nå av, til du endrer det",
+    "afterOkKeep": "La det være",
+    "afterOkKeepDetail": "Blir på {time}",
+    "afterOkAutoClose": "Velger du ingenting, blir alt som det er."
 }

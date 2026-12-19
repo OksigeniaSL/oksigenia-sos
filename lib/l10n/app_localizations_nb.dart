@@ -332,7 +332,7 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get shadowModeBody =>
-      'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen. Lyder aldri og endrer ikke alarmen. Bruker litt mer batteri og opptil 25 MB. Sendes med «Del loggen». Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor).';
+      'Noterer støt over 4 G og hvordan de ender, med sensordata, for å justere falloppdagelsen, også ved Ridning, som ennå ikke har den. Og hvert andre sekund om telefonen beveger seg og hvor fort du beveger deg, for å justere inaktiviteten. Ved Paragliding noterer den flyturen: start, landing og om den ville ha spurt (slå på Inaktivitetsmonitor). Lyder aldri og endrer ikke alarmen. Bruker GPS-en, litt mer batteri og opptil 25 MB. Sendes med «Del loggen».';
 
   @override
   String get homeAlertDndSilent =>
@@ -1463,4 +1463,42 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get planSending => 'Sender…';
+
+  @override
+  String get afterOkTitle => 'Ok, jeg holder fortsatt vakt';
+
+  @override
+  String get afterOkNobody => 'Kontaktene dine har ikke fått noe.';
+
+  @override
+  String get afterOkHeading => 'Så alarmen ikke går igjen under dette stoppet';
+
+  @override
+  String afterOkPause(String time) {
+    return 'Pause $time';
+  }
+
+  @override
+  String afterOkPauseUntil(String time) {
+    return 'Fortsetter av seg selv kl. $time';
+  }
+
+  @override
+  String afterOkLonger(String time) {
+    return 'Bytt til $time';
+  }
+
+  @override
+  String get afterOkLongerDetail => 'Fra nå av, til du endrer det';
+
+  @override
+  String get afterOkKeep => 'La det være';
+
+  @override
+  String afterOkKeepDetail(String time) {
+    return 'Blir på $time';
+  }
+
+  @override
+  String get afterOkAutoClose => 'Velger du ingenting, blir alt som det er.';
 }
