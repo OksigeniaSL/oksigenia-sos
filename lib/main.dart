@@ -106,7 +106,7 @@ class _OksigeniaAppState extends State<OksigeniaApp> {
     return MaterialApp(
       navigatorKey: oksigeniaNavigatorKey,
       debugShowCheckedModeBanner: false,
-      title: 'Pultsar SOS',
+      title: 'Oksigenia SOS',
       
       // 2. LA DICTADURA: Ignoramos la configuración del usuario
       themeMode: ThemeMode.dark, 

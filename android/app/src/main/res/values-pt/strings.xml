@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_status_description">Estado do monitor Pultsar SOS</string>
+    <string name="widget_status_description">Estado do monitor Oksigenia</string>
     <string name="widget_status_off">Sem proteção</string>
     <string name="widget_status_active">Protegido</string>
     <string name="widget_status_yellow">Sentinel — observação</string>
