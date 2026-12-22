@@ -1,5 +1,5 @@
 // The paraglider of the landing check ("Did you land safely?"), drawn for
-// Pultsar SOS to replace Icons.paragliding. One colour on a 24x24 grid with
+// Oksigenia SOS to replace Icons.paragliding. One colour on a 24x24 grid with
 // the usual Material padding, filled even-odd. Same outline as
 // vela-aterrizaje.svg, as a Flutter Path, so no SVG package is needed.
 import 'package:flutter/widgets.dart';

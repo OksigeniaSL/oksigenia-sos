@@ -1,4 +1,4 @@
-/// Pultsar SOS's identity (Jujol, 28-11-2026; DESIGN.md in hq): a mountain
+/// Oksigenia SOS's identity (Jujol, 28-11-2026; DESIGN.md in hq): a mountain
 /// instrument. Absolute black, figures in a monospace with a dotted zero, one
 /// colour per state (always with an icon and a word), and red only for the SOS
 /// and the call to the emergency services.

@@ -80,7 +80,7 @@ class _AboutScreenState extends State<AboutScreen> {
           const SizedBox(height: 10),
           const Center(
             child: Text(
-              "Pultsar SOS",
+              "Oksigenia SOS",
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ),
@@ -128,7 +128,7 @@ class _AboutScreenState extends State<AboutScreen> {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showLicensePage(
               context: context,
-              applicationName: "Pultsar SOS",
+              applicationName: "Oksigenia SOS",
               applicationVersion: _version,
               // 🔄 CAMBIO AQUÍ TAMBIÉN: Logo real en la pantalla de licencias
               applicationIcon: Image.asset(
@@ -144,7 +144,7 @@ class _AboutScreenState extends State<AboutScreen> {
             leading: const Icon(Icons.code),
             title: Text(l10n.aboutSourceCode),
             trailing: const Icon(Icons.open_in_new),
-            onTap: () => _launchURL("https://github.com/Pultsar/oksigenia-sos"),
+            onTap: () => _launchURL("https://github.com/OksigeniaSL/oksigenia-sos"),
           ),
 
           const SizedBox(height: 40),

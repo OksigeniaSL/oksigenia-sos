@@ -52,7 +52,7 @@ void main() {
   test('the Spanish SOS of a fall, as the contact reads it', () {
     final body = composeSosSms(
         t: texts['es']!, cause: AlertCause.fall, eventAt: _at, now: _at, fix: _fresh, batteryPct: 63);
-    expect(body, 'SOS PULTSAR\n'
+    expect(body, 'SOS OKSIGENIA\n'
         'Posible caída a las 14:32 (UTC+0), alarma no cancelada.\n'
         '43.19752 N 4.85733 W +/-8 m alt 1834 m\n'
         'https://maps.google.com/?q=43.19752,-4.85733\n'
@@ -87,7 +87,7 @@ void main() {
   test('without a fix it promises one and does not mention coordinates', () {
     final body = composeSosSms(
         t: texts['en']!, cause: AlertCause.manual, eventAt: _at, now: _at, batteryPct: 63);
-    expect(body, 'SOS PULTSAR\nI pressed SOS at 14:32 (UTC+0).\n'
+    expect(body, 'SOS OKSIGENIA\nI pressed SOS at 14:32 (UTC+0).\n'
         'No GPS position yet: it will follow as soon as I have one.\n'
         "Bat 63%. Call me. If I don't answer, call emergency services.");
   });
@@ -116,7 +116,7 @@ void main() {
 
   test('the battery SMS says it is not an SOS and where the phone was', () {
     final body = composeBatterySms(t: texts['es']!, batteryPct: 8, now: _at, fix: _fresh);
-    expect(body, startsWith('PULTSAR: batería al 8%'));
+    expect(body, startsWith('OKSIGENIA: batería al 8%'));
     expect(body, contains('No es un SOS. Última posición 14:32 (UTC+0):\n43.19752 N'));
     expect(composeBatterySms(t: texts['es']!, batteryPct: 8, now: _at), endsWith('Sin posición GPS.'));
     for (final entry in texts.entries) {

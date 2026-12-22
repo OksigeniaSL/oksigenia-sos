@@ -71,7 +71,7 @@ void main() {
         note: 'Teide by Montaña Blanca',
         fix: fix);
     final lines = sms.split('\n');
-    expect(lines[0], startsWith("PULTSAR: I'm heading out at ${smsClock(start)} and will be back by 17:45."));
+    expect(lines[0], startsWith("OKSIGENIA: I'm heading out at ${smsClock(start)} and will be back by 17:45."));
     expect(lines[0], endsWith("If you haven't heard from me by 18:15, call 112."));
     expect(lines[1], 'Route: Teide by Montaña Blanca.');
     expect(lines[2], startsWith('Starting from here: 28.27093 N 16.64171 W +/-8 m'));
@@ -98,9 +98,9 @@ void main() {
     expect(
         composePlanLateSms(
             t: PlanSmsTexts.english, back: back, deadline: DateTime(2026, 11, 29, 19, 15), number: '112'),
-        "PULTSAR: running late, now back by ${smsClock(back)}. "
+        "OKSIGENIA: running late, now back by ${smsClock(back)}. "
         "If you haven't heard from me by 19:15, call 112.");
-    expect(composePlanBackSms(PlanSmsTexts.english), "PULTSAR: I'm back and I'm OK.");
+    expect(composePlanBackSms(PlanSmsTexts.english), "OKSIGENIA: I'm back and I'm OK.");
   });
 
   test('the texts travel to Sylvia and back', () {

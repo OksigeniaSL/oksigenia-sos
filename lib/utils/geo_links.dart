@@ -1,4 +1,4 @@
-/// Position block of the app's SMS.
+/// Position block of Oksigenia's SMS.
 ///
 /// Since decision 4 (28-11-2026) there is no `geo:` link: almost no SMS app
 /// makes it tappable (GrapheneOS's own neither) and on an iPhone it opens

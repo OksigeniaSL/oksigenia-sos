@@ -11,4 +11,4 @@ PRODUCT_NAME = oksigenia_sos
 PRODUCT_BUNDLE_IDENTIFIER = com.oksigenia.oksigeniaSos
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 Pultsar. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 com.oksigenia. All rights reserved.

@@ -1,6 +1,5 @@
 v4.5.0 — What your contacts get, and an exit plan
 
-- Oksigenia SOS is now Pultsar SOS, as in 4.4.2: same app and signing key; the SMS starts with "SOS PULTSAR".
 - A new SOS text: the cause and the time with its zone, your note, readable coordinates with accuracy and altitude, Google and OpenStreetMap links, and what to do. Two SMS in every language but Russian.
 - After an SOS the screen shows your position in large type (tap to copy) and a button to call the emergency number of the country you are in.
 - "I'm safe" sends one SMS to the contacts who got the SOS, then stops the beacon and the retries.

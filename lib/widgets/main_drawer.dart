@@ -44,7 +44,7 @@ class MainDrawer extends StatelessWidget {
                 ),
                 const SizedBox(height: 15),
                 const Text(
-                  "Pultsar SOS", 
+                  "Oksigenia SOS", 
                   style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)
                 ),
                 const SizedBox(height: 5),
@@ -117,6 +117,32 @@ class MainDrawer extends StatelessWidget {
                 messenger.showSnackBar(SnackBar(content: Text(l10n.shareLogEmpty)));
               }
             },
+          ),
+
+          const Divider(),
+          
+          ListTile(
+            leading: const Icon(Icons.favorite, color: Colors.pinkAccent),
+            title: Text(l10n.menuDonate),
+            onTap: () {
+              Navigator.pop(context);
+              sosLogic.openDonation(context);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.alternate_email),
+            title: Text(l10n.menuX),
+            onTap: () => sosLogic.launchURL("https://x.com/oksigeniaX"), 
+          ),
+          ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: Text(l10n.menuInsta),
+            onTap: () => sosLogic.launchURL("https://instagram.com/oksigenia"),
+          ),
+          ListTile(
+            leading: const Icon(Icons.web),
+            title: Text(l10n.menuWeb),
+            onTap: () => sosLogic.launchURL("https://oksigenia.com"),
           ),
         ],
       ),

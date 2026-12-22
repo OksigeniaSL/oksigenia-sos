@@ -1,0 +1,4 @@
+v4.4.3 — Oksigenia SOS again
+
+- v4.4.2 renamed the app Pultsar SOS; it is Oksigenia SOS again, and the SOS SMS starts with "SOS OKSIGENIA" as before.
+- Nothing else changes: same features, same signing key. It updates over any earlier version and keeps your contacts and settings.
