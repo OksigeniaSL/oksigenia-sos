@@ -6,7 +6,7 @@ import 'sms_text.dart';
 
 /// First line of every SOS SMS. The SOS builders in background_service.dart
 /// and sos_logic.dart use it, and so does [worstCaseSosBody].
-const String sosSmsHeader = 'SOS PULTSAR';
+const String sosSmsHeader = 'SOS OKSIGENIA';
 
 /// The longest SOS body the builders can produce for [note]: worst-case
 /// coordinates, altitude, accuracy and fix age. Lets the app price an SOS in

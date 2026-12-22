@@ -9,7 +9,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Pultsar SOS';
+  String get appTitle => 'Oksigenia SOS';
 
   @override
   String get sosButton => 'SOS';
@@ -52,10 +52,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get smsLiveTrackingHeader => '📍 LIVE-TRACKING — Pultsar SOS';
+  String get smsLiveTrackingHeader => '📍 LIVE-TRACKING — Oksigenia SOS';
 
   @override
-  String get smsLiveCheckinHeader => '✅ ALLES OK — Pultsar SOS';
+  String get smsLiveCheckinHeader => '✅ ALLES OK — Oksigenia SOS';
 
   @override
   String sentPartialTitle(String sent, String total) {
@@ -79,6 +79,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get menuWeb => 'Offizielle Webseite';
+
+  @override
   String get menuSupport => 'Support';
 
   @override
@@ -91,7 +94,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get menuPrivacy => 'Datenschutz';
 
   @override
+  String get menuDonate => 'Spenden';
+
+  @override
+  String get menuX => '𝕏 (Twitter)';
+
+  @override
+  String get menuInsta => 'Instagram';
+
+  @override
   String get motto => 'Respira > Inspira > Crece;';
+
+  @override
+  String panicMessage(Object link) {
+    return '🆘 *OKSIGENIA ALARM* 🆘\n\nBrauche Hilfe.\n📍 Standort: $link\n\nRespira > Inspira > Crece;';
+  }
 
   @override
   String get settingsTitle => 'SOS Konfiguration';
@@ -143,7 +160,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get disclaimerText =>
-      'Pultsar SOS ist ein unterstützendes Tool und kein Ersatz für professionelle Rettungsdienste. Der Betrieb hängt von externen Faktoren ab: Batterie, GPS-Signal und Mobilfunkabdeckung.\n\nDurch die Aktivierung dieser App akzeptieren Sie, dass die Software \'wie besehen\' bereitgestellt wird, und stellen die Entwickler von der rechtlichen Haftung für technische Fehler frei. Sie sind für Ihre eigene Sicherheit verantwortlich.\n\nSMS-Servicekosten: Alle Verbindungskosten liegen in der Verantwortung des Nutzers gemäß den Tarifen seines Mobilfunkanbieters. Pultsar SOS übernimmt keine Kosten und erhebt keine Gebühren für diese Nachrichten.';
+      'Oksigenia SOS ist ein unterstützendes Tool und kein Ersatz für professionelle Rettungsdienste. Der Betrieb hängt von externen Faktoren ab: Batterie, GPS-Signal und Mobilfunkabdeckung.\n\nDurch die Aktivierung dieser App akzeptieren Sie, dass die Software \'wie besehen\' bereitgestellt wird, und stellen die Entwickler von der rechtlichen Haftung für technische Fehler frei. Sie sind für Ihre eigene Sicherheit verantwortlich.\n\nSMS-Servicekosten: Alle Verbindungskosten liegen in der Verantwortung des Nutzers gemäß den Tarifen seines Mobilfunkanbieters. Oksigenia übernimmt keine Kosten und erhebt keine Gebühren für diese Nachrichten.';
 
   @override
   String get btnAccept => 'AKZEPTIEREN';
@@ -156,13 +173,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyPolicyContent =>
-      'DATENSCHUTZRICHTLINIE & BEDINGUNGEN\n\n1. KEINE DATENSAMMLUNG\nPultsar SOS arbeitet lokal. Wir laden keine Daten in die Cloud hoch und verkaufen Ihre Informationen nicht.\n\n2. BERECHTIGUNGEN\n- Standort: Für Koordinaten im Alarmfall.\n- SMS: Ausschließlich zum Senden der Notrufnachricht.\n\n3. HAFTUNGSBESCHRÄNKUNG\nDie App wird \'wie besehen\' bereitgestellt. Wir haften nicht für Netzabdeckungs- oder Hardwarefehler.';
+      'DATENSCHUTZRICHTLINIE & BEDINGUNGEN\n\n1. KEINE DATENSAMMLUNG\nOksigenia SOS arbeitet lokal. Wir laden keine Daten in die Cloud hoch und verkaufen Ihre Informationen nicht.\n\n2. BERECHTIGUNGEN\n- Standort: Für Koordinaten im Alarmfall.\n- SMS: Ausschließlich zum Senden der Notrufnachricht.\n\n3. HAFTUNGSBESCHRÄNKUNG\nDie App wird \'wie besehen\' bereitgestellt. Wir haften nicht für Netzabdeckungs- oder Hardwarefehler.';
 
   @override
   String get advSettingsTitle => 'Erweiterte Funktionen';
 
   @override
   String get advSettingsSubtitle => 'GPS-Tracking...';
+
+  @override
+  String get dialogCommunityTitle => '💎 Oksigenia Community';
+
+  @override
+  String get dialogCommunityBody => 'COMMUNITY-Version (Gratis).';
+
+  @override
+  String get dialogStoreTitle => '🔒 Oksigenia Pro';
+
+  @override
+  String get dialogStoreBody => 'PRO abonnieren.';
 
   @override
   String get btnDonate => 'Kaffee spendieren ☕';
@@ -250,6 +279,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get toastHoldToSOS => 'Gedrückt halten';
 
   @override
+  String get donateDialogTitle => '💎 Unterstützung';
+
+  @override
+  String get donateDialogBody => 'Kaffee spendieren.';
+
+  @override
+  String get donateBtn => 'PayPal';
+
+  @override
+  String get donateClose => 'SCHLIESSEN';
+
+  @override
   String get alertSendingIn => 'Warnung wird gesendet...';
 
   @override
@@ -301,7 +342,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf dieser Android-Version kann die App „Bitte nicht stören“ umgehen, solange ihr Alarm klingelt, wenn Sie ihr Zugriff auf „Bitte nicht stören“ geben.';
 
   @override
-  String get backstopTitle => 'Pultsar SOS überwacht nicht mehr';
+  String get backstopTitle => 'Oksigenia SOS überwacht nicht mehr';
 
   @override
   String get backstopBody =>
@@ -316,7 +357,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get keepAliveSamsung =>
-      'Samsung: Einstellungen › Akku › Einschränkungen der Hintergrundnutzung › „Nie in den Standby versetzte Apps“ und Pultsar SOS hinzufügen. Im App-Akku „Uneingeschränkt“.';
+      'Samsung: Einstellungen › Akku › Einschränkungen der Hintergrundnutzung › „Nie in den Standby versetzte Apps“ und Oksigenia SOS hinzufügen. Im App-Akku „Uneingeschränkt“.';
 
   @override
   String get keepAliveXiaomi =>
@@ -350,7 +391,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get homeAlertUnusedPause =>
-      'Android kann Pultsar SOS pausieren, wenn Sie sie monatelang nicht öffnen. Zum Verhindern tippen.';
+      'Android kann Oksigenia pausieren, wenn Sie sie monatelang nicht öffnen. Zum Verhindern tippen.';
 
   @override
   String homeStatusProtected(String modes) {
@@ -385,7 +426,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutLicenses => 'Softwarelizenzen';
 
   @override
-  String get aboutDevelopedBy => 'Entwickelt mit ❤️ von Pultsar';
+  String get aboutDevelopedBy => 'Entwickelt mit ❤️ von Oksigenia';
 
   @override
   String get dialogClose => 'Schließen';
@@ -477,7 +518,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gpsHelpBody =>
-      'Die Genauigkeit hängt vom physischen Chip Ihres Handys und der direkten Sicht zum Himmel ab.\n\nIn Innenräumen, Garagen oder Tunneln wird das Satellitensignal blockiert und der Standort kann ungenau oder gar nicht verfügbar sein.\n\nPultsar SOS wird immer versuchen, die bestmögliche Position zu triangulieren.';
+      'Die Genauigkeit hängt vom physischen Chip Ihres Handys und der direkten Sicht zum Himmel ab.\n\nIn Innenräumen, Garagen oder Tunneln wird das Satellitensignal blockiert und der Standort kann ungenau oder gar nicht verfügbar sein.\n\nOksigenia wird immer versuchen, die bestmögliche Position zu triangulieren.';
 
   @override
   String get holdToCancel => 'Gedrückt halten zum Abbrechen';
@@ -499,7 +540,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get smsBeaconHeader =>
-      'PULTSAR SOS - Folgemeldung (KEIN neuer Alarm):';
+      'OKSIGENIA SOS - Folgemeldung (KEIN neuer Alarm):';
 
   @override
   String get batteryDialogTitle => 'Akku-Einschränkung';
@@ -536,7 +577,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Diese Berechtigungen sind notwendig, damit Pultsar SOS Sie schützen kann.';
+      'Diese Berechtigungen sind notwendig, damit Oksigenia SOS Sie schützen kann.';
 
   @override
   String get onboardingGrant => 'ERLAUBEN';
@@ -561,7 +602,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fullScreenIntentBody =>
-      'Ermöglicht die Anzeige des Alarms auf dem Sperrbildschirm. Ohne diese Berechtigung ertönt der Alarm, aber der Bildschirm wacht nicht auf. Ab Android 14: Einstellungen → Apps → Pultsar SOS → Vollbild-Benachrichtigungen.';
+      'Ermöglicht die Anzeige des Alarms auf dem Sperrbildschirm. Ohne diese Berechtigung ertönt der Alarm, aber der Bildschirm wacht nicht auf. Ab Android 14: Einstellungen → Apps → Oksigenia SOS → Vollbild-Benachrichtigungen.';
 
   @override
   String get btnEnableFullScreenIntent => 'AKTIVIEREN';
@@ -854,7 +895,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'SOS in 3 Sekunden. Zum Abbrechen doppelt tippen.';
 
   @override
-  String get a11yStopLabel => 'Pultsar SOS beenden';
+  String get a11yStopLabel => 'Oksigenia SOS beenden';
 
   @override
   String get a11yStopHint =>
@@ -947,7 +988,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String onboardingSettingsPath(String permission) {
-    return 'Einstellungen → Apps → Pultsar SOS → Berechtigungen → $permission';
+    return 'Einstellungen → Apps → Oksigenia SOS → Berechtigungen → $permission';
   }
 
   @override

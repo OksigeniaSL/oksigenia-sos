@@ -1,4 +1,4 @@
-/// Bloque de ubicación para los SMS de la app. Máxima cobertura, tres vías:
+/// Bloque de ubicación para los SMS de Oksigenia. Máxima cobertura, tres vías:
 ///
 /// 1. `geo:` — el esquema estándar de Android. Al tocarlo abre la app de mapas
 ///    *instalada* en el teléfono que recibe, sea cual sea: Google Maps en un

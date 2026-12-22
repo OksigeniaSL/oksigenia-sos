@@ -34,7 +34,7 @@ subprojects {
                         // Usamos el 'group' del proyecto como namespace (ej: com.babariviere.sms)
                         val newNamespace = group.toString()
                         setNamespace.invoke(android, newNamespace)
-                        println("Namespace fix: namespace '$newNamespace' inyectado para el módulo '${name}'")
+                        println("Oksigenia Fix: Namespace '$newNamespace' inyectado para el módulo '${name}'")
                     }
                 } catch (e: Exception) {
                     // Si falla la reflexión, ignoramos silenciosamente

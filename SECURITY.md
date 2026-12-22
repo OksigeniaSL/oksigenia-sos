@@ -2,21 +2,22 @@
 
 ## Supported Versions
 
-The following versions of Pultsar SOS are currently supported with security updates:
+The following versions of Oksigenia SOS are currently supported with security updates:
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 4.4.x   | :white_check_mark: |
-| < 4.4   | :x:                |
+| 4.3.x   | :white_check_mark: |
+| < 4.3   | :x:                |
 
 ## Reporting a Vulnerability
 
-We take the security of Pultsar SOS very seriously. If you have discovered a security vulnerability, we appreciate your help in disclosing it to us in a responsible manner.
+We take the security of Oksigenia SOS very seriously. If you have discovered a security vulnerability, we appreciate your help in disclosing it to us in a responsible manner.
 
 ### How to report
 Please **DO NOT** open a public issue on GitHub. Instead, report the vulnerability privately:
 
-Go to the [Security tab](https://github.com/Pultsar/oksigenia-sos/security) and click **"Report a vulnerability"** (Private Vulnerability Reporting is enabled on this repository).
+1. Go to the [Security tab](https://github.com/OksigeniaSL/oksigenia-sos/security) and click **"Report a vulnerability"** (Private Vulnerability Reporting is enabled on this repository), **or**
+2. Email us at **dev@oksigenia.cc**.
 
 ### What to include
 * A detailed description of the vulnerability.
