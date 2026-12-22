@@ -133,21 +133,21 @@ Map<String, String> _texts = {
   'statusSendFailed': '⚠️ SOS NOT SENT',
   'statusSendFailedBody': 'No SMS could be sent. Check signal and contacts, then retry.',
   'statusSendRetrying': 'Not every contact has it yet (no signal?). Retrying automatically.',
-  'statusReady': 'Oksigenia System Ready.',
+  'statusReady': 'Protected',
   'smsHelpMessage': 'HELP! I need assistance.',
   'smsDyingGasp': 'BATTERY <5%. System shutting down. Loc:',
   'pauseTitle': 'Monitoring paused',
   'pauseNotifResumesIn': 'Resumes in {time}',
   'resumeNow': 'Resume now',
-  'smsBeaconHeader': 'OKSIGENIA SOS - follow-up (NOT a new alarm):',
+  'smsBeaconHeader': 'PULTSAR SOS - follow-up (NOT a new alarm):',
   'smsBeaconDistance': 'from the SOS point.',
   'sentPartialTitle': 'Alert sent to {sent} of {total} contacts',
   'liveTrackingTitle': 'Live Tracking',
   'liveTrackingCardTitle': 'Live Tracking Active',
   'liveTrackingShutdownReminder': 'Shutdown reminder',
   // Routine messages, casual on purpose: these two keep their emojis.
-  'smsLiveTrackingHeader': '📍 LIVE TRACKING — Oksigenia SOS',
-  'smsLiveCheckinHeader': "✅ I'M OK — Oksigenia SOS",
+  'smsLiveTrackingHeader': '📍 LIVE TRACKING — Pultsar SOS',
+  'smsLiveCheckinHeader': "✅ I'M OK — Pultsar SOS",
 };
 
 // Smart Beacon: post-SOS position-update SMS protocol.
@@ -177,7 +177,7 @@ Future<void> initializeService() async {
   // estado) volvía a sonar. Quitando el sonido del canal, no suena jamás.
   const AndroidNotificationChannel channel = AndroidNotificationChannel(
     channelId,
-    'Oksigenia SOS Service',
+    'Pultsar SOS Service',
     description: 'Running in background monitoring sensors',
     importance: Importance.defaultImportance,
     playSound: false,
@@ -186,7 +186,7 @@ Future<void> initializeService() async {
 
   const AndroidNotificationChannel alarmChannel = AndroidNotificationChannel(
     'oksigenia_alarm',
-    'Oksigenia SOS Alarm',
+    'Pultsar SOS Alarm',
     description: 'Emergency lock-screen alarms',
     importance: Importance.max,
   );
@@ -210,7 +210,7 @@ Future<void> initializeService() async {
       isForegroundMode: true,
       notificationChannelId: channelId,
       foregroundServiceNotificationId: 888,
-      initialNotificationTitle: 'Oksigenia SOS',
+      initialNotificationTitle: 'Pultsar SOS',
       initialNotificationContent: 'System Initializing...',
       autoStart: true,
       // autoStartOnBoot OFF: el autostart del plugin es incondicional y revive
@@ -352,7 +352,7 @@ void onStart(ServiceInstance service) async {
       .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(const AndroidNotificationChannel(
         'oksigenia_alarm',
-        'Oksigenia SOS Alarm',
+        'Pultsar SOS Alarm',
         description: 'Emergency lock-screen alarms',
         importance: Importance.max,
       ));
@@ -523,7 +523,7 @@ void onStart(ServiceInstance service) async {
     // no movement either: nobody was watching (decision 6, 28-11-2026). It
     // says what is true and a tap opens the app; the restarted Sylvia then
     // watches 45 s before any alarm (lastMovementAfterMissedBackstop).
-    final String title = "⚠️ ${_texts['backstopTitle'] ?? 'Oksigenia SOS stopped watching'}";
+    final String title = "⚠️ ${_texts['backstopTitle'] ?? 'Pultsar SOS stopped watching'}";
     final String body = _texts['backstopBody'] ?? 'Android closed the app. Open it to be protected again.';
     return backstopOp(() async {
       final prefs = await SharedPreferences.getInstance();
@@ -539,7 +539,7 @@ void onStart(ServiceInstance service) async {
           scheduledDate: tz.TZDateTime.from(due, tz.UTC),
           notificationDetails: const NotificationDetails(
             android: AndroidNotificationDetails(
-              alarmChannelId, 'Oksigenia SOS Alarm',
+              alarmChannelId, 'Pultsar SOS Alarm',
               icon: 'ic_stat_oksigenia',
               importance: Importance.max,
               priority: Priority.max,
@@ -587,7 +587,7 @@ void onStart(ServiceInstance service) async {
         scheduledDate: scheduledDate,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
-            channelId, 'Oksigenia SOS - Active Monitor',
+            channelId, 'Pultsar SOS - Active Monitor',
             icon: 'ic_stat_oksigenia',
             importance: Importance.low,
             priority: Priority.low,
@@ -630,7 +630,7 @@ void onStart(ServiceInstance service) async {
         scheduledDate: scheduledDate,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
-            channelId, 'Oksigenia SOS - Active Monitor',
+            channelId, 'Pultsar SOS - Active Monitor',
             icon: 'ic_stat_oksigenia',
             importance: Importance.defaultImportance,
             priority: Priority.defaultPriority,
@@ -771,8 +771,8 @@ void onStart(ServiceInstance service) async {
 
     // In the app's language: they were fixed English in all eleven.
     final String header = isCheckin
-        ? (_texts['smsLiveCheckinHeader'] ?? "✅ I'M OK — Oksigenia SOS")
-        : (_texts['smsLiveTrackingHeader'] ?? "📍 LIVE TRACKING — Oksigenia SOS");
+        ? (_texts['smsLiveCheckinHeader'] ?? "✅ I'M OK — Pultsar SOS")
+        : (_texts['smsLiveTrackingHeader'] ?? "📍 LIVE TRACKING — Pultsar SOS");
 
     String msgBody = header;
     if (_customMessage.isNotEmpty && !isCheckin) {
@@ -819,11 +819,11 @@ void onStart(ServiceInstance service) async {
     try {
       flutterLocalNotificationsPlugin.show(
           id: notificationId,
-          title: "Oksigenia SOS",
+          title: "Pultsar SOS",
           body: _texts['statusReady'],
           notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
-                  channelId, 'Oksigenia SOS - Active Monitor',
+                  channelId, 'Pultsar SOS - Active Monitor',
                   icon: 'ic_stat_oksigenia',
                   ongoing: true,
                   importance: Importance.low,
@@ -845,11 +845,11 @@ void onStart(ServiceInstance service) async {
     final resumeNowLabel = _texts['resumeNow'] ?? 'Resume now';
     flutterLocalNotificationsPlugin.show(
       id: notificationId,
-      title: "⏸ Oksigenia SOS — $pauseLabel",
+      title: "⏸ Pultsar SOS — $pauseLabel",
       body: resumesIn,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          channelId, 'Oksigenia SOS',
+          channelId, 'Pultsar SOS',
           icon: 'ic_stat_oksigenia',
           ongoing: true,
           importance: Importance.low,
@@ -1206,7 +1206,7 @@ void onStart(ServiceInstance service) async {
           title: _texts['statusSendFailed'],
           body: _texts['statusSendFailedBody'],
           notificationDetails: const NotificationDetails(
-              android: AndroidNotificationDetails(channelId, 'Oksigenia SOS',
+              android: AndroidNotificationDetails(channelId, 'Pultsar SOS',
                   icon: 'ic_stat_oksigenia',
                   ongoing: true,
                   importance: Importance.max,
@@ -1281,7 +1281,7 @@ void onStart(ServiceInstance service) async {
           title: sentTitle(reached, total),
           body: still.isEmpty ? _texts['statusReady'] : _texts['statusSendRetrying'],
           notificationDetails: const NotificationDetails(
-              android: AndroidNotificationDetails(channelId, 'Oksigenia SOS',
+              android: AndroidNotificationDetails(channelId, 'Pultsar SOS',
                   icon: 'ic_stat_oksigenia', importance: Importance.high)),
         );
         await _reproducirConfirmacion();
@@ -1401,7 +1401,7 @@ void onStart(ServiceInstance service) async {
         await p.setInt('beacon_count', count + 1);
         await p.setBool('beacon_origin_pending', false);
         final header = _texts['smsBeaconHeader'] ??
-            'OKSIGENIA SOS - follow-up (NOT a new alarm):';
+            'PULTSAR SOS - follow-up (NOT a new alarm):';
         final int originAge = DateTime.now().difference(origin.timestamp).inSeconds;
         String msg = "$header\n${geoLinks(origin.latitude, origin.longitude)}";
         msg += "\n${smsFixQuality(origin.accuracy, originAge, stale: fpIsStale)}";
@@ -1470,7 +1470,7 @@ void onStart(ServiceInstance service) async {
       // confundir un aviso de movimiento con una nueva alarma SOS (feedback
       // real de campo 2026-06-13: la contacto no sabía si los "moved" eran SOS).
       final header = _texts['smsBeaconHeader'] ??
-          'OKSIGENIA SOS - follow-up (NOT a new alarm):';
+          'PULTSAR SOS - follow-up (NOT a new alarm):';
       final distSuffix = _texts['smsBeaconDistance'] ?? 'from the SOS point.';
       String msg = "$header\n${totalDist.toStringAsFixed(0)} m $distSuffix";
       msg += "\n${geoLinks(moved.latitude, moved.longitude)}";
@@ -1575,7 +1575,7 @@ void onStart(ServiceInstance service) async {
         body: holdText,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
-            alarmChannelId, 'Oksigenia SOS Alarm',
+            alarmChannelId, 'Pultsar SOS Alarm',
             icon: 'ic_stat_oksigenia',
             ongoing: true,
             importance: Importance.max,
@@ -1638,7 +1638,7 @@ void onStart(ServiceInstance service) async {
           body: cause.titleKey == null ? holdText : "$causeText · $holdText",
           notificationDetails: const NotificationDetails(
               android: AndroidNotificationDetails(
-                  alarmChannelId, 'Oksigenia SOS Alarm',
+                  alarmChannelId, 'Pultsar SOS Alarm',
                   icon: 'ic_stat_oksigenia',
                   ongoing: true,
                   importance: Importance.max,
@@ -1690,7 +1690,7 @@ void onStart(ServiceInstance service) async {
               body: retryPending ? _texts['statusSendRetrying'] : _texts['statusReady'],
               notificationDetails: const NotificationDetails(
                   android: AndroidNotificationDetails(
-                      channelId, 'Oksigenia SOS',
+                      channelId, 'Pultsar SOS',
                       icon: 'ic_stat_oksigenia',
                       importance: Importance.high)),
             );
@@ -1704,7 +1704,7 @@ void onStart(ServiceInstance service) async {
               body: retryPending ? _texts['statusSendRetrying'] : _texts['statusSendFailedBody'],
               notificationDetails: const NotificationDetails(
                   android: AndroidNotificationDetails(
-                      channelId, 'Oksigenia SOS',
+                      channelId, 'Pultsar SOS',
                       icon: 'ic_stat_oksigenia',
                       ongoing: true,
                       importance: Importance.max,
@@ -2502,11 +2502,11 @@ void onStart(ServiceInstance service) async {
 
         flutterLocalNotificationsPlugin.show(
             id: notificationId,
-            title: "Oksigenia SOS",
+            title: "Pultsar SOS",
             body: _texts['statusReady'],
             notificationDetails: const NotificationDetails(
                 android: AndroidNotificationDetails(
-                    channelId, 'Oksigenia SOS - Active Monitor',
+                    channelId, 'Pultsar SOS - Active Monitor',
                     icon: 'ic_stat_oksigenia',
                     ongoing: true,
                     importance: Importance.low,
@@ -2555,7 +2555,7 @@ void onStart(ServiceInstance service) async {
     service.on('updateNotification').listen((event) async {
       if (event == null) return;
       String status = event['status'] ?? 'active';
-      String title = event['title'] ?? 'Oksigenia SOS';
+      String title = event['title'] ?? 'Pultsar SOS';
       String content = event['content'] ?? 'Active Monitor';
       const String iconName = 'ic_stat_oksigenia';
 
@@ -2566,7 +2566,7 @@ void onStart(ServiceInstance service) async {
           body: content,
           notificationDetails: NotificationDetails(
               android: AndroidNotificationDetails(
-                  channelId, 'Oksigenia SOS - Active Monitor',
+                  channelId, 'Pultsar SOS - Active Monitor',
                   icon: iconName,
                   ongoing: true,
                   importance: Importance.high,

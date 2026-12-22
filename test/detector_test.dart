@@ -1,9 +1,9 @@
 // Smart Sentinel, the fall detector, against its oracle.
 //
 // test/fixtures/detector_cases.json holds synthetic signals (as recipes) and
-// what the detector must do with each: it is written by the oracle in
-// oksigenia-hq (agents/sos/herramientas/detector-oraculo/oraculo.py), the
-// faithful Python port of the detector made for the 26-11 study. This file
+// what the detector must do with each: it is written by the oracle
+// (oraculo.py), the faithful Python port of the detector made for the 26-11
+// study, kept outside this repository. This file
 // builds the same signals with the same generator, runs them through
 // lib/detector/smart_sentinel.dart with the service's timing (a 2 s
 // observation step, a 3 s shield) and expects the same events at the same
