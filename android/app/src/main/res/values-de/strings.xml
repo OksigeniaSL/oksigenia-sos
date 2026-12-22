@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_status_description">Oksigenia Monitorstatus</string>
+    <string name="widget_status_description">Pultsar SOS Monitorstatus</string>
     <string name="widget_status_off">Nicht geschützt</string>
     <string name="widget_status_paused">Pausiert</string>
     <string name="widget_status_active">Geschützt</string>

@@ -1,4 +1,4 @@
-Oksigenia SOS es una app de seguridad personal para actividades al aire libre y entornos de riesgo. Sin cuenta, sin servidores, sin Google Services — todo ocurre en tu dispositivo.
+Pultsar SOS es una app de seguridad personal para actividades al aire libre y entornos de riesgo. Sin cuenta, sin servidores, sin Google Services — todo ocurre en tu dispositivo.
 
 Cuando algo va mal, envía un SMS de alerta con tus coordenadas GPS a tu contacto de emergencia. Sin necesidad de conexión a internet.
 
@@ -46,7 +46,7 @@ Privacidad y Compatibilidad
 
 Sobre los permisos
 
-Oksigenia SOS pide permisos sensibles porque su trabajo es pedir ayuda cuando tú no puedes. Cada uno corresponde a una función de rescate:
+Pultsar SOS pide permisos sensibles porque su trabajo es pedir ayuda cuando tú no puedes. Cada uno corresponde a una función de rescate:
 
 - SMS: envía la alerta — el único canal que funciona en la montaña sin internet.
 - Ubicación, incluido «Permitir siempre» (segundo plano): cuando te caes, el móvil está en el bolsillo con la pantalla apagada, y sin ese acceso Android puede negar un fix GPS fresco justo entonces. Tu posición se lee solo al enviar una alerta o actualización, viaja únicamente dentro del SMS a tus contactos y nunca se sube a ningún sitio. La app no tiene ningún acceso a la red: ni siquiera pide el permiso de INTERNET.
@@ -57,4 +57,4 @@ Anteponer el minimalismo de permisos a hacer llegar tus coordenadas a un rescata
 
 Disponible en 11 idiomas.
 
-IMPORTANTE: Oksigenia SOS es una herramienta de apoyo y NO sustituye a los servicios de emergencia profesionales. Su funcionamiento depende de la cobertura móvil, la señal GPS y el nivel de batería.
+IMPORTANTE: Pultsar SOS es una herramienta de apoyo y NO sustituye a los servicios de emergencia profesionales. Su funcionamiento depende de la cobertura móvil, la señal GPS y el nivel de batería.

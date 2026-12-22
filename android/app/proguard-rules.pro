@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────
-# Oksigenia SOS — R8 / minify keep rules
+# Pultsar SOS — R8 / minify keep rules
 #
 # Shrinking is enabled (per F-Droid maintainer request) so R8 strips Flutter's
 # unused deferred-components classes (FlutterPlayStoreSplitApplication etc.) and

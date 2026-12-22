@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_status_description">Status monitora Oksigenia</string>
+    <string name="widget_status_description">Status monitora Pultsar SOS</string>
     <string name="widget_status_off">Bez ochrony</string>
     <string name="widget_status_paused">Wstrzymane</string>
     <string name="widget_status_active">Chroniony</string>

@@ -42,7 +42,7 @@
     </queries>
 
    <application
-        android:label="Oksigenia SOS"
+        android:label="Pultsar SOS"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
         android:allowBackup="false"

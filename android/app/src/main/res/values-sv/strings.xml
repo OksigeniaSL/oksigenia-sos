@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_status_description">Oksigenia monitorstatus</string>
+    <string name="widget_status_description">Pultsar SOS monitorstatus</string>
     <string name="widget_status_off">Inte skyddad</string>
     <string name="widget_status_paused">Pausad</string>
     <string name="widget_status_active">Skyddad</string>

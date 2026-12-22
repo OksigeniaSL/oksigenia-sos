@@ -2,7 +2,7 @@
 /// battery dies, built in one place for both isolates (step 4 of the work
 /// order, decision 4 of 28-11-2026).
 ///
-///     SOS OKSIGENIA
+///     SOS PULTSAR
 ///     Possible fall at 14:32 (UTC+1), alarm not cancelled.
 ///     [the person's own note]
 ///     43.19752 N 4.85733 W +/-8 m alt 1834 m
@@ -22,7 +22,7 @@ import 'geo_links.dart';
 import 'sms_splitter.dart';
 
 /// First line of every SOS SMS.
-const String sosSmsHeader = 'SOS OKSIGENIA';
+const String sosSmsHeader = 'SOS PULTSAR';
 
 /// The sentences of the SMS in the app's language, from the ARB keys of the
 /// same names, with "{time}" and "{pct}" left for the composer to fill. The UI
@@ -69,8 +69,8 @@ class SmsTexts {
     noFix: 'No GPS position yet: it will follow as soon as I have one.',
     whatToDo: "Call me. If I don't answer, call emergency services and give these coordinates.",
     whatToDoNoFix: "Call me. If I don't answer, call emergency services.",
-    testHeader: 'TEST of Oksigenia SOS, NOT an emergency: do not call anyone. A real alert looks like this:',
-    batteryLow: 'OKSIGENIA: battery at {pct}%, my phone will switch off soon and stop watching over me. Not an SOS.',
+    testHeader: 'TEST of Pultsar SOS, NOT an emergency: do not call anyone. A real alert looks like this:',
+    batteryLow: 'PULTSAR: battery at {pct}%, my phone will switch off soon and stop watching over me. Not an SOS.',
     lastPosition: 'Last position {time}:',
     noPosition: 'No GPS position.',
   );
@@ -249,7 +249,7 @@ String smsClockShort(DateTime t, DateTime ref) {
 /// The sentences of the exit plan's SMS (lib/logic/exit_plan.dart; wording
 /// from DESIGN.md §4, Jujol, 29-11) in the app's language, with "{start}",
 /// "{back}", "{deadline}", "{number}" and "{note}" left for the composers to
-/// fill. Signed "OKSIGENIA:" like the all-clear.
+/// fill. Signed "PULTSAR:" like the all-clear.
 class PlanSmsTexts {
   final String start;
   final String route;
@@ -268,13 +268,13 @@ class PlanSmsTexts {
   });
 
   static const PlanSmsTexts english = PlanSmsTexts(
-    start: "OKSIGENIA: I'm heading out at {start} and will be back by {back}. "
+    start: "PULTSAR: I'm heading out at {start} and will be back by {back}. "
         "If you haven't heard from me by {deadline}, call {number}.",
     route: 'Route: {note}',
     startPoint: 'Starting from here:',
     noFix: 'No GPS position at the start.',
-    back: "OKSIGENIA: I'm back and I'm OK.",
-    late: "OKSIGENIA: running late, now back by {back}. "
+    back: "PULTSAR: I'm back and I'm OK.",
+    late: "PULTSAR: running late, now back by {back}. "
         "If you haven't heard from me by {deadline}, call {number}.",
   );
 
@@ -312,7 +312,7 @@ class PlanSmsTexts {
 
 /// The plan, as the contacts get it when the person heads out:
 ///
-///     OKSIGENIA: I'm heading out at 14:40 (UTC+0) and will be back by 18:00.
+///     PULTSAR: I'm heading out at 14:40 (UTC+0) and will be back by 18:00.
 ///     If you haven't heard from me by 18:30, call 112.
 ///     Route: Teide by Montaña Blanca.
 ///     Starting from here: 28.27093 N 16.64171 W +/-8 m

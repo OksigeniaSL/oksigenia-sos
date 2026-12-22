@@ -1,5 +1,5 @@
 {
- "_about": "Written by oksigenia-hq agents/sos/herramientas/detector-oraculo/oraculo.py: synthetic signal recipes and what the detector must do with them (events in ms from the first sample).",
+ "_about": "Written by the detector oracle (oraculo.py): synthetic signal recipes and what the detector must do with them (events in ms from the first sample).",
  "cases": [
   {
    "name": "fall, then still: alarm after the observation",

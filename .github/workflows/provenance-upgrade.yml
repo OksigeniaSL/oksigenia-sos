@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Oksigenia SL
+# Copyright 2026 Eraorahan
 #
 # Completes the pending OpenTimestamps proofs in provenance/ once a day and
-# commits them as Oksigenia SL <dev@oksigenia.cc>. Copy to .github/workflows/.
+# commits them as github-actions[bot], which names nobody. Copy to .github/workflows/.
 # DELIVERY says where the commit goes:
 #   push    straight to the default branch, which must accept pushes from
 #           GitHub Actions;
@@ -68,8 +68,8 @@ jobs:
             echo "The completed proofs are already on $branch."
             exit 0
           fi
-          git config user.name "Oksigenia SL"
-          git config user.email dev@oksigenia.cc
+          git config user.name "github-actions[bot]"
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add -- provenance
           git commit -q -m "Complete OpenTimestamps proofs" \
             -m "Bitcoin attestations added by the daily provenance-upgrade job."

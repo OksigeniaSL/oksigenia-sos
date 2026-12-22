@@ -114,7 +114,7 @@ class _OksigeniaAppState extends State<OksigeniaApp> {
     return MaterialApp(
       navigatorKey: oksigeniaNavigatorKey,
       debugShowCheckedModeBanner: false,
-      title: 'Oksigenia SOS',
+      title: 'Pultsar SOS',
       
       // Dark only, whatever the system says: the identity's own theme
       // (lib/theme/sos_theme.dart), also as the light one in case Flutter

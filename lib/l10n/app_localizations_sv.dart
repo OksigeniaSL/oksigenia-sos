@@ -9,7 +9,7 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
-  String get appTitle => 'Oksigenia SOS';
+  String get appTitle => 'Pultsar SOS';
 
   @override
   String get sosButton => 'SOS';
@@ -52,10 +52,10 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get smsLiveTrackingHeader => '📍 LIVESPÅRNING — Oksigenia SOS';
+  String get smsLiveTrackingHeader => '📍 LIVESPÅRNING — Pultsar SOS';
 
   @override
-  String get smsLiveCheckinHeader => '✅ ALLT ÄR BRA — Oksigenia SOS';
+  String get smsLiveCheckinHeader => '✅ ALLT ÄR BRA — Pultsar SOS';
 
   @override
   String sentPartialTitle(String sent, String total) {
@@ -79,9 +79,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get menuWeb => 'Officiell Webbplats';
-
-  @override
   String get menuSupport => 'Teknisk Support';
 
   @override
@@ -94,21 +91,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get menuPrivacy => 'Sekretess & Juridik';
 
   @override
-  String get menuDonate => 'Donera';
-
-  @override
-  String get menuX => '𝕏 (Twitter)';
-
-  @override
-  String get menuInsta => 'Instagram';
-
-  @override
   String get motto => 'Respira > Inspira > Crece;';
-
-  @override
-  String panicMessage(Object link) {
-    return '🆘 *OKSIGENIA ALERT* 🆘\n\nJag behöver akut hjälp.\n📍 Plats: $link\n\nRespira > Inspira > Crece;';
-  }
 
   @override
   String get settingsTitle => 'SOS Inställningar';
@@ -160,7 +143,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get disclaimerText =>
-      'Oksigenia SOS är ett stödverktyg, inte en ersättning för professionella nödtjänster. Dess funktion beror på externa faktorer: batteri, GPS-signal och mobiltäckning.\n\nGenom att aktivera denna app accepterar du att programvaran tillhandahålls \'i befintligt skick\' och friskriver utvecklarna från juridiskt ansvar för tekniska fel. Du ansvarar för din egen säkerhet.\n\nSMS-kostnader: Alla meddelandekostnader är användarens ansvar enligt mobiloperatörens taxor. Oksigenia täcker inte eller tar betalt för dessa meddelanden.';
+      'Pultsar SOS är ett stödverktyg, inte en ersättning för professionella nödtjänster. Dess funktion beror på externa faktorer: batteri, GPS-signal och mobiltäckning.\n\nGenom att aktivera denna app accepterar du att programvaran tillhandahålls \'i befintligt skick\' och friskriver utvecklarna från juridiskt ansvar för tekniska fel. Du ansvarar för din egen säkerhet.\n\nSMS-kostnader: Alla meddelandekostnader är användarens ansvar enligt mobiloperatörens taxor. Pultsar SOS täcker inte eller tar betalt för dessa meddelanden.';
 
   @override
   String get btnAccept => 'Jag accepterar risken';
@@ -173,26 +156,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get privacyPolicyContent =>
-      'Sekretesspolicy & villkor\n\n1. Ingen datainsamling\nOksigenia SOS fungerar lokalt. Vi laddar inte upp data till molnet eller säljer din information.\n\n2. Behörigheter\n- Plats: För koordinater vid larm.\n- SMS: Endast för att skicka nödmeddelandet.\n\n3. Ansvarsbegränsning\nAppen tillhandahålls \'i befintligt skick\'. Vi ansvarar inte för täckning eller hårdvarufel.';
+      'Sekretesspolicy & villkor\n\n1. Ingen datainsamling\nPultsar SOS fungerar lokalt. Vi laddar inte upp data till molnet eller säljer din information.\n\n2. Behörigheter\n- Plats: För koordinater vid larm.\n- SMS: Endast för att skicka nödmeddelandet.\n\n3. Ansvarsbegränsning\nAppen tillhandahålls \'i befintligt skick\'. Vi ansvarar inte för täckning eller hårdvarufel.';
 
   @override
   String get advSettingsTitle => 'Avancerade Funktioner';
 
   @override
   String get advSettingsSubtitle => 'Flerkontakter, GPS-spårning...';
-
-  @override
-  String get dialogCommunityTitle => '💎 Oksigenia Gemenskap';
-
-  @override
-  String get dialogCommunityBody => 'Detta är Community-versionen (Gratis).';
-
-  @override
-  String get dialogStoreTitle => '🔒 Oksigenia Pro';
-
-  @override
-  String get dialogStoreBody =>
-      'Prenumerera på PRO för att låsa upp flera kontakter och spårning i realtid.';
 
   @override
   String get btnDonate => 'Köp mig en kaffe ☕';
@@ -293,19 +263,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get toastHoldToSOS => 'Håll knappen för SOS';
 
   @override
-  String get donateDialogTitle => '💎 Stöd Projektet';
-
-  @override
-  String get donateDialogBody =>
-      'Denna app är fri och öppen källkod. Om den håller dig säker, köp oss en kaffe.';
-
-  @override
-  String get donateBtn => 'Donera via PayPal';
-
-  @override
-  String get donateClose => 'Stäng';
-
-  @override
   String get alertSendingIn => 'Jag larmar dina kontakter om';
 
   @override
@@ -357,7 +314,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'På den här Android-versionen kan appen gå förbi Stör ej medan larmet låter, om du ger den åtkomst till Stör ej.';
 
   @override
-  String get backstopTitle => 'Oksigenia SOS har slutat bevaka';
+  String get backstopTitle => 'Pultsar SOS har slutat bevaka';
 
   @override
   String get backstopBody =>
@@ -372,7 +329,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get keepAliveSamsung =>
-      'Samsung: Inställningar › Batteri › Gränser för bakgrundsanvändning › ”Appar som aldrig försätts i viloläge” och lägg till Oksigenia SOS. I appens batteri: ”Obegränsad”.';
+      'Samsung: Inställningar › Batteri › Gränser för bakgrundsanvändning › ”Appar som aldrig försätts i viloläge” och lägg till Pultsar SOS. I appens batteri: ”Obegränsad”.';
 
   @override
   String get keepAliveXiaomi =>
@@ -406,7 +363,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get homeAlertUnusedPause =>
-      'Android kan pausa Oksigenia om du inte öppnar den på flera månader. Tryck för att förhindra det.';
+      'Android kan pausa Pultsar SOS om du inte öppnar den på flera månader. Tryck för att förhindra det.';
 
   @override
   String get indicatorSensor => 'Sensor';
@@ -453,11 +410,11 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get smsTestHeader =>
-      'TEST av Oksigenia SOS, INTE ett nödläge: ring ingen. Ett riktigt larm ser ut så här:';
+      'TEST av Pultsar SOS, INTE ett nödläge: ring ingen. Ett riktigt larm ser ut så här:';
 
   @override
   String smsBatteryLow(String pct) {
-    return 'OKSIGENIA: batteriet på $pct%, min telefon stängs snart av och slutar bevaka mig. Inte ett SOS.';
+    return 'PULTSAR: batteriet på $pct%, min telefon stängs snart av och slutar bevaka mig. Inte ett SOS.';
   }
 
   @override
@@ -506,7 +463,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get smsWelcome =>
-      'Oksigenia SOS: jag har lagt till dig som nödkontakt. Om jag faller och inte rör mig, eller trycker på SOS, får du ett sms som börjar med SOS OKSIGENIA med min position. Ring mig då; svarar jag inte, ring larmnumret och uppge koordinaterna. Du behöver inte svara.';
+      'Pultsar SOS: jag har lagt till dig som nödkontakt. Om jag faller och inte rör mig, eller trycker på SOS, får du ett sms som börjar med SOS PULTSAR med min position. Ring mig då; svarar jag inte, ring larmnumret och uppge koordinaterna. Du behöver inte svara.';
 
   @override
   String get bandProtected => 'Skyddad';
@@ -654,7 +611,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String smsAllClear(String time) {
-    return 'OKSIGENIA: jag är okej. SOS:et kl. $time är över, ingen hjälp behövs. Inga fler meddelanden kommer.';
+    return 'PULTSAR: jag är okej. SOS:et kl. $time är över, ingen hjälp behövs. Inga fler meddelanden kommer.';
   }
 
   @override
@@ -719,7 +676,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aboutLicenses => 'Programvarulicenser';
 
   @override
-  String get aboutDevelopedBy => 'Utvecklad med ❤️ av Oksigenia';
+  String get aboutDevelopedBy => 'Utvecklad med ❤️ av Pultsar';
 
   @override
   String get dialogClose => 'Stäng';
@@ -811,7 +768,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get gpsHelpBody =>
-      'Noggrannheten beror på telefonens fysiska chip och fri sikt mot himlen.\n\nInomhus, i garage eller tunnlar blockeras satellitsignalen och platsen kan vara ungefärlig eller saknas.\n\nOksigenia kommer alltid att försöka triangulera bästa möjliga position.';
+      'Noggrannheten beror på telefonens fysiska chip och fri sikt mot himlen.\n\nInomhus, i garage eller tunnlar blockeras satellitsignalen och platsen kan vara ungefärlig eller saknas.\n\nPultsar SOS kommer alltid att försöka triangulera bästa möjliga position.';
 
   @override
   String get holdToCancel => 'Håll intryckt för att avbryta';
@@ -833,7 +790,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get smsBeaconHeader =>
-      'OKSIGENIA SOS - uppföljning (INTE ett nytt larm):';
+      'PULTSAR SOS - uppföljning (INTE ett nytt larm):';
 
   @override
   String get batteryDialogTitle => 'Batteribegränsning';
@@ -870,7 +827,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get onboardingSubtitle =>
-      'Dessa behörigheter är nödvändiga för att Oksigenia SOS ska kunna skydda dig i fält.';
+      'Dessa behörigheter är nödvändiga för att Pultsar SOS ska kunna skydda dig i fält.';
 
   @override
   String get onboardingGrant => 'Bevilja';
@@ -895,7 +852,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get fullScreenIntentBody =>
-      'Tillåter larmet att visas ovanpå låsskärmen. Utan detta låter larmet men skärmen vaknar inte. På Android 14+: Inställningar → Appar → Oksigenia SOS → Helskärmsaviseringar.';
+      'Tillåter larmet att visas ovanpå låsskärmen. Utan detta låter larmet men skärmen vaknar inte. På Android 14+: Inställningar → Appar → Pultsar SOS → Helskärmsaviseringar.';
 
   @override
   String get btnEnableFullScreenIntent => 'Aktivera';
@@ -1168,7 +1125,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'SOS om 3 sekunder. Dubbeltryck för att avbryta.';
 
   @override
-  String get a11yStopLabel => 'Stäng av Oksigenia SOS';
+  String get a11yStopLabel => 'Stäng av Pultsar SOS';
 
   @override
   String get a11yStopHint =>
@@ -1261,7 +1218,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String onboardingSettingsPath(String permission) {
-    return 'Inställningar → Appar → Oksigenia SOS → Behörigheter → $permission';
+    return 'Inställningar → Appar → Pultsar SOS → Behörigheter → $permission';
   }
 
   @override
@@ -1281,7 +1238,7 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String smsPlanStart(
       String start, String back, String deadline, String number) {
-    return 'OKSIGENIA: jag ger mig av kl. $start och är tillbaka kl. $back. Om du inte har hört av mig kl. $deadline, ring $number.';
+    return 'PULTSAR: jag ger mig av kl. $start och är tillbaka kl. $back. Om du inte har hört av mig kl. $deadline, ring $number.';
   }
 
   @override
@@ -1296,11 +1253,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get smsPlanNoFix => 'Ingen GPS-position vid start.';
 
   @override
-  String get smsPlanBack => 'OKSIGENIA: jag är tillbaka och mår bra.';
+  String get smsPlanBack => 'PULTSAR: jag är tillbaka och mår bra.';
 
   @override
   String smsPlanLate(String back, String deadline, String number) {
-    return 'OKSIGENIA: jag blir sen, nu tillbaka kl. $back. Om du inte har hört av mig kl. $deadline, ring $number.';
+    return 'PULTSAR: jag blir sen, nu tillbaka kl. $back. Om du inte har hört av mig kl. $deadline, ring $number.';
   }
 
   @override

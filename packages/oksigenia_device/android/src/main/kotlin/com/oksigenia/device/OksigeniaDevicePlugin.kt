@@ -16,7 +16,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Oksigenia SOS's own bridge to Android, for what the background service needs
+ * Pultsar SOS's own bridge to Android, for what the background service needs
  * and no published plugin offers. Registered in every engine (the UI and the
  * service), so Sylvia can call it with the app closed.
  *

@@ -119,7 +119,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Oksigenia SOS'**
+  /// **'Pultsar SOS'**
   String get appTitle;
 
   /// No description provided for @sosButton.
@@ -197,13 +197,13 @@ abstract class AppLocalizations {
   /// No description provided for @smsLiveTrackingHeader.
   ///
   /// In en, this message translates to:
-  /// **'📍 LIVE TRACKING — Oksigenia SOS'**
+  /// **'📍 LIVE TRACKING — Pultsar SOS'**
   String get smsLiveTrackingHeader;
 
   /// No description provided for @smsLiveCheckinHeader.
   ///
   /// In en, this message translates to:
-  /// **'✅ I\'M OK — Oksigenia SOS'**
+  /// **'✅ I\'M OK — Pultsar SOS'**
   String get smsLiveCheckinHeader;
 
   /// No description provided for @sentPartialTitle.
@@ -236,12 +236,6 @@ abstract class AppLocalizations {
   /// **'Error: {error}'**
   String statusError(Object error);
 
-  /// No description provided for @menuWeb.
-  ///
-  /// In en, this message translates to:
-  /// **'Official Website'**
-  String get menuWeb;
-
   /// No description provided for @menuSupport.
   ///
   /// In en, this message translates to:
@@ -266,35 +260,11 @@ abstract class AppLocalizations {
   /// **'Privacy & Legal'**
   String get menuPrivacy;
 
-  /// No description provided for @menuDonate.
-  ///
-  /// In en, this message translates to:
-  /// **'Donate'**
-  String get menuDonate;
-
-  /// No description provided for @menuX.
-  ///
-  /// In en, this message translates to:
-  /// **'𝕏 (Twitter)'**
-  String get menuX;
-
-  /// No description provided for @menuInsta.
-  ///
-  /// In en, this message translates to:
-  /// **'Instagram'**
-  String get menuInsta;
-
   /// No description provided for @motto.
   ///
   /// In en, this message translates to:
   /// **'Respira > Inspira > Crece;'**
   String get motto;
-
-  /// No description provided for @panicMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'🆘 *OKSIGENIA ALERT* 🆘\n\nI need urgent help.\n📍 Location: {link}\n\nRespira > Inspira > Crece;'**
-  String panicMessage(Object link);
 
   /// No description provided for @settingsTitle.
   ///
@@ -395,7 +365,7 @@ abstract class AppLocalizations {
   /// No description provided for @disclaimerText.
   ///
   /// In en, this message translates to:
-  /// **'Oksigenia SOS is a support tool, not a substitute for professional emergency services. Its operation depends on external factors: battery, GPS signal, and mobile coverage.\n\nBy activating this app, you accept that the software is provided \'as is\' and release the developers from legal liability for technical failures. You are responsible for your own safety.\n\nSMS Service Costs: All messaging costs are the responsibility of the user according to their mobile carrier\'s rates. Oksigenia does not cover or charge for these messages.'**
+  /// **'Pultsar SOS is a support tool, not a substitute for professional emergency services. Its operation depends on external factors: battery, GPS signal, and mobile coverage.\n\nBy activating this app, you accept that the software is provided \'as is\' and release the developers from legal liability for technical failures. You are responsible for your own safety.\n\nSMS Service Costs: All messaging costs are the responsibility of the user according to their mobile carrier\'s rates. Pultsar SOS does not cover or charge for these messages.'**
   String get disclaimerText;
 
   /// No description provided for @btnAccept.
@@ -419,7 +389,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyPolicyContent.
   ///
   /// In en, this message translates to:
-  /// **'Privacy policy & terms\n\n1. No data collection\nOksigenia SOS operates locally. We do not upload data to the cloud nor sell your information.\n\n2. Permissions\n- Location: For coordinates in case of alert.\n- SMS: Exclusively to send the distress message.\n\n3. Limitation of liability\nApp provided \'as is\'. We are not responsible for coverage or hardware failures.'**
+  /// **'Privacy policy & terms\n\n1. No data collection\nPultsar SOS operates locally. We do not upload data to the cloud nor sell your information.\n\n2. Permissions\n- Location: For coordinates in case of alert.\n- SMS: Exclusively to send the distress message.\n\n3. Limitation of liability\nApp provided \'as is\'. We are not responsible for coverage or hardware failures.'**
   String get privacyPolicyContent;
 
   /// No description provided for @advSettingsTitle.
@@ -433,30 +403,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Multi-contact, GPS Tracking...'**
   String get advSettingsSubtitle;
-
-  /// No description provided for @dialogCommunityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'💎 Oksigenia Community'**
-  String get dialogCommunityTitle;
-
-  /// No description provided for @dialogCommunityBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This is the Community version (Free).'**
-  String get dialogCommunityBody;
-
-  /// No description provided for @dialogStoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'🔒 Oksigenia Pro'**
-  String get dialogStoreTitle;
-
-  /// No description provided for @dialogStoreBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Subscribe to PRO to unlock multiple contacts and real-time tracking.'**
-  String get dialogStoreBody;
 
   /// No description provided for @btnDonate.
   ///
@@ -644,30 +590,6 @@ abstract class AppLocalizations {
   /// **'Hold button to SOS'**
   String get toastHoldToSOS;
 
-  /// No description provided for @donateDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'💎 Support the Project'**
-  String get donateDialogTitle;
-
-  /// No description provided for @donateDialogBody.
-  ///
-  /// In en, this message translates to:
-  /// **'This app is Free & Open Source Software. If it keeps you safe, buy us a coffee.'**
-  String get donateDialogBody;
-
-  /// No description provided for @donateBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Donate via PayPal'**
-  String get donateBtn;
-
-  /// No description provided for @donateClose.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get donateClose;
-
   /// No description provided for @alertSendingIn.
   ///
   /// In en, this message translates to:
@@ -761,7 +683,7 @@ abstract class AppLocalizations {
   /// No description provided for @backstopTitle.
   ///
   /// In en, this message translates to:
-  /// **'Oksigenia SOS stopped watching'**
+  /// **'Pultsar SOS stopped watching'**
   String get backstopTitle;
 
   /// No description provided for @backstopBody.
@@ -785,7 +707,7 @@ abstract class AppLocalizations {
   /// No description provided for @keepAliveSamsung.
   ///
   /// In en, this message translates to:
-  /// **'Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Oksigenia SOS. In the app\'s battery, “Unrestricted”.'**
+  /// **'Samsung: Settings › Battery › Background usage limits › “Never sleeping apps”, and add Pultsar SOS. In the app\'s battery, “Unrestricted”.'**
   String get keepAliveSamsung;
 
   /// No description provided for @keepAliveXiaomi.
@@ -839,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeAlertUnusedPause.
   ///
   /// In en, this message translates to:
-  /// **'Android may pause Oksigenia if you don\'t open it for months. Tap to prevent it.'**
+  /// **'Android may pause Pultsar SOS if you don\'t open it for months. Tap to prevent it.'**
   String get homeAlertUnusedPause;
 
   /// No description provided for @indicatorSensor.
@@ -911,13 +833,13 @@ abstract class AppLocalizations {
   /// No description provided for @smsTestHeader.
   ///
   /// In en, this message translates to:
-  /// **'TEST of Oksigenia SOS, NOT an emergency: do not call anyone. A real alert looks like this:'**
+  /// **'TEST of Pultsar SOS, NOT an emergency: do not call anyone. A real alert looks like this:'**
   String get smsTestHeader;
 
   /// No description provided for @smsBatteryLow.
   ///
   /// In en, this message translates to:
-  /// **'OKSIGENIA: battery at {pct}%, my phone will switch off soon and stop watching over me. Not an SOS.'**
+  /// **'PULTSAR: battery at {pct}%, my phone will switch off soon and stop watching over me. Not an SOS.'**
   String smsBatteryLow(String pct);
 
   /// No description provided for @smsLastPosition.
@@ -995,7 +917,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsWelcome.
   ///
   /// In en, this message translates to:
-  /// **'Oksigenia SOS: I\'ve added you as my emergency contact. If I fall and don\'t move, or press SOS, you\'ll get an SMS starting with SOS OKSIGENIA with my position. Then call me; if I don\'t answer, call emergency services and give the coordinates. No need to reply.'**
+  /// **'Pultsar SOS: I\'ve added you as my emergency contact. If I fall and don\'t move, or press SOS, you\'ll get an SMS starting with SOS PULTSAR with my position. Then call me; if I don\'t answer, call emergency services and give the coordinates. No need to reply.'**
   String get smsWelcome;
 
   /// No description provided for @bandProtected.
@@ -1247,7 +1169,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsAllClear.
   ///
   /// In en, this message translates to:
-  /// **'OKSIGENIA: I\'m OK. The SOS of {time} is over, no help needed. No more updates will follow.'**
+  /// **'PULTSAR: I\'m OK. The SOS of {time} is over, no help needed. No more updates will follow.'**
   String smsAllClear(String time);
 
   /// No description provided for @verbImSafe.
@@ -1361,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutDevelopedBy.
   ///
   /// In en, this message translates to:
-  /// **'Developed with ❤️ by Oksigenia'**
+  /// **'Developed with ❤️ by Pultsar'**
   String get aboutDevelopedBy;
 
   /// No description provided for @dialogClose.
@@ -1535,7 +1457,7 @@ abstract class AppLocalizations {
   /// No description provided for @gpsHelpBody.
   ///
   /// In en, this message translates to:
-  /// **'Accuracy depends on your phone\'s physical chip and direct sky visibility.\n\nIndoors, in garages, or tunnels, satellite signal is blocked, and location may be approximate or null.\n\nOksigenia will always try to triangulate the best possible position.'**
+  /// **'Accuracy depends on your phone\'s physical chip and direct sky visibility.\n\nIndoors, in garages, or tunnels, satellite signal is blocked, and location may be approximate or null.\n\nPultsar SOS will always try to triangulate the best possible position.'**
   String get gpsHelpBody;
 
   /// No description provided for @holdToCancel.
@@ -1577,7 +1499,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsBeaconHeader.
   ///
   /// In en, this message translates to:
-  /// **'OKSIGENIA SOS - follow-up (NOT a new alarm):'**
+  /// **'PULTSAR SOS - follow-up (NOT a new alarm):'**
   String get smsBeaconHeader;
 
   /// No description provided for @batteryDialogTitle.
@@ -1643,7 +1565,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'These permissions are essential for Oksigenia SOS to protect you in the field.'**
+  /// **'These permissions are essential for Pultsar SOS to protect you in the field.'**
   String get onboardingSubtitle;
 
   /// No description provided for @onboardingGrant.
@@ -1691,7 +1613,7 @@ abstract class AppLocalizations {
   /// No description provided for @fullScreenIntentBody.
   ///
   /// In en, this message translates to:
-  /// **'Allows the alarm to appear on top of the lock screen. Without this, the alarm sounds but the screen does not wake. On Android 14+: Settings → Apps → Oksigenia SOS → Full-screen notifications.'**
+  /// **'Allows the alarm to appear on top of the lock screen. Without this, the alarm sounds but the screen does not wake. On Android 14+: Settings → Apps → Pultsar SOS → Full-screen notifications.'**
   String get fullScreenIntentBody;
 
   /// No description provided for @btnEnableFullScreenIntent.
@@ -2165,7 +2087,7 @@ abstract class AppLocalizations {
   /// Screen-reader name of the hold-to-stop control at the bottom of Home.
   ///
   /// In en, this message translates to:
-  /// **'Stop Oksigenia SOS'**
+  /// **'Stop Pultsar SOS'**
   String get a11yStopLabel;
 
   /// Screen-reader hint of the hold-to-stop control.
@@ -2321,7 +2243,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingSettingsPath.
   ///
   /// In en, this message translates to:
-  /// **'Settings → Apps → Oksigenia SOS → Permissions → {permission}'**
+  /// **'Settings → Apps → Pultsar SOS → Permissions → {permission}'**
   String onboardingSettingsPath(String permission);
 
   /// No description provided for @onboardingSmsStep1Done.
@@ -2351,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @smsPlanStart.
   ///
   /// In en, this message translates to:
-  /// **'OKSIGENIA: I\'m heading out at {start} and will be back by {back}. If you haven\'t heard from me by {deadline}, call {number}.'**
+  /// **'PULTSAR: I\'m heading out at {start} and will be back by {back}. If you haven\'t heard from me by {deadline}, call {number}.'**
   String smsPlanStart(
       String start, String back, String deadline, String number);
 
@@ -2376,13 +2298,13 @@ abstract class AppLocalizations {
   /// No description provided for @smsPlanBack.
   ///
   /// In en, this message translates to:
-  /// **'OKSIGENIA: I\'m back and I\'m OK.'**
+  /// **'PULTSAR: I\'m back and I\'m OK.'**
   String get smsPlanBack;
 
   /// No description provided for @smsPlanLate.
   ///
   /// In en, this message translates to:
-  /// **'OKSIGENIA: running late, now back by {back}. If you haven\'t heard from me by {deadline}, call {number}.'**
+  /// **'PULTSAR: running late, now back by {back}. If you haven\'t heard from me by {deadline}, call {number}.'**
   String smsPlanLate(String back, String deadline, String number);
 
   /// No description provided for @smsCauseOverdue.

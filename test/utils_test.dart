@@ -82,7 +82,7 @@ void main() {
   });
 
   group('splitSmsSafely', () {
-    final String sos = gsmSafe('SOS OKSIGENIA\nÀ L\'AIDE ! Je suis tombé.\n'
+    final String sos = gsmSafe('SOS PULTSAR\nÀ L\'AIDE ! Je suis tombé.\n'
         '${locationLines(43.197521, -4.857334)}\n'
         '${sosTechLine(batteryPct: 63, altitudeM: 1834, accuracyM: 8, fixAgeSeconds: 900)}');
 
