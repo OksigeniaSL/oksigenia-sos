@@ -1,6 +1,6 @@
-// The oracle's synthetic signals, number for number (oksigenia-hq
-// agents/sos/herramientas/detector-oraculo/oraculo.py, generate()). Shared by
-// the detector and record-mode tests.
+// The oracle's synthetic signals, number for number (oraculo.py,
+// generate(), kept outside this repository). Shared by the detector and
+// record-mode tests.
 import 'dart:math';
 
 const double gravity = 9.81;

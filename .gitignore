@@ -48,7 +48,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# --- SECRETOS DE OKSIGENIA (NO SUBIR NUNCA) ---
+# --- SECRETOS (NO SUBIR NUNCA) ---
 key.properties
 **/*.keystore
 **/*.jks
@@ -58,7 +58,6 @@ key.properties
 # Basura de informes
 problems-report.html
 /doc/api/
-SOS Oksigenia/
 
 # Documentación local (capturas, PDFs, borradores)
 docs/

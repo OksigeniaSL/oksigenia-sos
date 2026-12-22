@@ -982,23 +982,6 @@ class SOSLogic extends ChangeNotifier with WidgetsBindingObserver {
     ));
   }
 
-  void openDonation(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    showDialog(context: context, builder: (ctx) => AlertDialog(
-      title: Text(l10n.donateDialogTitle),
-      content: Text(l10n.donateDialogBody),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.donateClose)),
-        ElevatedButton(
-          onPressed: () {
-            launchURL("https://www.paypal.com/donate/?business=paypal@oksigenia.cc&currency_code=EUR");
-            Navigator.pop(ctx);
-          }, 
-          child: Text(l10n.donateBtn)
-        )
-      ],
-    ));
-  }
 
   void launchURL(String url) async {
     final Uri uri = Uri.parse(url);

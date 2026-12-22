@@ -1,4 +1,4 @@
-/// Oksigenia SOS's own Android bridge: Do Not Disturb and the torch, callable
+/// Pultsar SOS's own Android bridge: Do Not Disturb and the torch, callable
 /// from the UI and from the background service. Android only; elsewhere every
 /// call answers as "nothing to do".
 library;
