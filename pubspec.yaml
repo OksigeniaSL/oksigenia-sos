@@ -1,7 +1,7 @@
 name: oksigenia_sos
 description: "Outdoor Emergency Assistant"
 publish_to: 'none'
-version: 4.4.2+44200
+version: 4.4.3+44300
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
