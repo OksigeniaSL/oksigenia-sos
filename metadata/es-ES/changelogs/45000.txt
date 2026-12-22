@@ -1,5 +1,6 @@
 v4.5.0 — Lo que reciben tus contactos, y un plan de salida
 
+- Oksigenia SOS ahora se llama Pultsar SOS, como en la 4.4.2: la misma app y la misma firma; el SMS empieza por «SOS PULTSAR».
 - Un SMS de SOS nuevo: la causa y la hora con su zona, tu nota, coordenadas legibles con precisión y altitud, enlaces a Google y OpenStreetMap, y qué hacer. Dos SMS en todos los idiomas menos el ruso.
 - Tras un SOS, la pantalla muestra tu posición en grande (se copia al tocarla) y un botón para llamar al número de emergencias del país donde estás.
 - «Estoy a salvo» envía un SMS a los contactos que recibieron el SOS y después para la baliza y los reintentos.
