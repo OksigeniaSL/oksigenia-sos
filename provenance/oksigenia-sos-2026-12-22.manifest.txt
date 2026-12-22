@@ -1,0 +1,20 @@
+Provenance seal (OpenTimestamps)
+================================
+
+Repository:   Pultsar/oksigenia-sos
+Holder:       Pultsar
+Commit:       7b191fb7392c919dc2cecc34829ff85a26212534
+Tree:         48dee033c29343ea8dc311e1cc3928f7f2c5dbb0
+Commit date:  2026-12-22T18:21:55+00:00
+Sealed (UTC): 2026-12-22T18:31:31Z
+Signed tag:   provenance-2026-12-22
+
+This file pins the state of the repository. Its .ots proof anchors it in the
+Bitcoin blockchain through OpenTimestamps: the content existed no later than
+the time of that block. The tree hash identifies the content alone, so a later
+copy with the same files has the same tree. The signed tag adds who sealed it.
+
+Verify:
+  git rev-parse 7b191fb7392c919dc2cecc34829ff85a26212534^{tree}
+  ots verify oksigenia-sos-2026-12-22.manifest.txt.ots
+  git -c gpg.ssh.allowedSignersFile=provenance/allowed_signers verify-tag provenance-2026-12-22
